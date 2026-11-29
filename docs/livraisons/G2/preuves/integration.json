@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:30:01.690Z",
+  "startedAt": "2026-11-29T22:48:58.694Z",
   "node": "v24.14.0",
   "vendure": "3.8.0",
   "status": "passed",
@@ -21,7 +21,7 @@
       }
     },
     {
-      "name": "Montée de version sur une copie froide de la base G1 : dix migrations ordonnées, schéma exact, produit, page et action conservés",
+      "name": "Montée de version sur une copie froide de la base G1 : douze migrations ordonnées, schéma exact, produit, page et action conservés",
       "status": "passed",
       "evidence": {
         "migrations": [
@@ -34,7 +34,9 @@
           "MeasurementS221795979173000",
           "CheckoutPaymentS201795980577919",
           "SiteEntries1795982392540",
-          "SiteRelease1795986493729"
+          "SiteRelease1795986493729",
+          "PageEditProposals1795989252468",
+          "ThemeCode1795989360855"
         ],
         "pendingSchemaQueries": 0,
         "preserved": [
@@ -95,14 +97,14 @@
           "origine étrangère 403"
         ],
         "released": "commande modifiée puis vidée : retenue libérée",
-        "order": "5XP1Y6F27F2HZNDY"
+        "order": "3SL7YDHTCPHNB54U"
       }
     },
     {
       "name": "Belgique : la commande et son paiement apparaissent dans l’administration, les mesures la comptent une fois, un seul message",
       "status": "passed",
       "evidence": {
-        "order": "5XP1Y6F27F2HZNDY",
+        "order": "3SL7YDHTCPHNB54U",
         "state": "PaymentSettled",
         "payment": {
           "state": "Settled",
@@ -116,9 +118,9 @@
         "confirmation": {
           "state": "sent",
           "attempts": 1,
-          "evidenceRef": "local-mail:f8711e9e-3ab7-465d-9073-a681e7fff147"
+          "evidenceRef": "local-mail:307dc310-7d4b-4e59-868d-90e533d5be83"
         },
-        "mailKey": "local:1717953c-6e4d-470c-a043-d5a5d94fc80c:order-confirmation:1",
+        "mailKey": "local:73e4c8a3-a879-496a-8a26-f7c69f3bc664:order-confirmation:1",
         "sales": [
           {
             "day": "2026-11-29",
@@ -163,7 +165,7 @@
       "name": "États-Unis : le même parcours en dollars, sans mélange de devises, de panier ni de cache avec la Belgique",
       "status": "passed",
       "evidence": {
-        "order": "11SWM47AK6LZFX37",
+        "order": "ZJ3YYWXVRK7HNF5S",
         "payment": {
           "amount": 2450,
           "currency": "USD"
@@ -190,11 +192,11 @@
         },
         "cachePartitions": {
           "be": {
-            "key": "ff03374f0927a121",
+            "key": "de6c74dfe434e9ed",
             "price": "1561"
           },
           "us": {
-            "key": "be799c6fb1034c5f",
+            "key": "99e0f27dc9c7b6a7",
             "price": "1701"
           }
         }
@@ -204,7 +206,7 @@
       "name": "Redémarrage de PostgreSQL, de l’API et du worker au milieu du parcours, puis arrêt brutal pendant un paiement en attente : aucun doublon",
       "status": "passed",
       "evidence": {
-        "order": "KFG9WGRYBAGTNFK1",
+        "order": "YKXMDA3FFT8NQ17Z",
         "webhooks": [
           "applied",
           "duplicate"
@@ -244,27 +246,27 @@
           "artifact": "1"
         },
         "unchanged": {
-          "order": "3 ligne(s) · md5 dfa60be361e224bbc88a9fbfc59a94f4",
-          "order_line": "3 ligne(s) · md5 e70b58921dedec9fcf9402ce673937d6",
-          "payment": "3 ligne(s) · md5 7d6463512974acaa069a4c6132da8b03",
+          "order": "3 ligne(s) · md5 423a3cef78a1d3c3b13f830e9fc8ecd5",
+          "order_line": "3 ligne(s) · md5 0909f621c9626b322c03ec97ced73574",
+          "payment": "3 ligne(s) · md5 819756c8cdfd142f09a80a5878f29360",
           "refund": "0 ligne(s) · md5 ",
-          "shipping_line": "4 ligne(s) · md5 31f4b6a69d5e7be73a1a026fe460f75f",
-          "stock_level": "3 ligne(s) · md5 1715ea3431b82ecaf7b8ce4f980606a9",
-          "stock_movement": "5 ligne(s) · md5 34c862ed8ce9929b4494edfdcc27f5bc",
-          "customer": "2 ligne(s) · md5 3c8824a838c7eb5fd5001fe2f4340382",
+          "shipping_line": "4 ligne(s) · md5 b221adf697cfd88495345b84bb48f09e",
+          "stock_level": "3 ligne(s) · md5 95f0deb512fd13e56afa3208c6fe5a7d",
+          "stock_movement": "5 ligne(s) · md5 8f12d3a6a7b361bec4c21bb775babc35",
+          "customer": "2 ligne(s) · md5 d1a328d7eeea1750078757a30a7be5b5",
           "address": "0 ligne(s) · md5 ",
-          "checkout_reservation": "4 ligne(s) · md5 afaff06fe237dce47737e56b86a95bee",
-          "checkout_payment_attempt": "4 ligne(s) · md5 faf7f67007c071b5f37a78b4f346bfd9",
-          "checkout_notification": "3 ligne(s) · md5 6722a36b90470cf09540424e075d9624",
-          "s12_fixture_mail": "3 ligne(s) · md5 b07f9f12d651e2d1a9d6a019308d8be0",
-          "s20_fixture_payment": "4 ligne(s) · md5 3e6ddcd8392e93b77b01ea3ae2ccf5c9",
-          "s22_order_fact": "3 ligne(s) · md5 fb299cf9c6453469136385b7b14eecbd",
-          "s22_payment_fact": "3 ligne(s) · md5 e95c3a3b41be59992c080d24feef13ac",
-          "s22_nav_hit": "13 ligne(s) · md5 1d9a3877ec9dba5dc576088330df0fce",
-          "s22_funnel_unit": "12 ligne(s) · md5 d5703e2a4545b95a6873c021862c4f22",
+          "checkout_reservation": "4 ligne(s) · md5 f0d28e3a120573148f29315ff0885691",
+          "checkout_payment_attempt": "4 ligne(s) · md5 2bbf6f80813c43a4610ba4cb8207964e",
+          "checkout_notification": "3 ligne(s) · md5 7bbe207cd72b7b6752bbdf0f64c05d33",
+          "s12_fixture_mail": "3 ligne(s) · md5 2e4839c796a81b2d74f1e21e8ce62bfd",
+          "s20_fixture_payment": "4 ligne(s) · md5 50583c84af097a76e31d49cc0c005f69",
+          "s22_order_fact": "3 ligne(s) · md5 a1d13c9b7ba8cf7172dc6549ede4130d",
+          "s22_payment_fact": "3 ligne(s) · md5 05dafbb20904fc4d75ff3d6129859159",
+          "s22_nav_hit": "13 ligne(s) · md5 9bf58b4bc889625f88fdd0613ea8c16e",
+          "s22_funnel_unit": "12 ligne(s) · md5 6abfbfb9455d2d484f85ca5db6636efa",
           "s22_anomaly": "0 ligne(s) · md5 ",
-          "content_page": "2 ligne(s) · md5 ffa122c7ead13a2fa601f6cefb06acfb",
-          "content_revision": "5 ligne(s) · md5 7125b1e1b1fb8b010f2164b316e8481d"
+          "content_page": "2 ligne(s) · md5 6e0000e17f3f387ea5e06720c791969d",
+          "content_revision": "5 ligne(s) · md5 33d9b80f56199b993e69353e2996b8e4"
         },
         "sales": {
           "be": [
@@ -358,10 +360,12 @@
     "MeasurementS221795979173000",
     "CheckoutPaymentS201795980577919",
     "SiteEntries1795982392540",
-    "SiteRelease1795986493729"
+    "SiteRelease1795986493729",
+    "PageEditProposals1795989252468",
+    "ThemeCode1795989360855"
   ],
   "servicesStopped": true,
-  "finishedAt": "2026-11-29T22:30:29.315Z",
+  "finishedAt": "2026-11-29T22:49:25.003Z",
   "simulated": [
     "prestataire de paiement (infra/tests/s20/provider.mjs)",
     "transport email (infra/tests/s12/receiver.mjs)"
@@ -375,17 +379,27 @@
     "apps/commerce/src/vendure-config.ts": "fe32632a8043e799bb8e08582e74828b26569916484acba4dfc17548f6946515",
     "apps/commerce/src/worker.ts": "c165c806e21f4bf1a56f437c2c5040e8e0fe56d7d6f37880ce13c631be75aee7",
     "apps/commerce/src/plugins/index.ts": "ad2ee25dec8d38d0c5befe90b1b45585d216518907d2a3989e0ee7b75e59c86c",
-    "apps/commerce/src/plugins/publication/artifact.ts": "ebf32cb632d67072cc9ec5c8d1967ab71e4ecf73680eb2b43728c1d58fdd0709",
+    "apps/commerce/src/plugins/publication/artifact.ts": "91f40ce3f218359e674f15d88b6d20cc610e429eab06c70fa22faeb13fcaa458",
+    "apps/commerce/src/plugins/publication/edit-diff.ts": "d93d0b8721f573ab0323a4dec82168ce90e030b40bbea1bd413ed63e4d7110dd",
+    "apps/commerce/src/plugins/publication/edit-provider.ts": "9b577c3ba3c309cbe4ac7d73b1cce603ed98cfbba0899cb12b746fb26785750a",
+    "apps/commerce/src/plugins/publication/edit.entity.ts": "26f9b8155e890fba02e9b487e3f441fd8a5773af19851e29280ad1db079eab25",
+    "apps/commerce/src/plugins/publication/edit.service.ts": "89d3eca3cafb20edd302dfb24aa6e4fd8b3fc6bc2114fb79cc8c157172fda06b",
     "apps/commerce/src/plugins/publication/preview-grant.ts": "439934b7895a9ff09a4b62105b89dc5ff9e2004879adbe6f43bbe04f27228c53",
-    "apps/commerce/src/plugins/publication/publication.plugin.ts": "3481f6818aa18cf1c42785e19032c8cbccf4e48fdc666ed0f456be76de65e439",
-    "apps/commerce/src/plugins/publication/publication.service.ts": "ff114271685fe286ed6d79aa812ca9a480fa86dbeb094c7697fcc9498fb2cda0",
+    "apps/commerce/src/plugins/publication/publication.plugin.ts": "f92dea9518a9416da3269aecf083f1356150a24d921b621d76a89d477d806d04",
+    "apps/commerce/src/plugins/publication/publication.service.ts": "6923bd67e78be164eb8139559c9c5e76b279fcb857452bc10d655e362666f88e",
     "apps/commerce/src/plugins/publication/release.entity.ts": "2d298e23d4d1757c402618478d635980f43d1eaca5886e13bd68ce1d756e44b6",
-    "apps/commerce/src/plugins/publication/release.service.ts": "72a96711f6c3287bcc7f94a4724ed12be8a5dbd5703c5e7ff5e0e49b74c121b8",
+    "apps/commerce/src/plugins/publication/release.service.ts": "7fb769518d409ba4cfa980c6037b813907d2f5242579eb07d43f76ec5595c23a",
     "apps/commerce/src/plugins/publication/site-document.ts": "8127d8364d79081254bc0cb9771514bdd103e9f356cc8bf41d5e92ad6ee1deaa",
     "apps/commerce/src/plugins/publication/site.entity.ts": "06be1bffc585e787c54d9ce89ea05a943b54a0bb1e8dbb3bd2095ae9caf344b4",
     "apps/commerce/src/plugins/publication/site.service.ts": "903b6379d56cd53fe691fd03607e15ffee98cbac22147d2de11d46a33375d7fc",
+    "apps/commerce/src/plugins/publication/theme-code/bundle.ts": "85c593db797dabb9e7524812667987a5ee6cf47955f26e39bbc1244f53dc10d6",
+    "apps/commerce/src/plugins/publication/theme-code/sandbox.ts": "432b6b3971ac888077836633f70d31a49ef640738602a003c8aa4af736ebea05",
+    "apps/commerce/src/plugins/publication/theme-code/theme-code.entity.ts": "297043cc92f010b742c9aaaf29e64f4be9293a7fbf8755e715c46dec8504c027",
+    "apps/commerce/src/plugins/publication/theme-code/theme-code.service.ts": "72d996d2aae84eab0f41e87cdaf07d3ce7761edc175c86c38b9954094f716bda",
     "apps/commerce/src/plugins/publication/migrations/1795982392540-SiteEntries.ts": "d5e6b0cd365aae2b223a108520337a13f2e75ffc59c34b3abfe11c5e7b4dce76",
     "apps/commerce/src/plugins/publication/migrations/1795986493729-SiteRelease.ts": "8185c265f19b5071e15aa874f61dc8b0d2ee44cfb5c7d53a93a1e4d4da3b685f",
+    "apps/commerce/src/plugins/publication/migrations/1795989252468-PageEditProposals.ts": "879c5f01245cd2585708290cbd19b9adce4d2c1801d7d999888bd48a38f7031a",
+    "apps/commerce/src/plugins/publication/migrations/1795989360855-ThemeCode.ts": "11c4beb5270813f69a12c2b2f11d1f002dda1b783d3ea7270b4812b07097422d",
     "apps/commerce/src/plugins/platform/content-action.ts": "d125b58f28b636f432b447a33fab7599e0d9675fad391da2f75df77c93b3e7d6",
     "apps/commerce/src/plugins/platform/platform.plugin.ts": "2621bddbd5ea751295638a148415c145b5caad5faab2e9dd42e6d8d6e844bb6c",
     "apps/commerce/src/plugins/platform/sales-bridge.ts": "c11a7847dfa1445fea257c97483a8b1427fe4a72d730098edfa522b3ce61ae2e",
@@ -437,15 +451,16 @@
     "apps/storefront/src/cache.ts": "270cfb65c6f3122e406530dc47d61db02aaf1ae67fc07cd24c2e7ae34a16c640",
     "apps/storefront/src/html.ts": "45843c8e4d5cf3f3f655c79d07e97ad210f54b9ae0b9b90ff604f9676baf0b63",
     "apps/storefront/src/preview.ts": "dee7830a537df67e0a49bcdf62559f683474cad892c29cd019e6e126c30085fb",
-    "apps/storefront/src/published.ts": "3a3da9ac7f151b2d95d8d643de51e1b63bfb8b86699245164667292a47e106d2",
+    "apps/storefront/src/published.ts": "37368428e91eae10a34a126b1e446f352c40099a5cdd0a43aede3dbe0391a178",
     "apps/storefront/src/purchase.ts": "c1bbebeb868b338066fe39f76171bfc352d0d1c8c8fdb84b08971ccef98638a8",
-    "apps/storefront/src/server.ts": "dc7e0a915469857872671e6210597a0d4447e9c426577ece3442b53f094752c5",
-    "apps/storefront/src/types.ts": "c034942078a6ba326150dff0948bcefb4016e05d44c1f3ff8986953da597b986",
+    "apps/storefront/src/server.ts": "12e379e2daf483eef5a387296b844d64bb21d0aeb9da09d511871b4540f77575",
+    "apps/storefront/src/types.ts": "706c04eddcb8a1e73f62be5029587571821864c87cede78579de9aa2ac257700",
     "apps/storefront/src/view.ts": "dabb73f74ab38a7058ba5e033c7a4197a5e1dd06172ac124085a34cfa4906b92",
+    "apps/storefront/src/theme/code.ts": "424805b2fcd659a2d2b7250c7ea3c0a25d389fc3b5eb816fa873cdecdee389d2",
     "apps/storefront/src/theme/identity.ts": "eb1e34d869fdd8656b679bf2f0ed632801a151d5a45ee2be96dd76936929b52c",
     "apps/storefront/src/theme/labels.ts": "fabc12231836800a6d91c60b2cc21037badda0ebd003abd10bc82b3fa2eb2651",
-    "apps/storefront/src/theme/manifest.json": "df241f1f76c945068443c38690f5076cfb0a7cd949ac2b5436f5225a343bd2da",
-    "apps/storefront/src/theme/render.ts": "97ff026b2448afa57aa71c96d1e1c123866a538d3bc4ab984022f5835c59d24e",
+    "apps/storefront/src/theme/manifest.json": "306945016c94beb740d4b3b34adcc998d06dc41cc575a28e4b39c748e08bef2f",
+    "apps/storefront/src/theme/render.ts": "74eecbeb05c8f06ec2ddd265ba12e90e5836e5996abea2bf27647e12f68785cd",
     "apps/storefront/src/theme/theme.css": "44c8d04c3ab42867d616ab37288a3874c46b7b31f0b29427f4917aded71aa26e",
     "infra/dev/README.md": "00902b9b93fbeb670ae52f576c9ab96cb5e382a7b1feed74729985a75cde1fcd",
     "infra/dev/backup.mjs": "28489ce9b13d88d05d2498d2d8802bc32f397e8dce8d20da3ac766f02eb1c542",
@@ -459,11 +474,11 @@
     "infra/dev/run.test.mjs": "cfb90212f7bd0e59f9267128cdc8fdb54d6729d35ba311fabb4818ffd869a621",
     "infra/dev/session.mjs": "0148f56c23ade9ae663428009a358bfbdc899ddc359bb35528c7ea49128c38cb",
     "infra/dev/session.test.mjs": "350737fe6f4cbbc6fda30bf660cbf30142cd26c9130127636a426cd6d0c83684",
-    "infra/dev/verify.mjs": "07e3fcee47626d1a7bc0c90c08e14a82d29366682be412987b55c2bac9c39c43",
+    "infra/dev/verify.mjs": "369ced3ed622482b8367653a6eec96355fcf382a957c2cddde81f91186905685",
     "infra/tests/g2/browser.mjs": "22f771409907912b5fc88c2445e0e5ffedb8836ef45ef1b7f5f22eb04449e92a",
     "infra/tests/g2/dev.mjs": "065fe7fddb2e5fa9ad04b89c112422ee2ca151b9b5d5377701de4c2a3a9e0fd3",
     "infra/tests/g2/harness.mjs": "c6b6f11100e1458a3f1fce5ea5a2dc300b398a53362c8fed78d522716196058e",
     "infra/tests/g2/server.cjs": "c1079d4fad9c0783d77c59b17a20c6da0e48f8e454c6de41997cc501f753052d",
-    "infra/tests/g2/verify.mjs": "3cc29550a04f74edc4bfead778a6eff0906c3c287973d081e6f278a31197b0da"
+    "infra/tests/g2/verify.mjs": "b692b231f5716a8bed371d24c2b74613d0b0aa0ee5e9135a0443888f2491f6a5"
   }
 }

@@ -199,7 +199,7 @@ try {
     return { migrations, product: product.variants[0].sku, pageVersions: g1Page.versions.length, action: before.dossier.action.state };
   });
 
-  await check('Montée de version sur une copie froide de la base G1 : dix migrations ordonnées, schéma exact, produit, page et action conservés', async () => {
+  await check('Montée de version sur une copie froide de la base G1 : douze migrations ordonnées, schéma exact, produit, page et action conservés', async () => {
     await stopService(api); api = undefined; await db.stop(); db = undefined;
     // Une session G1 ne connaît pas les secrets ajoutés en G2 : la destination garde les siens.
     session = await restoreSession(await backupSession(source), target);
@@ -209,7 +209,7 @@ try {
     const pending = await pendingSchema(session);
     report.migrations = (await sql('SELECT name FROM migrations ORDER BY id')).map(item => item.name);
     assert.deepEqual(report.migrations, ['InitialSchema1792513149156', 'Operations1792513200000', 'CatalogueS101794309752560', 'ContentPages1794355200000', 'PlatformActionProjection1794390000000',
-      'CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919', 'SiteEntries1795982392540', 'SiteRelease1795986493729']);
+      'CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919', 'SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468', 'ThemeCode1795989360855']);
     assert.deepEqual(pending, [], 'aucune requête de schéma restante');
     // Les tables de G1 n'ont pas bougé d'une ligne ; seul le journal de sortie sera acquitté par le worker.
     assert.deepEqual(await tables(Object.keys(before.tables)), before.tables);
@@ -506,7 +506,7 @@ try {
     // Les seules tables de simulation sont celles des deux simulateurs locaux lancés par la recette.
     const fixtureTables = (await sql(`SELECT tablename FROM pg_tables WHERE schemaname='public' AND tablename ~ '^s[0-9]+_(fixture|simulated)' ORDER BY 1`)).map(item => item.tablename);
     assert.deepEqual(fixtureTables, ['s12_fixture_mail', 's20_fixture_payment', 's20_fixture_payment_call', 's20_fixture_payment_event']);
-    assert.equal((await sql('SELECT name FROM migrations')).length, 10);
+    assert.equal((await sql('SELECT name FROM migrations')).length, 12);
     return { ...placed, stock: levels, simulators: fixtureTables };
   });
 

@@ -101,6 +101,7 @@ try {
       'ContentPages1794355200000', 'PlatformActionProjection1794390000000',
       'CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919',
       'SiteEntries1795982392540', 'SiteRelease1795986493729',
+      'PageEditProposals1795989252468', 'ThemeCode1795989360855',
     ].sort());
     await migrate(a);
     assert.deepEqual((await sql(a, 'SELECT name FROM migrations')).rows, first.rows);
@@ -192,7 +193,7 @@ try {
     const limited = clientFor(restored);
     await limited.login('catalogue-reader@local.test', password);
     await forbidden(() => limited.query(statusQuery));
-    assert.equal((await sql(restored, 'SELECT name FROM migrations')).rows.length, 10);
+    assert.equal((await sql(restored, 'SELECT name FROM migrations')).rows.length, 12);
     await serviceStop(api);
     await dbStop(db);
   });

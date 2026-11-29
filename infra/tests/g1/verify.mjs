@@ -16,7 +16,7 @@ import { seed } from '../s10/fixtures.mjs';
 const output = path.resolve(root, process.env.G1_OUTPUT_DIR ?? 'docs/livraisons/G1/preuves');
 // Les cinq migrations de G1, puis celles de la vague V2 dans l'ordre de leurs horodatages.
 const G1_MIGRATIONS = ['InitialSchema1792513149156', 'Operations1792513200000', 'CatalogueS101794309752560', 'ContentPages1794355200000', 'PlatformActionProjection1794390000000'];
-const V2_MIGRATIONS = ['CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919', 'SiteEntries1795982392540', 'SiteRelease1795986493729'];
+const V2_MIGRATIONS = ['CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919', 'SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468', 'ThemeCode1795989360855'];
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(path.join(root, '.data/g1-verify-'));
 const report = { startedAt: new Date().toISOString(), base_sha: '2b4c84e7f1e7187c2e1d18905cf6a3d723e5c086', status: 'running', cases: [] };
