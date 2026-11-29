@@ -64,6 +64,7 @@ export interface ShopProduct {
 export type RenderBlock =
   | { type: 'text'; id: string; text: string }
   | { type: 'media'; id: string; alt: string; src: string | null; width?: number; height?: number; caption?: string; state?: 'missing' | 'untranslated' }
+  | { type: 'links'; id: string; heading: string; items: { label: string; href: string }[] }
   | { type: 'product'; id: string; status: 'available'; product: ShopProduct }
   | { type: 'product'; id: string; status: 'removed' | 'unavailable' };
 
@@ -78,6 +79,9 @@ export interface Frame {
   logo: { src: string; alt: string; width?: number; height?: number } | null;
   /** Rendered versions, listed in the preview footer. */
   sources: { label: string; version: number; state: 'draft' | 'validated'; digest: string }[];
+  /** Published site only: address of the language's index and of the other languages. */
+  home?: string;
+  languages?: { code: string; href: string; current: boolean }[];
 }
 
 export interface ArticleHeader { summary: string; cover: Extract<RenderBlock, { type: 'media' }> | null }
@@ -87,3 +91,34 @@ export type View =
   | { kind: 'stale'; payload: PreviewPayload }
   | { kind: 'incompatible'; payload: PreviewPayload }
   | { kind: 'untranslated'; payload: PreviewPayload; available: string[] };
+
+// ---- Published site: an immutable artifact built and verified by the API (S21c). ----
+
+export type ManifestTarget =
+  | { type: 'page'; slugs: Record<string, string> }
+  | { type: 'article'; slugs: Record<string, string> }
+  | { type: 'product'; productId: string };
+
+/** Text of an artifact, as stored by the API. It carries content versions only: never a price, a stock or a product name. */
+export interface SiteManifest {
+  schema: string;
+  channel: { id: string; code: string; market: string; languages: string[]; defaultLanguageCode: string; currencyCode: string };
+  themeVersion: string;
+  selection: { kind: string; id: string; version: number; contentDigest: string }[];
+  settings: null | { entryId: string; version: number; schema: string; document: { accent: string; font: string; logoMediaId: string | null; footer: Record<string, string> } };
+  navigation: null | { entryId: string; version: number; items: { id: string; labels: Record<string, string>; target: ManifestTarget }[] };
+  media: Record<string, { version: number; assetId: string; translations: Record<string, { alt: string; caption: string }> }>;
+  pages: { id: string; languageCode: string; slug: string; version: number; contentDigest: string; schema: string; document: PageDocument }[];
+  articles: { id: string; version: number; contentDigest: string; schema: string; document: ArticleDocument }[];
+  assetIds: string[];
+  productIds: string[];
+}
+
+/** Where a market's published pointer stands, read from the API at every public request. */
+export interface PublishedSite {
+  market: string; shopId: string; marketId: string; channelId: string; languages: string[];
+  channel: { code: string; token: string; defaultLanguageCode: string; defaultCurrencyCode: string };
+  publicationId: string; revision: number; artifactId: string; artifactDigest: string; catalogRevision: string;
+}
+export interface ArtifactPayload { id: string; digest: string; manifest: string; assets: { id: string; preview: string; width: number; height: number }[] }
+export interface ArtifactPreviewPayload { grantId: string; expiresAt: string; published: boolean; site: PublishedSite; artifact: ArtifactPayload }

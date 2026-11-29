@@ -93,3 +93,51 @@ Inchangée par rapport au point 2 : `PublicationPlugin` déclare lui-même ses e
 ## 13. Langues des canaux
 
 Les traductions attendues sont les `availableLanguageCodes` du canal. Les canaux de recette S10 n'ont qu'une langue ; la recette S21b ajoute `en` au canal Belgique. Si chaque marché doit être bilingue, c'est un réglage de canal à décider (configuration, pas code).
+
+---
+
+# Jalons 3 et 4 (S21c) — publication locale, retour arrière et cache
+
+Aucun fichier partagé n'a été modifié. Les points 2 (composition), 3 (secret) et 4 (lanceur) restent à raccorder : la composition principale (`apps/commerce/src/vendure-config.ts`) ne contient toujours pas `PublicationPlugin`, et les recettes S21 passent par `infra/tests/s21/vendure-config.ts`.
+
+## 14. Migration candidate et ordre
+
+- Fichier : `apps/commerce/src/plugins/publication/migrations/1795986493729-SiteRelease.ts`. Générée par `node infra/tests/s21/generate-migration.mjs` sur une base jetable portant les migrations G1 et `SiteEntries`, puis complétée des déclencheurs d'immuabilité (`site_release_reject_change()` sur `site_artifact`, `site_publication`, `site_publication_lease_event`).
+- Tables : `site_artifact`, `site_publication`, `site_publication_pointer`, `site_publication_lease_event`. Clés étrangères vers `channel` et entre elles ; aucune table native, S11, S12 ni S20 modifiée.
+- Ordre : après `SiteEntries1795982392540` (même dossier, déjà couvert par le motif `plugins/publication/migrations/*.{js,ts}` du point 8). Elle ne dépend pas des migrations S20 et S22.
+- Vérifié : application sur la composition G1 (sept migrations) et aucune requête de schéma restante (`pendingSchemaQueries: []`). L'application combinée avec S20 et S22 n'a pas été testée ici.
+- La publication **écrit dans `s12_outbox`** : la migration S12 doit être appliquée (elle l'est dans la composition G1).
+
+## 15. Contrat `Publication` (demande d'amendement)
+
+- Constat : le contrat nomme une seule page (`page: VersionedReference`). Une publication de site couvre toute la sélection du canal (pages, navigation, thème, articles, médias), basculée d'un bloc pour rester cohérente.
+- Ce qui est enregistré aujourd'hui, valide pour le schéma actuel : `page = { kind: "SiteSelection", id: "channel-<id>", version: <empreinte de la sélection> }`, `cache.pageId = "index"`, expérience et variante à `none`.
+- Proposition : soit admettre officiellement `SiteSelection` comme `kind`, soit ajouter un champ `selection` (liste de références versionnées). Appelants : `ReleaseService.switch` (écriture), tout futur lecteur de `site_publication.document` et des événements `site.published` / `site.rolled_back`.
+- La clé de cache suit la liste de S02 et y ajoute l'identité du thème (`themeId`) : à reporter dans `CacheDimensions` si le contrat doit décrire la clé réelle.
+- Types d'événements nouveaux dans le journal S12 : `site.published` et `site.rolled_back` (source `server`, module `publication`, agrégat `site-publication`, séquence = révision du pointeur). Aucun consommateur n'est fourni.
+
+## 16. Composition Vendure
+
+- `PublicationPlugin` déclare lui-même ses sept entités, son service de publication et la permission `PublishSite` (à attribuer aux rôles qui publient). Il doit rester après `ContentPlugin` et **suppose `OperationsPlugin` configuré** : il lit `OperationsPlugin.options` (identifiant de boutique, marché du canal) et utilise `appendEvent` et le validateur de contrats S12. Sans lui, toute action de publication répond `PUBLICATION_UNAVAILABLE`.
+- `storefrontUrl` sert maintenant aussi à la construction : l'API lit `GET <storefrontUrl>/health` pour connaître la version du thème et ce qu'il sait rendre. Le storefront doit donc être démarré pour construire un artefact, et joignable depuis l'API.
+- Ne pas renseigner `onReleaseStep` hors recette : c'est le point d'arrêt des tests d'interruption.
+- Deux requêtes publiques s'ajoutent à la Shop API (`publishedSite`, `publishedArtifact`) et une requête liée à la session (`storefrontArtifactPreview`).
+
+## 17. Point de protection S51
+
+- `ReleaseService` appelle `ContentPlugin.protection.assertEditable` (le point de protection S11) pour chaque page dont la version publiée changerait, sous verrou de ligne en partage, avant de bouger le pointeur. Il lit la propriété statique `ContentPlugin.protection`, faute d'export du jeton `CONTENT_PROTECTION` par le module de contenu. Proposition : exporter ce fournisseur depuis `ContentPlugin` pour l'injecter.
+- S51 devra enregistrer son registre par `ContentPlugin.init({ protection })` et prendre le verrou de la page pour activer ou lever une protection : une publication en cours le fait alors attendre.
+- La simulation de recette (`s21_simulated_s51_protection`) vit dans `infra/tests/s21/` et ne doit pas entrer dans la composition principale.
+
+## 18. Storefront, marchés et S20
+
+- Adresses publiques `/<marché>/<langue>/…`, où le marché est le code du canal sans accents. Quand un domaine sera rattaché à un marché, le préfixe pourra disparaître : c'est le seul paramètre `base` du rendu (`renderPublished`).
+- Variables inchangées (`STOREFRONT_API_URL`, `STOREFRONT_PORT`, `STOREFRONT_FRAME_ANCESTORS`). Les pages publiques sont aussi affichées en cadre par l'administration (comparaison) : `STOREFRONT_FRAME_ANCESTORS` doit contenir l'origine de l'administration.
+- Le cache est propre à chaque processus. Avec plusieurs processus ou un CDN, reprendre la même clé (`cacheKey`) et invalider à la réception de `site.published` / `site.rolled_back`.
+- S20 : le bloc produit de la boutique publiée affiche « Commande en ligne bientôt disponible » (`data-checkout="not-connected"`). Le raccordement du panier (requêtes déjà préparées dans `src/checkout.ts`) introduira une audience non publique : ces réponses devront rester hors du cache partagé.
+- S22 : aucune mesure n'est émise par les pages publiées.
+
+## 19. Administration et scripts
+
+- Route `/publication`, entrée « Publication » dans la section « Boutique et contenu ». Les listes des jalons 1 et 2 affichent encore « Non publiée » à côté de chaque contenu : les relier à l'état de publication relève d'une retouche de ces écrans.
+- `npm run test:s21` lance désormais `verify.mjs` puis `publication.mjs` (aucun changement du manifeste racine). Proposition : ajouter `"test:s21:ui": "node infra/tests/s21/browser-release.mjs"` si la recette graphique doit avoir sa commande.

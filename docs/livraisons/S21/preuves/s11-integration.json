@@ -1,6 +1,6 @@
 {
   "base_sha": "2b4c84e7f1e7187c2e1d18905cf6a3d723e5c086",
-  "startedAt": "2026-11-29T20:09:55.226Z",
+  "startedAt": "2026-11-29T21:28:48.097Z",
   "cases": [
     {
       "name": "Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique",
@@ -80,7 +80,7 @@
     }
   ],
   "status": "passed",
-  "finishedAt": "2026-11-29T20:10:01.991Z",
+  "finishedAt": "2026-11-29T21:28:58.462Z",
   "sources": {
     "apps/commerce/src/plugins/content/content.entity.ts": "ea122e58d47ff2c50e069dc50a991544c3156731171ca348623824bc0e21861c",
     "apps/commerce/src/plugins/content/content.plugin.ts": "de649f4c1d164b1394a0882460ad3cf61278c07daecf2217608a8ed88f9cbdac",
