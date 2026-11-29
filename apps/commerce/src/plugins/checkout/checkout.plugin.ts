@@ -181,7 +181,10 @@ const reservationTypes = gql`
       }
       type CheckoutOrderSummary {
         orderId: ID! orderCode: String! orderState: String! totalMinor: Int! currencyCode: String! customerEmail: String
-        orderPlacedAt: DateTime reservation: CheckoutReservation attempts: [CheckoutPaymentAttempt!]! confirmation: CheckoutConfirmation
+        orderPlacedAt: DateTime
+        "Environnement du prestataire de paiement : simulation tant qu'aucun fournisseur réel n'est raccordé."
+        environment: String
+        reservation: CheckoutReservation attempts: [CheckoutPaymentAttempt!]! confirmation: CheckoutConfirmation
       }
       type CheckoutMaintenance { reconciled: Int! expired: Int! notified: Int! }
       extend type Query {

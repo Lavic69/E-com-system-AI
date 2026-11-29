@@ -589,6 +589,7 @@ export class CheckoutPaymentService implements OnApplicationBootstrap, OnApplica
       return [{
         orderId, orderCode: order.code, orderState: order.state, totalMinor: order.totalWithTax, currencyCode: order.currencyCode,
         customerEmail: order.customer?.emailAddress ?? null, orderPlacedAt: order.orderPlacedAt ?? null,
+        environment: this.options.payment?.provider.environment ?? null,
         reservation: reservations.find(item => item.orderId === orderId) ?? null,
         attempts: attempts.filter(item => item.orderId === orderId),
         confirmation: notifications.find(item => item.orderId === orderId) ?? null,
