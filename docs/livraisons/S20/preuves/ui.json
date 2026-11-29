@@ -1,0 +1,23 @@
+{
+  "date": "2026-11-29",
+  "navigateur": "Navigateur intégré de Timon (profil isolé), distinct de Responsively : contrôle complémentaire, pas la recette Responsively",
+  "url": "http://127.0.0.1:4101/dashboard/checkout-payments",
+  "composition": "node infra/tests/s20/dev.mjs : API de recette, simulateur de paiement, récepteur email local, Dashboard construit avec infra/tests/s20/vite.config.mts",
+  "ecrans": [
+    { "largeur": 1440, "hauteur": 900, "largeurDocument": 1440, "debordementHorizontal": false, "vue": "À traiter, commande payée dont la confirmation n'est pas remise", "capture": "ui/1440x900-a-traiter-confirmation-non-remise.jpg" },
+    { "largeur": 1024, "hauteur": 768, "largeurDocument": 1024, "debordementHorizontal": false, "vue": "Incident à traiter, liste empilée au-dessus du détail", "capture": "ui/1024x768-incident.jpg" },
+    { "largeur": 390, "hauteur": 844, "largeurDocument": 390, "debordementHorizontal": false, "ciblesSous44px": 0, "vue": "Commande payée, preuve de remise, références ouvertes au clavier", "capture": "ui/390x844-payee-preuve.jpg" },
+    { "largeur": 360, "hauteur": 800, "largeurDocument": 360, "debordementHorizontal": false, "ciblesSous44px": 0, "vue": "Toutes les commandes, paiement refusé sélectionné", "capture": "ui/360x800-toutes.jpg" },
+    { "largeur": 360, "hauteur": 800, "vue": "Accès refusé, compte sans ReadOrder", "capture": "ui/360x800-acces-refuse.jpg" }
+  ],
+  "parcours": [
+    { "action": "Filtres À traiter / En cours / Payées / Toutes", "resultat": "Compteurs 3 / 3 / 3 / 9 cohérents avec les neuf commandes du canal BE ; aucune commande du canal US" },
+    { "action": "Annuler le paiement, en deux temps, sur un paiement en attente", "resultat": "Tentative annulée chez le simulateur, ligne passée à « Paiement annulé » après relecture du serveur" },
+    { "action": "Vérifier maintenant sur un paiement d'issue inconnue", "resultat": "Règlement retrouvé par la clé, commande confirmée, ligne passée à « Payée, confirmation non remise » (récepteur email arrêté)" },
+    { "action": "Ouverture des références au clavier", "resultat": "Focus visible sur le résumé, détail ouvert" },
+    { "action": "Compte avec ReadOrder seul", "resultat": "Lecture des commandes ; cancelCheckoutPayment et runCheckoutMaintenance refusés par le serveur (FORBIDDEN)" },
+    { "action": "Compte sans ReadOrder", "resultat": "« Accès refusé » à l'écran, checkoutOrders refusé par le serveur (FORBIDDEN)" },
+    { "action": "Actualiser après arrêt de l'API", "resultat": "« Les paiements n'ont pas pu être chargés » remplace la liste" }
+  ],
+  "nonVerifie": ["Recette Responsively aux quatre dimensions", "État vide (aucun paiement sur le canal)", "Message « votre rôle ne permet pas d'annuler » sur un paiement ouvert", "Thème clair du Dashboard : le navigateur de contrôle était en thème sombre, le panneau garde les couleurs S01"]
+}

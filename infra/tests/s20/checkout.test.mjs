@@ -1,4 +1,5 @@
-// Recette S20a : panier, devis et réservation de stock contre l'API Vendure et PostgreSQL réels.
+// Recette S20 : panier, devis et réservation de stock (S20a) contre l'API Vendure et PostgreSQL réels,
+// puis paiement, idempotence et confirmation (S20b, payment.test.mjs, chargé en fin de fichier).
 // node --test infra/tests/s20/checkout.test.mjs   (après npm run build --workspace @ecom/commerce)
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -31,8 +32,8 @@ test('S20a : devis, réservation durable et expiration', { timeout: 600_000 }, a
     assert.deepEqual(await result, []);
     await stopApi(child);
     const names = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).map(row => row.name);
-    assert.equal(names.length, 6);
-    assert.match(names.at(-1), /^CheckoutS20/);
+    assert.equal(names.length, 7);
+    assert.deepEqual(names.slice(-2).map(name => name.replace(/\d{13}$/, '')), ['CheckoutS20', 'CheckoutPaymentS20']);
     api = await startApi(session, LONG_TTL);
   });
 
@@ -401,3 +402,6 @@ test('S20a : devis, réservation durable et expiration', { timeout: 600_000 }, a
     await writeFile(path.join(root, 'docs/livraisons/S20/preuves/observations.json'), JSON.stringify(evidence, null, 2) + '\n');
   });
 });
+
+// Seconde moitié du lot, dans le même passage : `npm run test:s20` couvre tout S20.
+await import('./payment.test.mjs');

@@ -59,6 +59,38 @@ export async function stopApi(child, signal = 'SIGTERM') {
   try { await exited; } finally { clearTimeout(timer); }
 }
 
+/** Processus auxiliaire de recette (simulateur de paiement, récepteur email) sur un port libre. */
+async function startHelper(script, session, env) {
+  const child = fork(script, [], { cwd: root, env: { ...childEnvironment(session), ...env }, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+  await new Promise((resolve, reject) => {
+    child.once('exit', code => reject(new Error(`${script} arrêté : ${code}`)));
+    child.on('message', message => { if (message.ready) resolve(); });
+  });
+  return child;
+}
+/** Simulateur de paiement : `control` pilote ses issues, `accepted` attend qu'un paiement y soit validé. */
+export async function startProvider(session, secret, port) {
+  port ??= await freePort();
+  const child = await startHelper('infra/tests/s20/provider.mjs', session, { S20_PROVIDER_PORT: String(port), S20_WEBHOOK_SECRET: secret,
+    S20_WEBHOOK_URL: `http://127.0.0.1:${session.apiPort}/checkout/payment-webhook` });
+  const origin = `http://127.0.0.1:${port}`;
+  return {
+    child, origin, port,
+    accepted: () => new Promise(resolve => { const listen = message => { if (message.accepted) { child.off('message', listen); resolve(message.accepted); } }; child.on('message', listen); }),
+    async control(action, body) {
+      const response = await fetch(`${origin}/control/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      if (!response.ok) throw new Error(`Simulateur ${action} : ${response.status}`);
+      return response.json();
+    },
+  };
+}
+/** Récepteur email local de S12, réutilisé tel quel : un message par (compte, clé), durable dans PostgreSQL. */
+export async function startMail(session, port) {
+  port ??= await freePort();
+  const child = await startHelper('infra/tests/s12/receiver.mjs', session, { S12_RECEIVER_PORT: String(port) });
+  return { child, port, origin: `http://127.0.0.1:${port}` };
+}
+
 export async function sql(session, query, params = []) {
   const client = databaseClient(session);
   await client.connect();
@@ -137,6 +169,11 @@ export async function seed(session) {
         input: { code: `${market.code}-${suffix}`, enabled: true, handler: { code: 's20-test-payment', arguments: [] }, checker,
           translations: [{ languageCode: market.language, name: `Paiement fictif S20 ${suffix}`, description: '' }] } });
     }
+    // Moyen du prestataire : il n'enregistre qu'un règlement rapproché par `payCheckout`.
+    await scoped.query('mutation($input:CreatePaymentMethodInput!){createPaymentMethod(input:$input){id}}', {
+      input: { code: `${market.code}-provider`, enabled: true, handler: { code: 'checkout-provider-payment', arguments: [] },
+        checker: { code: 'checkout-reservation-current', arguments: [] },
+        translations: [{ languageCode: market.language, name: 'Carte (simulateur S20)', description: '' }] } });
     fixtures.markets[key] = { ...market, channelId: channel.id, token: channel.token, zoneId: zone.id, locationId: location.id, shippingMethodId: shipping.id };
   }
   return fixtures;
@@ -162,6 +199,7 @@ export async function stockOf(session, variantId) {
   return { onHand: level.onHand, allocated: level.allocated, available: level.onHand - level.allocated, ...movements, reservations: held.count, reserved: held.quantity };
 }
 
+const ATTEMPT = 'id orderId orderCode state amountMinor currencyCode methodCode incident errorCode providerPaymentId vendurePaymentId';
 const ORDER = 'id code state totalWithTax currencyCode lines{id quantity productVariant{id}}';
 const result = (data, key) => {
   const value = data[key];
@@ -198,6 +236,11 @@ export function buyer(session, market, options = {}) {
     transition: async state => result(await shop.query(`mutation($s:String!){transitionOrderToState(state:$s){... on Order{${ORDER}} ... on OrderStateTransitionError{errorCode message transitionError}}}`, { s: state }), 'transitionOrderToState'),
     pay: async (method = 'test-payment') => result(await shop.query(`mutation($input:PaymentInput!){addPaymentToOrder(input:$input){... on Order{${ORDER}} ... on ErrorResult{errorCode message}}}`, {
       input: { method: `${market.code}-${method}`, metadata: {} } }), 'addPaymentToOrder'),
+    /** Paiement par le prestataire ; rappeler avec le même instrument reprend la tentative ouverte. */
+    payProvider: async (instrument = 'sim_ok', fingerprint) => (await shop.query(`mutation($f:String!,$m:String!,$i:String!){payCheckout(fingerprint:$f,method:$m,instrument:$i){${ATTEMPT}}}`, {
+      f: fingerprint ?? (await api.reservation())?.fingerprint ?? 'none', m: `${market.code}-provider`, i: instrument })).payCheckout,
+    cancelPayment: async () => (await shop.query(`mutation{cancelCheckoutPayment{${ATTEMPT}}}`)).cancelCheckoutPayment,
+    payment: async () => (await shop.query(`{activeCheckoutPayment{${ATTEMPT}}}`)).activeCheckoutPayment,
     order: async () => (await shop.query(`{activeOrder{${ORDER} shippingAddress{countryCode} billingAddress{countryCode} shippingLines{shippingMethod{id} priceWithTax}}}`)).activeOrder,
   };
   return api;
