@@ -1,0 +1,149 @@
+{
+  "startedAt": "2026-11-29T19:21:25.408Z",
+  "base_sha": "f861ebe9acc091ef33d3ff4f6a3d1c1ca03a2257",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "Démarrage : PostgreSQL, API G1 + publication, deux marchés S10 et produits importés",
+      "status": "passed",
+      "evidence": {
+        "migrations": [
+          "InitialSchema1792513149156",
+          "Operations1792513200000",
+          "CatalogueS101794309752560",
+          "ContentPages1794355200000",
+          "PlatformActionProjection1794390000000"
+        ],
+        "theme": "boutique@1.0.0+sha256:35c1e90d45b4e1f1"
+      }
+    },
+    {
+      "name": "Identité du thème : stable, exposée par la santé et chaque réponse",
+      "status": "passed",
+      "evidence": {
+        "id": "boutique@1.0.0+sha256:35c1e90d45b4e1f1",
+        "digest": "sha256:35c1e90d45b4e1f1a0914daf9bd45367048885a8711683dd3aa19d5723798801",
+        "contentSchemas": [
+          "local-preview-1"
+        ]
+      }
+    },
+    {
+      "name": "Page S11 Belgique avec produit S10 : rendu privé avec prix et stock lus au catalogue",
+      "status": "passed",
+      "evidence": {
+        "status": 200,
+        "price": "12,90 €",
+        "stockLevel": "IN_STOCK"
+      }
+    },
+    {
+      "name": "Page S11 États-Unis : même produit, prix USD et langue du marché",
+      "status": "passed",
+      "evidence": {
+        "status": 200,
+        "price": "$15.90"
+      }
+    },
+    {
+      "name": "Prix et stock changés au catalogue : rendu suivant à jour, contenu inchangé",
+      "status": "passed",
+      "evidence": {
+        "revisionUnchanged": 1,
+        "digest": "sha256:6262e4d590c070eda8af74b0ace1d284de14957dd21fdd7685eb13767cdf0339"
+      }
+    },
+    {
+      "name": "Accès sans droits refusé : anonyme, lien falsifié, expiré ou d’un autre secret",
+      "status": "passed",
+      "evidence": {
+        "anonymous": 401,
+        "tampered": "PREVIEW_INVALID",
+        "expired": 410
+      }
+    },
+    {
+      "name": "Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent",
+      "status": "passed",
+      "evidence": {
+        "revoked": 403
+      }
+    },
+    {
+      "name": "Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée",
+      "status": "passed",
+      "evidence": {
+        "staleStatus": 409,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Bail expiré : rendu exact avec état explicite, écriture refusée par S11",
+      "status": "passed",
+      "evidence": {
+        "lease": "expired",
+        "save": "EDIT_LEASE_LOST"
+      }
+    },
+    {
+      "name": "Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché",
+      "status": "passed",
+      "evidence": {
+        "removed": "verre",
+        "unavailable": "bol"
+      }
+    },
+    {
+      "name": "API commerce injoignable : état lisible, aucun prix",
+      "status": "passed",
+      "evidence": {
+        "status": 503
+      }
+    }
+  ],
+  "migrations": [
+    "InitialSchema1792513149156",
+    "Operations1792513200000",
+    "CatalogueS101794309752560",
+    "ContentPages1794355200000",
+    "PlatformActionProjection1794390000000"
+  ],
+  "theme": {
+    "id": "boutique@1.0.0+sha256:35c1e90d45b4e1f1",
+    "digest": "sha256:35c1e90d45b4e1f1a0914daf9bd45367048885a8711683dd3aa19d5723798801",
+    "contentSchemas": [
+      "local-preview-1"
+    ]
+  },
+  "finishedAt": "2026-11-29T19:21:34.607Z",
+  "servicesStopped": true,
+  "sourceSha256": {
+    "apps/commerce/src/plugins/publication/preview-grant.ts": "60b6ac871b16d36c6b9b88baf5436a6f7a44adba0bad5ba17d52dfa7d8fc3c69",
+    "apps/commerce/src/plugins/publication/publication.plugin.ts": "6ad55e47de0ecf5d567f0a096db139d15bd6ee32119d653523edac2a107197bb",
+    "apps/commerce/src/plugins/publication/publication.service.ts": "7eb8c844cb7c878b3ffe4782888bf615d0f6101804a89822740180cc613a5a89",
+    "apps/dashboard/src/extensions/publication/index.tsx": "c8a3288652bab5c57b4689176efab3e495c3ee0f2f8009bc78130e7abdd0554f",
+    "apps/dashboard/src/extensions/publication/style.css": "91f42bd262b0f9ffcd014fbf45ee56c1bf5e48b07dfa45dd57593285dfe5b1ac",
+    "apps/storefront/src/api.ts": "408a7809b3eb306bab06a5b74c22e09425e9c018688ff530e33219d1a9b8f821",
+    "apps/storefront/src/html.ts": "45843c8e4d5cf3f3f655c79d07e97ad210f54b9ae0b9b90ff604f9676baf0b63",
+    "apps/storefront/src/preview.ts": "86e029c4a8d18fef6461c00f1374fcb634c15ac2b7f186c54fa85a2f3c8524b0",
+    "apps/storefront/src/server.ts": "1f84e541c71d75835db70c7b49ed0adfa499ed69965d244bcf58db8d2c42eca3",
+    "apps/storefront/src/types.ts": "af00a268bae1ca914b9d56979829dfa2021bfc4781df65941eac4489626f9294",
+    "apps/storefront/src/view.ts": "b5564b8cc45b575238969d617a57665871d9318f7750d6b06f182a7f053a1df5",
+    "apps/storefront/src/theme/identity.ts": "fd837f1e4127eb2186b482fdd4fe8e480b1cbe4b2971a8d798fbc2984b52c2a8",
+    "apps/storefront/src/theme/labels.ts": "50e18ae6d0db717dcbb1b14cf53af719a6e5c1acf9d48f13707bac107869da93",
+    "apps/storefront/src/theme/manifest.json": "56259de0b25a82cd1b394ba7a816d5927086768474ca8971719f9238be24ad15",
+    "apps/storefront/src/theme/render.ts": "5542138e4a847be7895744c6a59c5827dd62ca43b4ab5e3fd195536a0164e9ad",
+    "apps/storefront/src/theme/theme.css": "c099771902193bf9d7fd58b30dbb4708732abd10f90361130768c5531a1ea7a8",
+    "infra/tests/s21/README.md": "bfffed1c32d917b3f83c63fd4afff79d39e94144033ce3377bb66fdbe6ed3fef",
+    "infra/tests/s21/browser.mjs": "2877e5849ca2130bf9b29d76c20ea01755a9ffd25801f62e9a7dd458963a0268",
+    "infra/tests/s21/harness.mjs": "f442db0fcd3d61c5190d8d3003900b036b7fb1e5a9749dbdf6936088895e5dfc",
+    "infra/tests/s21/server.cjs": "3d06f9a0a889cc55a268debc4a3763a57e8a7459e7042d4bde9b008c4c5f7dd0",
+    "infra/tests/s21/tsconfig.json": "08bd3eb980e71a7c625c8d1e1232da883215b23f2d9d9a2b19a0c56448dac9ee",
+    "infra/tests/s21/vendure-config.ts": "af28a48a363ada694911a5333b8e92da20292dd90a4d2c2296f2ff72aa522050",
+    "infra/tests/s21/verify.mjs": "e060288d127a09ab23ec684d4502242fdb84e1a543a8e46802b28e7c6a37acf9",
+    "infra/tests/s21/vite.config.mts": "b5c4bb5b187d651807a75d88c5fb386af98ab0482de40e2893ea5a638bef4676"
+  }
+}

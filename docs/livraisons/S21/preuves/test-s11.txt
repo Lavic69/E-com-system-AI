@@ -1,0 +1,55 @@
+            throw new QueryFailedError(query, parameters, err)
+QueryFailedError: Connection terminated
+  driverError: Error: Connection terminated
+✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
+✓ Création et relecture d’une page brouillon
+GraphQLError: Champs de contenu inconnus ou manquants.
+GraphQLError: Champs de contenu inconnus ou manquants.
+GraphQLError: Identifiant de bloc invalide ou répété.
+GraphQLError: Texte vide ou trop long.
+GraphQLError: Type de bloc inconnu.
+GraphQLError: Adresse ou langue de page invalide.
+GraphQLError: Adresse ou langue de page invalide.
+GraphQLError: Cette adresse existe déjà dans cette langue.
+✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
+GraphQLError: Cette page est déjà réservée par un éditeur.
+✓ Acquisitions concurrentes par deux membres : un seul détenteur
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+✓ Réservation requise et non transférable à un autre membre
+GraphQLError: La page a changé. Rechargez sa version avant de reprendre.
+✓ Deux sauvegardes simultanées : une version créée, un conflit de révision
+✓ Immutabilité imposée en base pour une version validée et son parent
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+✓ Renouvellement : jeton croissant et ancien jeton refusé
+GraphQLError: Sélectionnez une version validée.
+GraphQLError: La page a changé. Rechargez sa version avant de reprendre.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+✓ Sélection pour publication : version validée, révision atomique et droits propres
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+✓ Expiration, reprise par un autre membre et refus de l’ancien détenteur
+GraphQLError: Produit ou média absent de ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+✓ Références catalogue réelles, produit absent et données commerciales interdites
+✓ Lecture seule et anonyme : toutes les mutations refusées, mutation native également
+✓ Image importée via Vendure, référence persistée et aperçu servi
+GraphQLError: Page introuvable dans ce canal.
+GraphQLError: Page introuvable dans ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+✓ Canaux distincts : lecture, écriture et références hors canal refusées
+GraphQLError: Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+✓ Protection d’expérience de recette : lecture permise, écriture et sélection bloquées après expiration
+GraphQLError: Produit ou média absent de ce canal.
+✓ Produit supprimé : aperçu explicite et sélection refusée sans changer l’historique
+QueryFailedError: relation "s11_fixture_protection" does not exist
+✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
+✓ Journal durable des acquisitions, renouvellement et libérations
+✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
+rc=0

@@ -1,0 +1,47 @@
+/* Thème boutique 1.0.0. Toute modification change l'identité de version du thème. */
+:root { --paper: #f6f5f1; --sheet: #fcfbf8; --ink: #242925; --ink-2: #505750; --meta: #646b64; --line: #dcded6;
+  --action: #2856ba; --confirmed: #266344; --attention: #8a4d13; --blocked: #a03d36; --control: #efeee8; color-scheme: light; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; overflow-wrap: anywhere; }
+.preview { border-bottom: 1px solid var(--line); background: var(--sheet); padding: 12px 36px; display: grid; gap: 8px; }
+.preview__line { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline; font-size: 13px; color: var(--ink-2); }
+.preview__badge { font-weight: 650; color: var(--ink); }
+.preview__ref { font: 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--meta); }
+.notice { margin: 0; padding: 8px 12px; border: 1px solid var(--line); border-left-width: 4px; border-radius: 6px; font-size: 13px; background: var(--paper); }
+.notice--attention { border-left-color: var(--attention); }
+.notice--blocked { border-left-color: var(--blocked); }
+.notice--info { border-left-color: var(--action); }
+.shop { max-width: 880px; margin: 0 auto; padding: 32px 36px 48px; }
+.shop__header { padding-bottom: 16px; border-bottom: 1px solid var(--line); margin-bottom: 32px; }
+.shop__brand { font-weight: 650; letter-spacing: .02em; }
+.shop__title { font-size: 34px; line-height: 1.2; font-weight: 650; margin: 0 0 24px; }
+.text p { margin: 0 0 16px; max-width: 68ch; color: var(--ink); }
+.media { margin: 24px 0; }
+.media img { display: block; width: 100%; height: auto; border-radius: 8px; background: var(--control); }
+.product { display: grid; grid-template-columns: 160px 1fr; gap: 20px; align-items: start; margin: 24px 0; padding: 20px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+.product--text { grid-template-columns: 1fr; }
+.product__image { width: 160px; height: 160px; object-fit: cover; border-radius: 6px; background: var(--control); }
+.product__name { margin: 0 0 12px; font-size: 20px; font-weight: 650; }
+.product__variants { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.variant { display: flex; flex-wrap: wrap; gap: 4px 16px; align-items: baseline; }
+.variant__name { color: var(--ink-2); min-width: 8ch; }
+.variant__price { font-size: 18px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.variant__stock { font-size: 13px; font-weight: 600; }
+.variant__stock--in { color: var(--confirmed); }
+.variant__stock--low { color: var(--attention); }
+.variant__stock--out { color: var(--blocked); }
+.placeholder { margin: 24px 0; padding: 16px; border: 1px dashed var(--blocked); border-radius: 8px; color: var(--blocked); background: var(--sheet); font-size: 14px; }
+.state { max-width: 640px; margin: 64px auto; padding: 24px; background: var(--sheet); border: 1px solid var(--line); border-radius: 8px; }
+.state h1 { font-size: 24px; margin: 0 0 12px; }
+.state p { margin: 0 0 8px; color: var(--ink-2); }
+.footer { max-width: 880px; margin: 0 auto; padding: 16px 36px 32px; color: var(--meta); font-size: 12px; }
+@media (max-width: 767px) {
+  .preview { padding: 12px 16px; }
+  .shop { padding: 24px 16px 40px; }
+  .shop__title { font-size: 26px; line-height: 1.25; }
+  .product { grid-template-columns: 1fr; padding: 16px; }
+  .product__image { width: 100%; height: auto; aspect-ratio: 1; }
+  .footer { padding: 16px; }
+  .state { margin: 32px 16px; }
+}

@@ -1,0 +1,8 @@
+> e-com-system-ai@0.0.0 build
+> npm run build --workspace @ecom/commerce && npm run build --workspace @ecom/dashboard
+> @ecom/commerce@0.0.0 build
+> tsc -p tsconfig.json
+> @ecom/dashboard@0.0.0 build
+> vite build
+✓ built in 12.17s
+rc=0

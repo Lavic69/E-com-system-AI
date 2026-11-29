@@ -1,0 +1,197 @@
+{
+  "startedAt": "2026-11-29T19:18:28.372Z",
+  "browser": "Chromium isolé (Playwright)",
+  "status": "passed",
+  "captures": [
+    {
+      "name": "dashboard-liste-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-cadre-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-cadre-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-rendu-panneau-mobile-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-conflit-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-conflit-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-be-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-be-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-be-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-be-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-us-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-us-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-us-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-us-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-reference-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-reference-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-bail-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-bail-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-perime-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-perime-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-anonyme-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    }
+  ],
+  "cases": [
+    "Connexion et canal Belgique",
+    "Liste des pages 1440×900",
+    "Rendu privé dans l’administration 1440×900",
+    "Liste des pages 1024×768",
+    "Rendu privé dans l’administration 1024×768",
+    "Liste des pages 390×844",
+    "Rendu privé dans l’administration 390×844",
+    "Liste des pages 360×800",
+    "Rendu privé dans l’administration 360×800",
+    "Rendu mobile 390 px dans le panneau",
+    "Conflit détecté avant rendu dans l’administration",
+    "Storefront Belgique, quatre dimensions",
+    "Storefront États-Unis, quatre dimensions",
+    "Référence supprimée",
+    "Bail expiré",
+    "Aperçu périmé",
+    "Accès anonyme refusé"
+  ],
+  "pageErrors": [],
+  "portsFreed": true,
+  "finishedAt": "2026-11-29T19:18:55.849Z"
+}
