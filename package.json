@@ -23,7 +23,7 @@
     "db:backup": "node infra/dev/backup.mjs",
     "db:restore": "node infra/dev/backup.mjs --restore",
     "build": "npm run build --workspace @ecom/commerce && npm run build --workspace @ecom/dashboard",
-    "typecheck": "npm run typecheck --workspace @ecom/commerce && npm run typecheck --workspace @ecom/dashboard",
+    "typecheck": "npm run typecheck --workspace @ecom/commerce && npm run typecheck --workspace @ecom/dashboard && npm run typecheck --prefix apps/storefront",
     "test:contracts": "python3 docs/livraisons/S02/verify.py",
     "test": "npm run build --workspace @ecom/commerce && node --experimental-vm-modules --test infra/dev/session.test.mjs infra/dev/run.test.mjs && node infra/dev/verify.mjs",
     "test:s10": "node infra/tests/s10/verify.mjs",
@@ -31,8 +31,10 @@
     "test:s12": "node --test infra/tests/s12/operations.test.mjs",
     "test:g1": "node infra/tests/g1/verify.mjs",
     "test:s20": "node --test infra/tests/s20/checkout.test.mjs",
+    "test:s21": "node infra/tests/s21/verify.mjs",
     "test:s22": "node --test infra/tests/s22/measurement.test.mjs",
-    "test:all": "npm run typecheck && npm test && npm run test:contracts && npm run test:s10 && npm run test:s11 && npm run test:s12 && npm run test:g1 && npm run test:s20 && npm run test:s22",
+    "test:storefront": "npm test --prefix apps/storefront",
+    "test:all": "npm run typecheck && npm test && npm run test:contracts && npm run test:s10 && npm run test:s11 && npm run test:s12 && npm run test:g1 && npm run test:s20 && npm run test:s21 && npm run test:s22 && npm run test:storefront",
     "demo:g1": "node infra/tests/g1/dev.mjs"
   },
   "devDependencies": {
