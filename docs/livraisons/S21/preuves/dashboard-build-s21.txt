@@ -1,0 +1,3 @@
+✓ built in 12.00s
+rc=0
+extension présente dans index-DmaGx8er.js

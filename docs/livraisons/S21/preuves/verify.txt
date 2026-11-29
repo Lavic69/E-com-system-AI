@@ -1,0 +1,13 @@
+✓ Démarrage : PostgreSQL, API G1 + publication, deux marchés S10 et produits importés
+✓ Identité du thème : stable, exposée par la santé et chaque réponse
+✓ Page S11 Belgique avec produit S10 : rendu privé avec prix et stock lus au catalogue
+✓ Page S11 États-Unis : même produit, prix USD et langue du marché
+✓ Prix et stock changés au catalogue : rendu suivant à jour, contenu inchangé
+✓ Accès sans droits refusé : anonyme, lien falsifié, expiré ou d’un autre secret
+✓ URL complète du lien sans session marchand : refusée sans contenu, code intercepté inutilisable
+✓ Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent
+✓ Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée
+✓ Bail expiré : rendu exact avec état explicite, écriture refusée par S11
+✓ Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché
+✓ API commerce injoignable : état lisible, aucun prix
+S21 : passed, 12/12

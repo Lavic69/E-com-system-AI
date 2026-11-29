@@ -1,0 +1,6 @@
+{
+  "name": "boutique",
+  "version": "1.0.0",
+  "contentSchemas": ["local-preview-1"],
+  "files": ["manifest.json", "render.ts", "theme.css", "labels.ts"]
+}

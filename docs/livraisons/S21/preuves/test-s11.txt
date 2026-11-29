@@ -1,0 +1,297 @@
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+
+> e-com-system-ai@0.0.0 test:s11
+> node infra/tests/s11/verify.mjs
+
+The collection_translation table does not exist. Skipping de-duplication.
+The facet_translation table does not exist. Skipping de-duplication.
+The facet_value_translation table does not exist. Skipping de-duplication.
+The product_option_translation table does not exist. Skipping de-duplication.
+The product_option_group_translation table does not exist. Skipping de-duplication.
+The product_translation table does not exist. Skipping de-duplication.
+The asset_translation table does not exist. Skipping de-duplication.
+The promotion_translation table does not exist. Skipping de-duplication.
+The shipping_method_translation table does not exist. Skipping de-duplication.
+The product_variant_translation table does not exist. Skipping de-duplication.
+The region_translation table does not exist. Skipping de-duplication.
+The api_key_translation table does not exist. Skipping de-duplication.
+The payment_method_translation table does not exist. Skipping de-duplication.
+The seller_translation table does not exist. Skipping de-duplication.
+Successfully ran migration: InitialSchema1792513149156
+warn 11/29/26, 8:33 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed.
+warn 11/29/26, 8:33 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks.
+(node:43758) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325
+            throw new QueryFailedError(query, parameters, err)
+                  ^
+QueryFailedError: Connection terminated
+    at PostgresQueryRunner.query (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async InsertQueryBuilder.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/query-builder/InsertQueryBuilder.ts:164:33)
+    at async SubjectExecutor.executeInsertOperations (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/SubjectExecutor.ts:435:42)
+    at async SubjectExecutor.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/SubjectExecutor.ts:137:9)
+    at async EntityPersistExecutor.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/EntityPersistExecutor.ts:182:21)
+    at async SqlJobQueueStrategy.add (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/@vendure/core/src/plugin/default-job-queue-plugin/sql-job-queue-strategy.ts:48:24)
+    at async JobQueue.add (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/@vendure/core/src/job-queue/job-queue.ts:99:30) {
+  query: 'INSERT INTO "job_record"("createdAt", "updatedAt", "queueName", "data", "state", "progress", "result", "error", "startedAt", "settledAt", "isSettled", "retries", "attempts") VALUES (DEFAULT, DEFAULT, $1, $2, $3, $4, DEFAULT, DEFAULT, DEFAULT, DEFAULT, $5, $6, $7) RETURNING "createdAt", "updatedAt", "id"',
+  parameters: [
+    'update-search-index',
+    '{"type":"update-product","ctx":{"_apiType":"admin","_channel":{"token":"s6hiw5u6fa2nyzbkxh8c","createdAt":"2026-11-29T19:33:36.228Z","updatedAt":"2026-11-29T19:33:36.228Z","code":"__default_channel__","description":"","defaultLanguageCode":"en","availableLanguageCodes":["en"],"defaultCurrencyCode":"USD","availableCurrencyCodes":["USD"],"trackInventory":true,"outOfStockThreshold":0,"pricesIncludeTax":false,"id":1,"sellerId":1,"defaultShippingZone":null,"defaultTaxZone":null},"_languageCode":"en","_acceptedLanguageCodes":[],"_isAuthorized":true,"_authorizedAsOwnerOnly":false,"_session":{"id":1,"expires":"2027-11-30T01:33:36.805Z","activeOrderId":null,"authenticationStrategy":"native","activeChannelId":null,"cacheExpiry":1795981116.806,"user":{"id":1,"identifier":"admin-b@local.test","verified":true,"channelPermissions":[{"id":1,"token":"s6hiw5u6fa2nyzbkxh8c","code":"__default_channel__","permissions":["Authenticated","SuperAdmin","UpdateGlobalSettings","ReadSecret","CreateCatalog","ReadCatalog","UpdateCatalog","DeleteCatalog","CreateSettings","ReadSettings","UpdateSettings","DeleteSettings","CreateAdministrator","ReadAdministrator","UpdateAdministrator","DeleteAdministrator","CreateApiKey","ReadApiKey","UpdateApiKey","DeleteApiKey","CreateAsset","ReadAsset","UpdateAsset","DeleteAsset","CreateChannel","ReadChannel","UpdateChannel","DeleteChannel","CreateCollection","ReadCollection","UpdateCollection","DeleteCollection","CreateCountry","ReadCountry","UpdateCountry","DeleteCountry","CreateCustomer","ReadCustomer","UpdateCustomer","DeleteCustomer","CreateCustomerGroup","ReadCustomerGroup","UpdateCustomerGroup","DeleteCustomerGroup","CreateFacet","ReadFacet","UpdateFacet","DeleteFacet","CreateOrder","ReadOrder","UpdateOrder","DeleteOrder","CreatePaymentMethod","ReadPaymentMethod","UpdatePaymentMethod","DeletePaymentMethod","CreateProduct","ReadProduct","UpdateProduct","DeleteProduct","CreatePromotion","ReadPromotion","UpdatePromotion","DeletePromotion","CreateShippingMethod","ReadShippingMethod","UpdateShippingMethod","DeleteShippingMethod","CreateTag","ReadTag","UpdateTag","DeleteTag","CreateTaxCategory","ReadTaxCategory","UpdateTaxCategory","DeleteTaxCategory","CreateTaxRate","ReadTaxRate","UpdateTaxRate","DeleteTaxRate","CreateSeller","ReadSeller","UpdateSeller","DeleteSeller","CreateStockLocation","ReadStockLocation","UpdateStockLocation","DeleteStockLocation","CreateSystem","ReadSystem","UpdateSystem","DeleteSystem","CreateZone","ReadZone","UpdateZone","DeleteZone","ReadDashboardGlobalViews","WriteDashboardGlobalViews","ReadPlatformFoundation"]}]}}},"productId":1}',
+    'PENDING',
+    0,
+    0,
+    0,
+    0
+  ],
+  driverError: Error: Connection terminated
+      at /Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/pg/lib/client.js:694:17
+      at processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async PostgresQueryRunner.query (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:254:25)
+      at async InsertQueryBuilder.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/query-builder/InsertQueryBuilder.ts:164:33)
+      at async SubjectExecutor.executeInsertOperations (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/SubjectExecutor.ts:435:42)
+      at async SubjectExecutor.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/SubjectExecutor.ts:137:9)
+      at async EntityPersistExecutor.execute (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/persistence/EntityPersistExecutor.ts:182:21)
+      at async SqlJobQueueStrategy.add (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/@vendure/core/src/plugin/default-job-queue-plugin/sql-job-queue-strategy.ts:48:24)
+      at async JobQueue.add (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/@vendure/core/src/job-queue/job-queue.ts:99:30)
+}
+Successfully ran migration: ContentPages1794355200000
+warn 11/29/26, 8:33 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed.
+warn 11/29/26, 8:33 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks.
+✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
+✓ Création et relecture d’une page brouillon
+error 11/29/26, 8:33 PM - [Vendure Server] Champs de contenu inconnus ou manquants.
+GraphQLError: Champs de contenu inconnus ou manquants.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at keys (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:19:5)
+    at validateDocument (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:35:3)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:106:38)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Champs de contenu inconnus ou manquants.
+GraphQLError: Champs de contenu inconnus ou manquants.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at keys (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:19:5)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:52:9
+    at Array.map (<anonymous>)
+    at validateDocument (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:39:31)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:106:38)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Identifiant de bloc invalide ou répété.
+GraphQLError: Identifiant de bloc invalide ou répété.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:42:54
+    at Array.map (<anonymous>)
+    at validateDocument (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:39:31)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:106:38)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Texte vide ou trop long.
+GraphQLError: Texte vide ou trop long.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at text (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:23:73)
+    at validateDocument (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:36:17)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:106:38)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Type de bloc inconnu.
+GraphQLError: Type de bloc inconnu.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:54:23
+    at Array.map (<anonymous>)
+    at validateDocument (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:39:31)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:106:38)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Adresse ou langue de page invalide.
+GraphQLError: Adresse ou langue de page invalide.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:105:90)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Adresse ou langue de page invalide.
+GraphQLError: Adresse ou langue de page invalide.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:105:90)
+    at ContentResolver.createContentPage (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.plugin.ts:19:152)
+    at file:///Users/lavic/Desktop/Amboras%20REA/E-com-system-AI/node_modules/@nestjs/core/helpers/external-context-creator.js:80:33
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Cette adresse existe déjà dans cette langue.
+GraphQLError: Cette adresse existe déjà dans cette langue.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.create (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:119:62)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
+error 11/29/26, 8:33 PM - [Vendure Server] Cette page est déjà réservée par un éditeur.
+GraphQLError: Cette page est déjà réservée par un éditeur.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:149:75
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Acquisitions concurrentes par deux membres : un seul détenteur
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:202:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:202:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Réservation requise et non transférable à un autre membre
+error 11/29/26, 8:33 PM - [Vendure Server] La page a changé. Rechargez sa version avant de reprendre.
+GraphQLError: La page a changé. Rechargez sa version avant de reprendre.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkRevision (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:132:41)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:201:12
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:128:14
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Deux sauvegardes simultanées : une version créée, un conflit de révision
+✓ Immutabilité imposée en base pour une version validée et son parent
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:202:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:164:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:178:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Renouvellement : jeton croissant et ancien jeton refusé
+error 11/29/26, 8:33 PM - [Vendure Server] Sélectionnez une version validée.
+GraphQLError: Sélectionnez une version validée.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:221:58
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] La page a changé. Rechargez sa version avant de reprendre.
+GraphQLError: La page a changé. Rechargez sa version avant de reprendre.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkRevision (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:132:41)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:218:12
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:128:14
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:219:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Sélection pour publication : version validée, révision atomique et droits propres
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:202:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:164:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+error 11/29/26, 8:33 PM - [Vendure Server] Réservation expirée ou remplacée. Réservez à nouveau cette page.
+GraphQLError: Réservation expirée ou remplacée. Réservez à nouveau cette page.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.checkLease (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:136:53)
+    at /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:202:12
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+✓ Expiration, reprise par un autre membre et refus de l’ancien détenteur
+(node:43769) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+error 11/29/26, 8:33 PM - [Vendure Server] Produit ou média absent de ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.references (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:55:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:203:7
+error 11/29/26, 8:33 PM - [Vendure Server] Produit ou média absent de ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.references (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:55:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:203:7
+✓ Références catalogue réelles, produit absent et données commerciales interdites
+✓ Lecture seule et anonyme : toutes les mutations refusées, mutation native également
+✓ Image importée via Vendure, référence persistée et aperçu servi
+error 11/29/26, 8:33 PM - [Vendure Server] Page introuvable dans ce canal.
+GraphQLError: Page introuvable dans ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.page (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:35:20)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async ContentService.detail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:41:18)
+error 11/29/26, 8:33 PM - [Vendure Server] Page introuvable dans ce canal.
+GraphQLError: Page introuvable dans ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.page (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:35:20)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:126:20
+error 11/29/26, 8:33 PM - [Vendure Server] Produit ou média absent de ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.references (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:55:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:109:9
+✓ Canaux distincts : lecture, écriture et références hors canal refusées
+error 11/29/26, 8:33 PM - [Vendure Server] Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at Object.assertEditable (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/infra/tests/s11/vendure-config.ts:23:68)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:127:7
+error 11/29/26, 8:33 PM - [Vendure Server] Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at Object.assertEditable (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/infra/tests/s11/vendure-config.ts:23:68)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:127:7
+error 11/29/26, 8:33 PM - [Vendure Server] Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at Object.assertEditable (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/infra/tests/s11/vendure-config.ts:23:68)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:127:7
+error 11/29/26, 8:33 PM - [Vendure Server] Cette page est protégée par une expérience de recette.
+GraphQLError: Cette page est protégée par une expérience de recette.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at Object.assertEditable (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/infra/tests/s11/vendure-config.ts:23:68)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:127:7
+✓ Protection d’expérience de recette : lecture permise, écriture et sélection bloquées après expiration
+error 11/29/26, 8:33 PM - [Vendure Server] Produit ou média absent de ce canal.
+GraphQLError: Produit ou média absent de ce canal.
+    at fail (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/document.ts:11:9)
+    at ContentService.references (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:55:23)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:222:7
+✓ Produit supprimé : aperçu explicite et sélection refusée sans changer l’historique
+error 11/29/26, 8:33 PM - [Vendure Server] relation "s11_fixture_protection" does not exist
+QueryFailedError: relation "s11_fixture_protection" does not exist
+    at PostgresQueryRunner.query (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/typeorm/src/driver/postgres/PostgresQueryRunner.ts:325:19)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async DataSource.query (/Users/lavic/Desktop/Amboras REA/E-com-system-AI/node_modules/src/data-source/DataSource.ts:541:20)
+    at async Object.assertEditable (/Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/infra/tests/s11/vendure-config.ts:20:20)
+    at async /Users/lavic/.timon/worktrees/0d278816-c8e8-4000-a537-0d3e9ecdc3dd/apps/commerce/src/plugins/content/content.service.ts:127:7
+✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
+✓ Journal durable des acquisitions, renouvellement et libérations
+warn 11/29/26, 8:33 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed.
+warn 11/29/26, 8:33 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks.
+✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente

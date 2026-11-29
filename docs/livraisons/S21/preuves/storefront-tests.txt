@@ -1,0 +1,4 @@
+storefront typecheck rc=0
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
