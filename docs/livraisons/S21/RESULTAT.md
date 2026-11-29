@@ -84,6 +84,7 @@ Contrats : aucun changement. Migrations : aucune. Nouvelles dépendances : aucun
 - Secret d'aperçu dérivé du secret de cookie de session (recette) ; source définitive à choisir par l'intégrateur.
 - Playwright vient du cache npx local, hors dépôt (`PLAYWRIGHT_MODULE`).
 - `node_modules` racine et Dashboard du worktree sont des liens symboliques vers le dépôt principal, créés pour exécuter les contrôles sans installation. Ils ne sont pas versionnés.
+- `npm run test:s11` réécrit `docs/livraisons/S11/preuves/integration.json` (fichier suivi de S11). Après chaque exécution, ce fichier est restauré à son état versionné (`git checkout HEAD -- docs/livraisons/S11/preuves/integration.json`) ; la preuve de non-régression propre à ce lot est copiée dans `preuves/s11-integration.json`. Raccordement proposé : rendre le chemin de sortie de S11 paramétrable.
 
 ## Limites
 
