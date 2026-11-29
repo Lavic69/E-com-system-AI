@@ -15,4 +15,4 @@ $ npm run typecheck
 > @ecom/storefront@0.0.0 typecheck
 > tsc -p tsconfig.json
 
-Code de sortie : 0
+Code de sortie : 0 (30 novembre 2026, tête 67a5400)

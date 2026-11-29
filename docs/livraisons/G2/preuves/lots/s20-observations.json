@@ -1,10 +1,10 @@
 {
-  "startedAt": "2026-11-29T22:27:55.819Z",
+  "startedAt": "2026-11-29T23:03:51.186Z",
   "vendure": "3.8.0",
   "observations": {
     "quoteBE": {
       "orderId": "1",
-      "orderCode": "PRSVTJ4PJRNBWNKV",
+      "orderCode": "GQBPUGWUMMHA93CL",
       "orderState": "AddingItems",
       "marketId": "vendure-channel:2",
       "channelId": "2",
@@ -20,7 +20,7 @@
         {
           "orderLineId": "1",
           "productVariantId": "1",
-          "sku": "S20-1-05f3d7",
+          "sku": "S20-1-39e7e6",
           "quantity": 2,
           "unitNetMinor": 2000,
           "unitTotalMinor": 2420,
@@ -41,7 +41,7 @@
     },
     "quoteUS": {
       "orderId": "2",
-      "orderCode": "NPW1QTFJ2SF9X9PD",
+      "orderCode": "2LUHJJWL3XDF6R93",
       "orderState": "AddingItems",
       "marketId": "vendure-channel:3",
       "channelId": "3",
@@ -57,7 +57,7 @@
         {
           "orderLineId": "2",
           "productVariantId": "2",
-          "sku": "S20-2-097269",
+          "sku": "S20-2-44ec03",
           "quantity": 3,
           "unitNetMinor": 1500,
           "unitTotalMinor": 1605,
@@ -93,7 +93,7 @@
           "checkout",
           "checkout"
         ],
-        "winner": 1,
+        "winner": 0,
         "refusal": "CHECKOUT_STOCK_UNAVAILABLE",
         "stock": {
           "onHand": 1,
@@ -276,17 +276,17 @@
       {
         "pause": 40,
         "states": [
-          "AddingItems",
+          "ArrangingPayment",
           "AddingItems"
         ],
         "stock": {
           "onHand": 1,
-          "allocated": 0,
-          "available": 1,
-          "allocations": 0,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
           "releases": 0,
-          "reservations": 0,
-          "reserved": 0
+          "reservations": 1,
+          "reserved": 1
         }
       },
       {
@@ -308,11 +308,11 @@
     ],
     "expiration": {
       "reservation": {
-        "id": 20,
+        "id": 21,
         "state": "expired",
         "resolution": "expired",
-        "expiresAt": "2026-11-29T22:28:27.978Z",
-        "resolvedAt": "2026-11-29T22:28:28.323Z"
+        "expiresAt": "2026-11-29T23:04:12.734Z",
+        "resolvedAt": "2026-11-29T23:04:13.094Z"
       },
       "concurrent": [
         1,
@@ -331,7 +331,7 @@
       },
       {
         "state": "held",
-        "count": 8
+        "count": 9
       },
       {
         "state": "released",
@@ -339,5 +339,5 @@
       }
     ]
   },
-  "finishedAt": "2026-11-29T22:28:37.681Z"
+  "finishedAt": "2026-11-29T23:04:22.368Z"
 }

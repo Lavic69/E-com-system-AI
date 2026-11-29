@@ -11,7 +11,9 @@ Base : `eff93d7b49fc29e7ad1f9592856d867a83d55335` (`feat/integration/g2`, qui r�
 5. Écrire `infra/tests/g2/` : parcours commun sur deux marchés, redémarrages, retour arrière, régressions G1. Rejouer `test:all`.
 6. Relire, conserver les preuves, lister ce qui reste simulé et les fiches V3 à préparer.
 
-Hors périmètre : S21d (édition par conversation) et S21e (édition de code), en cours sur leurs branches et non fusionnées au moment de l'intégration ; lancement de V3 ; mise à jour de l'état global du plan, qui suit la validation de Victor.
+Hors périmètre du plan initial : S21d (édition par conversation) et S21e (édition de code), alors sur leurs branches ; lancement de V3 ; mise à jour de l'état global du plan, qui suit la validation de Victor.
+
+Mise à jour du 30 novembre 2026 : S21d et S21e sont depuis intégrées dans `feat/integration/g2` (tête `67a5400`), avec douze migrations. Leur effet dans la composition commune et les contrôles rejoués sont décrits dans [RESULTAT.md](RESULTAT.md).
 
 ## Clôture technique
 

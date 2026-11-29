@@ -1,33 +1,33 @@
 {
-  "startedAt": "2026-11-29T22:30:47.760Z",
+  "startedAt": "2026-11-29T23:08:22.000Z",
   "engine": "Chromium (Playwright), navigateur isolé",
   "status": "passed",
   "journeys": [
     {
       "market": "belgique",
       "viewport": "1440×900",
-      "order": "1NZJ71PUZEQBS9V6",
+      "order": "U4E11LKBBWQ1CWTZ",
       "totalMinor": 2166,
       "currency": "EUR"
     },
     {
       "market": "etats-unis",
       "viewport": "1024×768",
-      "order": "KMEV7Q9WPJW2L8WL",
+      "order": "F61A8956X4WP47DB",
       "totalMinor": 2450,
       "currency": "USD"
     },
     {
       "market": "belgique",
       "viewport": "390×844",
-      "order": "GLYHZ1FNRBPXFNHM",
+      "order": "MRHPQ4UKKREN8BLY",
       "totalMinor": 2166,
       "currency": "EUR"
     },
     {
       "market": "etats-unis",
       "viewport": "360×800",
-      "order": "ECU4V7VNH5WSAK66",
+      "order": "9Y3BCEMD4PPPWTER",
       "totalMinor": 2450,
       "currency": "USD"
     }
@@ -342,6 +342,6 @@
   ],
   "errors": [],
   "portsFreed": true,
-  "finishedAt": "2026-11-29T22:31:38.806Z",
+  "finishedAt": "2026-11-29T23:09:13.756Z",
   "note": "Validation UI en attente dans Responsively App : ces captures Chromium ne la remplacent pas."
 }

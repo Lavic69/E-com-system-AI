@@ -1,5 +1,5 @@
-$ ECOM_VERIFY_REPORT_DIR=docs/livraisons/G2/preuves/socle G1_OUTPUT_DIR=docs/livraisons/G2/preuves/g1 npm run test:all
-Code de sortie : 0. Durée : 331 s. 29 novembre 2026, Node v24.14.0, PostgreSQL embarqué, Vendure 3.8.0.
+$ npm run test:all
+Code de sortie : 0. Durée : 332 s. 30 novembre 2026, tête 67a5400 de feat/integration/g2, Node v24.14.0, PostgreSQL embarqué, Vendure 3.8.0.
 Lignes de résultat extraites de la sortie (la sortie brute contient des chemins locaux) :
 
 > e-com-system-ai@0.0.0 test:all
@@ -20,15 +20,11 @@ Lignes de résultat extraites de la sortie (la sortie brute contient des chemins
 ✓ Arrêt propre de nos API, worker et instances PostgreSQL
 ✓ Sauvegarde physique à froid et restauration dans une destination vide
 ✓ Relecture API après restauration : données, migration et permissions conservées
-✓ Introspection output was generated successfully
 ✓ Arrêt demandé par SIGTERM répété : code attendu, ports libérés et verrou retiré
-✓ Introspection output was generated successfully
 ✓ Arrêt demandé par SIGINT répété : code attendu, ports libérés et verrou retiré
-✓ Introspection output was generated successfully
 ✓ Arrêt inattendu de l’API réelle : code attendu, ports libérés et verrou retiré
-✓ Introspection output was generated successfully
 ✓ Arrêt inattendu du processus PostgreSQL réel : code attendu, ports libérés et verrou retiré
-Rapport : docs/livraisons/G2/preuves/socle/integration.json (passed).
+Rapport : docs/livraisons/S00/preuves/integration.json, copié dans docs/livraisons/G2/preuves/socle/ (passed).
 > e-com-system-ai@0.0.0 test:contracts
 81/81 contrôles documentaires réussis ; 29 exemples et 38 contre-exemples.
 > e-com-system-ai@0.0.0 test:s10
@@ -77,7 +73,7 @@ Rapport S10 : passed, 23/23 contrôles.
 ✓ Journal durable des acquisitions, renouvellement et libérations
 ✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
 > e-com-system-ai@0.0.0 test:s12
-✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (14824.592959ms)
+✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages
 ℹ tests 17
 ℹ pass 17
 ℹ fail 0
@@ -99,8 +95,8 @@ Rapport S10 : passed, 23/23 contrôles.
 ✓ Restauration G1 dans une base renommée : identité boutique, dossiers et événements conservés
 G1 : passed, 15/15
 > e-com-system-ai@0.0.0 test:s20
-✔ S20a : devis, réservation durable et expiration (41970.761583ms)
-✔ S20b : paiement de test, idempotence et confirmation (40773.741125ms)
+✔ S20a : devis, réservation durable et expiration
+✔ S20b : paiement de test, idempotence et confirmation
 ℹ tests 33
 ℹ pass 33
 ℹ fail 0
@@ -138,18 +134,50 @@ S21 : passed, 18/18
 ✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
 ✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
 S21c : passed, 13/13
+✓ Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts
+✓ Demande → proposition versionnée et diff ; la page n’est pas modifiée
+✓ Approbation liée au contenu exact : empreinte fausse, proposition remplacée, proposition figée en base
+✓ Approbation → action S12 → nouvelle version, visible dans le rendu privé, avec sa trace
+✓ Approbation rejouée et approbations simultanées : une seule action, une seule version
+✓ Page modifiée par un autre éditeur après la proposition : application refusée, rien n’est écrasé
+✓ Droits : refus serveur sans permission, hors canal et anonyme ; rien n’est écrit
+✓ Demande non comprise : rien n’est enregistré ; demande partielle : la partie ignorée est affichée
+✓ Interruption après l’approbation, avant l’exécution S12 : reprise, une seule version
+✓ Interruption dans la transaction S12, version S11 écrite non validée : annulée, reprise, une seule version
+✓ Interruption après l’exécution S12 : version présente une fois, la reprise ne la recrée pas
+✓ Approuvée puis page modifiée avant l’exécution (bail expiré, autre éditeur) : action bloquée, rien n’est écrasé
+✓ Fournisseur payant : détecté et refusé avant tout appel
+✓ Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible
+S21d : passed, 14/14
+✓ Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent
+✓ Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus
+✓ Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)
+✓ Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas
+✓ Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe
+✓ Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt
+✓ Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé
+✓ Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés
+✓ RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème
+✓ Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte
+✓ Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé
+✓ Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable
+✓ Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée
+✓ Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable
+✓ Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit
+✓ Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication
+S21e : passed, 16/16
 > e-com-system-ai@0.0.0 test:s22
-✔ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels (16287.191292ms)
+✔ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
 ℹ tests 18
 ℹ pass 18
 ℹ fail 0
 > e-com-system-ai@0.0.0 test:storefront
-ℹ tests 23
-ℹ pass 23
+ℹ tests 24
+ℹ pass 24
 ℹ fail 0
 > e-com-system-ai@0.0.0 test:g2
 ✓ Base G1 : cinq migrations, produit importé, page versionnée et action S12 appliquée
-✓ Montée de version sur une copie froide de la base G1 : dix migrations ordonnées, schéma exact, produit, page et action conservés
+✓ Montée de version sur une copie froide de la base G1 : douze migrations ordonnées, schéma exact, produit, page et action conservés
 ✓ Régressions G1 sur la base migrée : action rejouée sans second effet, aperçu de contenu, journal remis par le worker G2
 ✓ Marchés vendeurs : pays, zones, taxes, livraison, moyen de paiement du prestataire, stock et rôle de gestion par marché
 ✓ Publication locale des deux marchés : la page G1 et son produit deviennent une boutique où l’on peut acheter

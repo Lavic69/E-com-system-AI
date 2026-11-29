@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:48:58.694Z",
+  "startedAt": "2026-11-29T23:06:59.731Z",
   "node": "v24.14.0",
   "vendure": "3.8.0",
   "status": "passed",
@@ -97,14 +97,14 @@
           "origine étrangère 403"
         ],
         "released": "commande modifiée puis vidée : retenue libérée",
-        "order": "3SL7YDHTCPHNB54U"
+        "order": "E3F7JYSXM5YGHWFM"
       }
     },
     {
       "name": "Belgique : la commande et son paiement apparaissent dans l’administration, les mesures la comptent une fois, un seul message",
       "status": "passed",
       "evidence": {
-        "order": "3SL7YDHTCPHNB54U",
+        "order": "E3F7JYSXM5YGHWFM",
         "state": "PaymentSettled",
         "payment": {
           "state": "Settled",
@@ -118,9 +118,9 @@
         "confirmation": {
           "state": "sent",
           "attempts": 1,
-          "evidenceRef": "local-mail:307dc310-7d4b-4e59-868d-90e533d5be83"
+          "evidenceRef": "local-mail:e1fdd968-ec17-4ce1-a585-99f1a2c09227"
         },
-        "mailKey": "local:73e4c8a3-a879-496a-8a26-f7c69f3bc664:order-confirmation:1",
+        "mailKey": "local:0224762c-beaf-4bd0-bed6-c5c5bb9d48a2:order-confirmation:1",
         "sales": [
           {
             "day": "2026-11-29",
@@ -165,7 +165,7 @@
       "name": "États-Unis : le même parcours en dollars, sans mélange de devises, de panier ni de cache avec la Belgique",
       "status": "passed",
       "evidence": {
-        "order": "ZJ3YYWXVRK7HNF5S",
+        "order": "QB8ZGBBNSF7C1F58",
         "payment": {
           "amount": 2450,
           "currency": "USD"
@@ -192,11 +192,11 @@
         },
         "cachePartitions": {
           "be": {
-            "key": "de6c74dfe434e9ed",
+            "key": "9036a23fe39af359",
             "price": "1561"
           },
           "us": {
-            "key": "99e0f27dc9c7b6a7",
+            "key": "d846eea71988bb80",
             "price": "1701"
           }
         }
@@ -206,7 +206,7 @@
       "name": "Redémarrage de PostgreSQL, de l’API et du worker au milieu du parcours, puis arrêt brutal pendant un paiement en attente : aucun doublon",
       "status": "passed",
       "evidence": {
-        "order": "YKXMDA3FFT8NQ17Z",
+        "order": "UKKSG1UZYFZVD35T",
         "webhooks": [
           "applied",
           "duplicate"
@@ -246,27 +246,27 @@
           "artifact": "1"
         },
         "unchanged": {
-          "order": "3 ligne(s) · md5 423a3cef78a1d3c3b13f830e9fc8ecd5",
-          "order_line": "3 ligne(s) · md5 0909f621c9626b322c03ec97ced73574",
-          "payment": "3 ligne(s) · md5 819756c8cdfd142f09a80a5878f29360",
+          "order": "3 ligne(s) · md5 36f881d3be33c70f62b80aba4d4f2bff",
+          "order_line": "3 ligne(s) · md5 a8f7322aaccde814b1420d8ed4f30eb5",
+          "payment": "3 ligne(s) · md5 a2ef0c64f5db021dfb47a1c751ae774c",
           "refund": "0 ligne(s) · md5 ",
-          "shipping_line": "4 ligne(s) · md5 b221adf697cfd88495345b84bb48f09e",
-          "stock_level": "3 ligne(s) · md5 95f0deb512fd13e56afa3208c6fe5a7d",
-          "stock_movement": "5 ligne(s) · md5 8f12d3a6a7b361bec4c21bb775babc35",
-          "customer": "2 ligne(s) · md5 d1a328d7eeea1750078757a30a7be5b5",
+          "shipping_line": "4 ligne(s) · md5 9cfa7dbe12569a711c734a0fbade35d5",
+          "stock_level": "3 ligne(s) · md5 1615f33901ad3b59ea0ad9122322d913",
+          "stock_movement": "5 ligne(s) · md5 98eeac4c9f92f319a73199ac31bdb9f5",
+          "customer": "2 ligne(s) · md5 fc57468211cccbc863ebe1f9c9e1bc0f",
           "address": "0 ligne(s) · md5 ",
-          "checkout_reservation": "4 ligne(s) · md5 f0d28e3a120573148f29315ff0885691",
-          "checkout_payment_attempt": "4 ligne(s) · md5 2bbf6f80813c43a4610ba4cb8207964e",
-          "checkout_notification": "3 ligne(s) · md5 7bbe207cd72b7b6752bbdf0f64c05d33",
-          "s12_fixture_mail": "3 ligne(s) · md5 2e4839c796a81b2d74f1e21e8ce62bfd",
-          "s20_fixture_payment": "4 ligne(s) · md5 50583c84af097a76e31d49cc0c005f69",
-          "s22_order_fact": "3 ligne(s) · md5 a1d13c9b7ba8cf7172dc6549ede4130d",
-          "s22_payment_fact": "3 ligne(s) · md5 05dafbb20904fc4d75ff3d6129859159",
-          "s22_nav_hit": "13 ligne(s) · md5 9bf58b4bc889625f88fdd0613ea8c16e",
-          "s22_funnel_unit": "12 ligne(s) · md5 6abfbfb9455d2d484f85ca5db6636efa",
+          "checkout_reservation": "4 ligne(s) · md5 2ba639ca0c7a64c134d68766bab5194f",
+          "checkout_payment_attempt": "4 ligne(s) · md5 9197632c8ef65b94531b1a2d7da103d2",
+          "checkout_notification": "3 ligne(s) · md5 69c40009a7676879afdc7cc56eccc255",
+          "s12_fixture_mail": "3 ligne(s) · md5 340e6b61419544c79afef5172ed5600d",
+          "s20_fixture_payment": "4 ligne(s) · md5 ef59805deacb0375d09156a953f22b0b",
+          "s22_order_fact": "3 ligne(s) · md5 d982f6014742c5354cfb64ea31af0a4a",
+          "s22_payment_fact": "3 ligne(s) · md5 f666d548a07eacb57e1687d68918cfc6",
+          "s22_nav_hit": "13 ligne(s) · md5 af6adf23784743404d10c5da8ff37e13",
+          "s22_funnel_unit": "12 ligne(s) · md5 50d0309c13d8affe7c95e931d5d33bf1",
           "s22_anomaly": "0 ligne(s) · md5 ",
-          "content_page": "2 ligne(s) · md5 6e0000e17f3f387ea5e06720c791969d",
-          "content_revision": "5 ligne(s) · md5 33d9b80f56199b993e69353e2996b8e4"
+          "content_page": "2 ligne(s) · md5 647f4946e4e2a2e9e3b0c10f6b86287a",
+          "content_revision": "5 ligne(s) · md5 11ac982d42080872ca33d997203885c4"
         },
         "sales": {
           "be": [
@@ -365,7 +365,7 @@
     "ThemeCode1795989360855"
   ],
   "servicesStopped": true,
-  "finishedAt": "2026-11-29T22:49:25.003Z",
+  "finishedAt": "2026-11-29T23:07:25.760Z",
   "simulated": [
     "prestataire de paiement (infra/tests/s20/provider.mjs)",
     "transport email (infra/tests/s12/receiver.mjs)"
