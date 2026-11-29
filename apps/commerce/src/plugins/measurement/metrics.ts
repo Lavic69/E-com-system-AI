@@ -4,6 +4,8 @@
 export interface MetricDefinition {
   id: string;
   version: number;
+  // Date d'entrée en vigueur de cette version (jour UTC). Une nouvelle version porte sa propre date.
+  effectiveFrom: string;
   label: string;
   source: 'navigation' | 'commerce';
   trigger: string;
@@ -17,6 +19,8 @@ export interface MetricDefinition {
   limits: string[];
 }
 
+// Version 1 des huit premières définitions, livrée par S22a.
+const V1 = '2026-11-29';
 const market = 'Canal Vendure résolu par le serveur ; jamais lu dans la charge du client.';
 const day = 'Jour UTC, bornes incluses, 92 jours au plus par lecture.';
 const navigationDay = `${day} Le jour est celui de la réception par le serveur.`;
@@ -36,6 +40,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'funnel.sessions',
     version: 1,
+    effectiveFrom: V1,
     label: 'Sessions observées',
     source: 'navigation',
     trigger: 'Tout événement nav.* accepté (page_view, product_view, cart_add, checkout_start).',
@@ -51,6 +56,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'funnel.product_views',
     version: 1,
+    effectiveFrom: V1,
     label: 'Sessions avec vue produit',
     source: 'navigation',
     trigger: 'Événement product_view accepté.',
@@ -66,6 +72,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'funnel.cart_adds',
     version: 1,
+    effectiveFrom: V1,
     label: 'Sessions avec ajout au panier',
     source: 'navigation',
     trigger: 'Événement cart_add accepté.',
@@ -81,6 +88,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'funnel.checkout_starts',
     version: 1,
+    effectiveFrom: V1,
     label: 'Sessions avec début de commande',
     source: 'navigation',
     trigger: 'Événement checkout_start accepté.',
@@ -96,6 +104,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'sales.orders_placed',
     version: 1,
+    effectiveFrom: V1,
     label: 'Commandes passées',
     source: 'commerce',
     trigger: 'commerce.order.placed ou commerce.payment.observed d’une source enregistrée, confirmé par Vendure.',
@@ -111,6 +120,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'sales.placed_amount',
     version: 1,
+    effectiveFrom: V1,
     label: 'Montant commandé',
     source: 'commerce',
     trigger: 'Même déclencheur que sales.orders_placed.',
@@ -126,6 +136,7 @@ export const METRICS: MetricDefinition[] = [
   {
     id: 'sales.settled_amount',
     version: 1,
+    effectiveFrom: V1,
     label: 'Encaissements bruts',
     source: 'commerce',
     trigger: 'commerce.payment.observed d’une source enregistrée, paiement Vendure à l’état Settled.',
@@ -139,8 +150,25 @@ export const METRICS: MetricDefinition[] = [
     limits: ['Avant remboursements : ce montant n’est ni un revenu net ni une marge.', ...commerceLimits],
   },
   {
+    id: 'sales.authorized_pending_amount',
+    version: 1,
+    effectiveFrom: V1,
+    label: 'Autorisé en attente de règlement',
+    source: 'commerce',
+    trigger: 'commerce.payment.observed d’une source enregistrée, paiement Vendure à l’état Authorized.',
+    population: 'Somme des paiements autorisés et pas encore réglés des commandes passées le jour considéré, en unités mineures.',
+    unit: 'minor',
+    market,
+    currency: 'Jamais additionné entre devises.',
+    period: commerceDay,
+    denominator: null,
+    delay: 'Retard signalé après 5 minutes sans vidage complet du journal de sortie.',
+    limits: ['Une autorisation n’est pas un encaissement ; elle peut expirer ou être annulée.', ...commerceLimits],
+  },
+  {
     id: 'sales.orders_settled',
     version: 1,
+    effectiveFrom: V1,
     label: 'Commandes entièrement réglées',
     source: 'commerce',
     trigger: 'Même déclencheur que sales.settled_amount.',

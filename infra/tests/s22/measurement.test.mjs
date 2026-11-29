@@ -169,13 +169,32 @@ test('S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL ré
     reader = apiClient(session, { channel: be.token });
     await reader.login(member.email, password);
     const metrics = (await reader.query('query{measurementMetrics}')).measurementMetrics;
-    assert.equal(metrics.length, 8);
+    assert.equal(metrics.length, 9);
     for (const metric of metrics)
-      for (const field of ['id', 'version', 'trigger', 'population', 'market', 'currency', 'period', 'delay', 'limits'])
+      for (const field of ['id', 'version', 'effectiveFrom', 'trigger', 'population', 'market', 'currency', 'period', 'delay', 'limits'])
         assert.ok(metric[field] !== undefined && metric[field] !== '', `${metric.id}.${field}`);
     await read('measurementSales', be, window(), reader);
     await assert.rejects(() => reader.query('mutation{rebuildMeasurementProjection(projection:"sales")}'));
     await assert.rejects(() => reader.query('mutation($from:String!,$to:String!){reconcileMeasurement(from:$from,to:$to)}', window()));
+    // Membre authentifié sans ReadMeasurement : chaque lecture et chaque gestion est refusée par le serveur.
+    const outsider = await createMember(admin, [be.id], 's22-outsider', password, ['ReadOrder', 'ReadCatalog']);
+    const denied = apiClient(session, { channel: be.token });
+    await denied.login(outsider.email, password);
+    for (const operation of [
+      'query{measurementMetrics}',
+      'query{measurementCollection}',
+      'query($from:String!,$to:String!){measurementSales(from:$from,to:$to)}',
+      'query($from:String!,$to:String!){measurementFunnel(from:$from,to:$to)}',
+      'query($from:String!,$to:String!){measurementReconciliation(from:$from,to:$to)}',
+      'mutation($from:String!,$to:String!){reconcileMeasurement(from:$from,to:$to)}',
+      'mutation{rebuildMeasurementProjection(projection:"sales")}',
+      'mutation{acknowledgeMeasurementAnomaly(id:"1")}',
+    ])
+      await assert.rejects(
+        () => denied.query(operation, operation.includes('$from') ? window() : {}),
+        (error) => error.codes?.includes('FORBIDDEN'),
+        operation,
+      );
     // Rôle limité au marché belge : le marché américain lui reste fermé.
     const elsewhere = apiClient(session, { channel: us.token });
     await assert.rejects(async () => {

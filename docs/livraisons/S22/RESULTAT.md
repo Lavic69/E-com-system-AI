@@ -1,4 +1,4 @@
-# Livraison S22a : collecte, projections et rapprochement
+# Livraison S22 : collecte, projections, rapprochement et tableaux de bord
 
 29 novembre 2026. Première moitié de S22 (étapes 1, 2, 3 et 5 de la [fiche](../../pilotage/missions/S22-mesure.md)). Les vues du Dashboard relèvent de S22b. Le lot est livré en isolation ; son parcours sera rejoué en G2 avec une vraie commande S20 et un parcours S21.
 
@@ -156,3 +156,128 @@ Aucun fichier partagé n'est modifié par ce lot. Aucune nouvelle dépendance.
 - Données sous `.data/v2-s22-c/tests-*`, hors Git. Ports prévus libres et utilisés : API 4103, PostgreSQL 5543. Le 5103 n'est réservé que dans la session.
 - Tous les processus lancés par les tests sont arrêtés ; aucun service n'écoute sur ces ports après le dernier passage.
 - Le worktree n'avait pas de `node_modules`. Deux liens symboliques non versionnés pointent vers ceux du dépôt principal (`node_modules`, `apps/dashboard/node_modules`). Aucune installation n'a été lancée.
+
+---
+
+# S22b : tableaux de bord tunnel et ventes
+
+29 novembre 2026. Seconde moitié de S22 (étape 4 de la fiche). Le marchand consulte un tunnel et des ventes dans l'administration et voit, à côté de chaque chiffre, ce qu'il vaut.
+
+| Champ | Valeur |
+|---|---|
+| lot | S22b, session C |
+| branche | `timon/task/8745c65e-377f-4356-afa2-908ba1e5d69f` (branche de tâche) |
+| base_sha | `935f47dfa7a68ca9bd492adb5c49321fa904ea13` (`feat/integration/g2` avec S20a et S22a) |
+| commits | `6df480a` (S22b : code, recette, preuves et ce compte rendu), puis le commit de correction de l'itération 2 (filtre de devise par marché) |
+| push | Non effectué |
+| destination_integration | Intégration G2, par l'intégrateur |
+| état | Livré. Validation Responsively en attente ; données de remplacement tant que S20 n'est pas raccordé |
+
+## Réalisé
+
+- **Deux vues** dans la section de navigation « Mesure » : `/measurement/funnel` (Tunnel) et `/measurement/sales` (Ventes). Extension `apps/dashboard/src/extensions/measurement/`, déclarée par `MeasurementPlugin` (`dashboard:`).
+- **Filtres** : marché (canal actif du Dashboard, changé depuis la page), période en jours UTC (aujourd'hui, 7 jours, 30 jours ou dates libres), devise. Les filtres sont partagés entre les deux vues le temps de la session du navigateur. Sur le tunnel, le filtre de devise est désactivé avec son motif : le tunnel ne contient aucun montant.
+- **Dernière collecte** : chaque source (navigation, commandes et paiements) affiche sa dernière collecte datée et relative, son début de collecte, son retard toléré et ses anomalies ouvertes.
+- **Sept états distincts**, chacun avec un libellé, une couleur, une forme et une explication :
+
+  | État | Origine | Rendu du chiffre |
+  |---|---|---|
+  | Zéro observé | serveur (`zero_observed`) | `0`, badge vert « Zéro observé » |
+  | Collecte absente | serveur (`absent`) | tiret « — » et « Aucune valeur », badge en pointillés ; jamais `0` |
+  | Retard | serveur (`late`) | valeur et badge orange, dernière collecte datée |
+  | Incohérence | serveur (`inconsistent`) | valeur et badge rouge, nombre d'anomalies ouvertes |
+  | Période incomplète | serveur (`incomplete`) | valeur et badge orange |
+  | Calcul en cours | écran (requête en vol) | aucun chiffre, état « Calcul en cours » |
+  | Calcul échoué | écran (erreur du serveur ou du réseau) | aucun chiffre, motif et bouton « Relancer le calcul » |
+
+  Un refus de droits n'est pas présenté comme un calcul échoué : il a son propre message « Accès refusé ».
+- **Définition datée** : chaque chiffre est un lien vers la définition de la métrique, dans la version qui l'a produit (`metricVersions` de la lecture), avec sa date d'entrée en vigueur. Le bloc « Définitions des chiffres affichés » détaille déclencheur, population, marché, devise, période, dénominateur, retard et limites. Une version absente du registre est signalée « introuvable ».
+- **Pas de somme EUR + USD** : une carte et un tableau par devise. Le canal transversal, réglé en EUR et USD par la recette, montre deux cartes séparées ; aucun total toutes devises n'existe.
+- **Fixtures signalées** : un encadré « Données de remplacement » apparaît dès qu'une lecture contient des faits de l'émetteur de remplacement ou qu'une source enregistrée porte `fixture: true` (même quand la collecte est absente). Chaque carte indique combien de commandes en viennent.
+- **Refus serveur** : les vues interrogent l'API quel que soit le rôle connu du navigateur ; c'est la réponse `FORBIDDEN` du serveur qui produit l'écran « Accès refusé ». L'entrée de menu est en plus masquée sans `ReadMeasurement`.
+- Hors périmètre, rappelé à l'écran : marge, revenu net, remboursements, ROAS, attribution, cohortes.
+
+### Modifications du serveur de mesure
+
+- `metrics.ts` : champ `effectiveFrom` (date d'entrée en vigueur, `2026-11-29` pour la version 1) sur chaque définition.
+- `metrics.ts` : neuvième définition `sales.authorized_pending_amount` v1. La lecture `measurementSales` exposait déjà `authorizedPendingMinor` (colonne « autorisé en attente » du jeu de calcul) sans métrique ; le chiffre affiché a désormais une définition. Aucune requête ni table changée.
+- `measurement.plugin.ts` : propriété `dashboard` vers l'extension.
+- Aucune migration, aucune nouvelle dépendance.
+
+## Critères de réussite S22b
+
+| Critère | Résultat |
+|---|---|
+| Chiffres affichés = jeu de calcul S22a, pour chaque marché, devise et période du jeu | **Vérifié** dans Chromium, lus dans le DOM et comparés à `jeu-de-calcul.json` : phase 1 (be/EUR 4 commandes, 110,30 € commandés, 48,70 € encaissés, 17,90 € autorisés, 2 réglées ; us/USD 2, 73,60 $, 73,60 $, 0, 2), état final (be/EUR 5, 128,20 €, 128,20 €, 0, 5 ; us/USD inchangé), tunnel be 5/3/1/1 et us 1/0/0/0, taux 4 commandes pour 5 sessions en phase 1 |
+| Sept états atteignables et capturés | **Vérifié** : voir les captures ci-dessous. Zéro observé et retard passent par une simulation d'horloge en base, calcul en cours par une réponse retenue 4 s ; calcul échoué par un vrai refus `INVALID_PERIOD` et par une coupure réseau simulée |
+| Refus serveur sans la permission de lecture | **Vérifié** : test API (8 opérations, code `FORBIDDEN` pour un membre authentifié du marché belge sans `ReadMeasurement`) et écran : réponse `FORBIDDEN` observée sur le réseau et affichée |
+| Écrans à 1440×900, 1024×768, 390×844, 360×800 | **Vérifié dans Chromium** (captures, aucun débordement horizontal). **Validation UI en attente dans Responsively** |
+
+## Captures
+
+Dans [preuves/ui/](preuves/ui/), produites par `verify-ui.mjs` sur le marché belge sauf mention ; rapport : [verify-ui.json](preuves/ui/verify-ui.json).
+
+| Sujet | Fichiers |
+|---|---|
+| Collecte absente | `etat-absent-ventes-1440.png`, `etat-absent-tunnel-1440.png` |
+| Incohérence + période incomplète (phase 1) | `phase1-ventes-be-1440.png`, `phase1-tunnel-be-1440.png` ; période incomplète seule : `phase1-ventes-us-1440.png` |
+| Zéro observé | `etat-zero-observe-ventes-1440.png`, `etat-zero-observe-tunnel-1440.png` |
+| Retard | `etat-retard-ventes-1440.png`, `etat-retard-tunnel-1440.png` |
+| Calcul en cours | `etat-calcul-en-cours-1440.png` |
+| Calcul échoué | `etat-calcul-echoue-1440.png` |
+| État final, quatre dimensions | `final-sales-be-{1440,1024,390,360}.png` (fenêtre) et `…-page.png` (contenu complet), idem `final-funnel-be-…` |
+| Définition datée ouverte | `definition-encaissements-1440.png` |
+| Deux devises séparées | `transversal-deux-devises-1440.png` |
+| Filtre USD choisi sur us, puis passage à be : cartes EUR du jeu visibles | `filtre-usd-vers-be-1440.png` |
+| Refus serveur | `refus-serveur-ventes-1440.png`, `refus-serveur-tunnel-1440.png` |
+
+## Vérifications S22b
+
+| Commande | Résultat |
+|---|---|
+| `npm run typecheck` | Réussi, serveur et Dashboard : [typecheck-s22b.txt](preuves/typecheck-s22b.txt) |
+| `npm run build` | Réussi avec `ECOM_SESSION_FILE` pointant sur une session de test (pas de session `v0-s00-a` dans le worktree) : [build-s22b.txt](preuves/build-s22b.txt). Ce build lit `vendure-config.ts`, où le plugin n'est pas encore inscrit : l'extension n'y est pas incluse |
+| `vite build --config infra/tests/s22/vite.config.mts` | Réussi ; le bundle contient l'extension de mesure : [build-dashboard-s22b.txt](preuves/build-dashboard-s22b.txt). Avertissement habituel sur la taille du bundle Vendure |
+| `node --test infra/tests/s22/measurement.test.mjs` (`npm run test:s22`) | **18/18**, API 4103 et PostgreSQL 5543, dont le nouveau refus `FORBIDDEN` et la neuvième définition datée : [tests-s22b.tap](preuves/tests-s22b.tap) |
+| `S22_PLAYWRIGHT_MODULE=<playwright> node infra/tests/s22/verify-ui.mjs` | **14 contrôles réussis, 33 captures**, aucune erreur de page. API 4103, Dashboard 5103 (serveur Vite), PostgreSQL 5543. Le contrôle ajouté à l'itération 2 échoue sans le correctif (cartes EUR introuvables après le passage à be) : [verify-ui-sans-correctif.txt](preuves/verify-ui-sans-correctif.txt) |
+
+`verify-ui.mjs` demande `npm run build --workspace @ecom/commerce` au préalable et un Playwright déjà installé (ici celui du compte utilisateur, version 1.58.2), qui ne fait pas partie des dépendances du produit. Il lance la recette (`recipe.mjs`), la parcourt dans un Chromium isolé, puis arrête tout ce qu'il a lancé.
+
+Recette manuelle pour Responsively : `node infra/tests/s22/dev.mjs --stage=final --ttl=1800` (ou `--stage=empty`, `--stage=phase1`), puis `http://127.0.0.1:5103/dashboard/measurement/sales`. Les identifiants locaux sont dans le `session.json` indiqué au démarrage ; le lanceur s'arrête seul à l'échéance, sur `SIGTERM` ou `Ctrl+C`.
+
+### Itération 2 : filtre de devise et changement de marché
+
+La revue a montré qu'une devise choisie sur un marché (USD sur us) restait enregistrée au passage à un marché qui ne l'a pas (be) : les cartes EUR disparaissaient, le sélecteur affichait une valeur absente de ses options et l'écran annonçait à tort « Ce marché n'a pas de devise EUR ou USD à mesurer ».
+
+- `index.tsx` : la devise appliquée est celle du filtre seulement si le marché la possède ; sinon toutes les devises du marché sont affichées. Le sélecteur reçoit la devise réellement appliquée (« Chaque devise séparément » dans ce cas). Le choix enregistré n'est pas effacé : il reprend effet en revenant sur un marché qui a cette devise.
+- Le message « pas de devise à mesurer » est réservé au cas où le marché n'a vraiment aucune devise mesurée.
+- `verify-ui.mjs`, contrôle 5b : USD choisi sur us, passage à be directement puis via le tunnel ; les cartes EUR montrent les chiffres finaux du jeu de calcul, le sélecteur est vide et le message est absent.
+
+## Simulations S22b
+
+- **Émetteur S20** : mêmes fixtures que S22a (`s20-fixture`), sur de vraies commandes Vendure à paiement fictif. L'écran le signale.
+- **Horloge** : zéro observé (début de collecte vieilli de trois jours) et retard (dernier signal vieilli de 10 min pour les ventes, 2 h pour la navigation, remise arrêtée) sont obtenus en modifiant `s22_source_state`. Les dates réelles sont rendues ensuite ; le dernier signal de navigation est alors mis à l'heure courante, faute de nouvelle visite.
+- **Calcul en cours** : la réponse de `measurementSales` est retenue 4 s par le navigateur de test. **Coupure réseau** : la requête est interrompue par le navigateur de test.
+- **Anomalie acquittée** : en état final, la seule anomalie ouverte attendue (plafond de navigation de la session s5) est acquittée par un gestionnaire ; toute autre anomalie fait échouer la recette.
+- **Canal transversal** : la recette lui ajoute USD aux devises disponibles pour montrer deux devises côte à côte.
+- **Configuration d'introspection** : `infra/tests/s22/config-ui.ts` et `vite.config.mts` inscrivent le plugin pour le seul Dashboard de recette ; ils ne remplacent pas `vendure-config.ts`.
+
+## Raccordements G2 (S22b)
+
+9. **Registre** : l'inscription de `MeasurementPlugin` dans `vendure-config.ts` (raccordement 1) suffit à faire apparaître les vues : le plugin déclare son extension. Rien à ajouter dans la navigation commune : la section « Mesure » (ordre 60, après « Activité ») est déclarée par l'extension. À confirmer par l'intégrateur si la navigation commune doit l'ordonner autrement.
+10. **Rôles** : attribuer `ReadMeasurement` aux rôles qui consultent les vues (raccordement 6).
+11. **Manifeste racine (proposition)** : `"test:s22:ui": "node infra/tests/s22/verify-ui.mjs"`, hors `test:all` tant que Playwright n'est pas une dépendance du dépôt.
+12. **G2** : remplacer les fixtures par la source S20 ; l'encadré « Données de remplacement » disparaît de lui-même quand aucune source enregistrée ne porte `fixture: true` et qu'aucun fait n'en vient.
+
+## Limites S22b
+
+- **Validation UI en attente** : la recette Responsively n'a pas été faite (pas d'accès graphique ni de créneau attribué). Écrans à vérifier : `/dashboard/measurement/sales` et `/dashboard/measurement/funnel`, étapes `empty`, `phase1` et `final`, à 1440×900, 1024×768, 390×844 et 360×800. Les captures Chromium ne la remplacent pas.
+- **Jours sans commande** : le tableau par jour ne liste que les jours ayant des commandes projetées ; l'état d'un jour isolé n'est pas calculé par le serveur, seul celui de la période l'est.
+- **Champs de date** : rendus par le navigateur ; Chromium affiche ici le format mois/jour/année malgré la langue `fr-BE`.
+- **Marché** : le sélecteur change le canal actif de tout le Dashboard, comme le sélecteur natif.
+- **Changement de marché pendant un calcul** : aucun chiffre de l'ancien marché n'est conservé ; la vue repasse en « Calcul en cours ».
+- **Non testé** : vraie source S20, vrai site S21, inscription au registre `vendure-config.ts`, appareils physiques, lecteur d'écran.
+
+## Ressources S22b
+
+API 4103, Dashboard 5103 et PostgreSQL 5543 libres et utilisés par les passages de recette ; données sous `.data/v2-s22-c/tests-*`, hors Git. Tous les processus lancés (PostgreSQL, API, remise, Vite, Chromium) sont arrêtés ; aucun service n'écoute sur ces ports après le dernier passage. Les liens symboliques non versionnés `node_modules` et `apps/dashboard/node_modules` pointent vers le dépôt principal ; aucune installation lancée.
