@@ -57,8 +57,8 @@ try {
     await be.query('mutation($input:AssignProductsToChannelInput!){assignProductsToChannel(input:$input){id}}', { input: { productIds: [products.carafe.id], channelId: fixtures.channels.us.id, priceFactor: 1 } });
     await us.query('mutation($input:[UpdateProductVariantInput!]!){updateProductVariants(input:$input){id}}', { input: [{ id: products.carafe.variantId, price: 1590 }] });
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.equal(report.migrations.length, 7, 'cinq migrations G1 et les deux migrations candidates S21 (b et c)');
-    assert.deepEqual(report.migrations.slice(-2), ['SiteEntries1795982392540', 'SiteRelease1795986493729']);
+    assert.equal(report.migrations.length, 8, 'cinq migrations G1 et les trois migrations candidates S21 (b, c et d)');
+    assert.deepEqual(report.migrations.slice(-3), ['SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468']);
     shop = await startStorefront(session);
     browser = await merchantLogin(session);
     return { migrations: report.migrations, theme: shop.theme };
@@ -545,6 +545,9 @@ try {
   console.log(`S21 : ${report.status}, ${report.cases.filter(c => c.status === 'passed').length}/${report.cases.length}`);
 }
 if (report.status !== 'passed') process.exit(1);
-// S21c (publication, retour arrière, cache) : sa propre session jetable et son propre rapport.
-const { status } = spawnSync(process.execPath, ['infra/tests/s21/publication.mjs'], { cwd: root, stdio: 'inherit' });
-process.exit(status === 0 ? 0 : 1);
+// S21c (publication, retour arrière, cache) puis S21d (édition par conversation) : chacun sa session jetable et son rapport.
+for (const script of ['infra/tests/s21/publication.mjs', 'infra/tests/s21/conversation.mjs']) {
+  const { status } = spawnSync(process.execPath, [script], { cwd: root, stdio: 'inherit' });
+  if (status !== 0) process.exit(1);
+}
+process.exit(0);

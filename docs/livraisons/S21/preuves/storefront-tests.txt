@@ -1,35 +1,23 @@
-npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
-npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
-
-> e-com-system-ai@0.0.0 test:storefront
-> npm test --prefix apps/storefront
-
-npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
-npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
-
-> @ecom/storefront@0.0.0 test
-> node --test test/*.test.ts
-
-✔ clé de cache : chaque dimension S02 la change, sans ambiguïté entre champs voisins (1.284084ms)
-✔ cache : un rendu n’est rendu qu’à sa partition ; publication et retour arrière invalident le marché concerné (0.323166ms)
-✔ deux marchés, deux langues, deux versions : aucun rendu, prix ni version d’un autre contexte depuis le cache (125.669458ms)
-✔ le même contrôle échoue dès que la clé mélange des partitions (196.350833ms)
-✔ boutique publiée : routes de l’artefact seulement, prix lus au catalogue, aucune réponse privée (9.595709ms)
-✔ artefact : empreinte vérifiée avant tout rendu, route inconnue sans rendu (0.248958ms)
-✔ identité de thème stable et rattachée aux fichiers de rendu (2.497875ms)
-✔ prix et stock viennent du produit lu, le texte est échappé (14.888833ms)
-✔ référence supprimée : avertissement, aucun prix (0.473166ms)
-✔ produit non vendable sur ce marché : état distinct de la suppression (0.230375ms)
-✔ révision changée : aucun contenu rendu (0.200458ms)
-✔ bail expiré : rendu exact accompagné de son état (0.358041ms)
-✔ schéma de contenu inconnu : refus de rendu (0.232458ms)
-✔ formats monétaires par langue et devise (0.383208ms)
-✔ le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé à l’API, refus sans liaison (62.348958ms)
-✔ cadre : navigation, réglages du thème et logo lus de leurs propres versions (0.801666ms)
-✔ réglage inconnu du thème : présentation par défaut et avertissement (0.243917ms)
-✔ article : traduction de la langue demandée, couverture, média non traduit signalé, prix lus au catalogue (0.396959ms)
-✔ article sans traduction dans la langue demandée : aucun texte d’une autre langue (0.267792ms)
-✔ aucun achat simulé : le bloc produit annonce l’achat désactivé, sans panier ni commande (0.436167ms)
+✔ clé de cache : chaque dimension S02 la change, sans ambiguïté entre champs voisins (0.817708ms)
+✔ cache : un rendu n’est rendu qu’à sa partition ; publication et retour arrière invalident le marché concerné (0.126375ms)
+✔ deux marchés, deux langues, deux versions : aucun rendu, prix ni version d’un autre contexte depuis le cache (85.620458ms)
+✔ le même contrôle échoue dès que la clé mélange des partitions (135.893083ms)
+✔ boutique publiée : routes de l’artefact seulement, prix lus au catalogue, aucune réponse privée (5.981583ms)
+✔ artefact : empreinte vérifiée avant tout rendu, route inconnue sans rendu (0.238459ms)
+✔ identité de thème stable et rattachée aux fichiers de rendu (1.587375ms)
+✔ prix et stock viennent du produit lu, le texte est échappé (12.510708ms)
+✔ référence supprimée : avertissement, aucun prix (0.252459ms)
+✔ produit non vendable sur ce marché : état distinct de la suppression (0.133625ms)
+✔ révision changée : aucun contenu rendu (0.14275ms)
+✔ bail expiré : rendu exact accompagné de son état (0.149417ms)
+✔ schéma de contenu inconnu : refus de rendu (0.091958ms)
+✔ formats monétaires par langue et devise (0.255916ms)
+✔ le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé à l’API, refus sans liaison (47.65125ms)
+✔ cadre : navigation, réglages du thème et logo lus de leurs propres versions (0.518042ms)
+✔ réglage inconnu du thème : présentation par défaut et avertissement (0.166625ms)
+✔ article : traduction de la langue demandée, couverture, média non traduit signalé, prix lus au catalogue (0.269459ms)
+✔ article sans traduction dans la langue demandée : aucun texte d’une autre langue (0.11825ms)
+✔ aucun achat simulé : le bloc produit annonce l’achat désactivé, sans panier ni commande (0.160917ms)
 ℹ tests 20
 ℹ suites 0
 ℹ pass 20
@@ -37,4 +25,4 @@ npm warn Unknown env config "cache-dir". This will stop working in the next majo
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 518.619875
+ℹ duration_ms 367.184166

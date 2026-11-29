@@ -1,12 +1,12 @@
 {
-  "startedAt": "2026-11-29T21:28:25.595Z",
+  "startedAt": "2026-11-29T22:05:57.734Z",
   "status": "passed",
   "cases": [
     {
       "name": "Démarrage : PostgreSQL, API G1 + publication, storefront, deux marchés, un produit vendu en EUR et en USD",
       "status": "passed",
       "evidence": {
-        "migrations": 7,
+        "migrations": 8,
         "theme": "boutique@1.2.0+sha256:eb39d94caa364d9b"
       }
     },
@@ -15,7 +15,7 @@
       "status": "passed",
       "evidence": {
         "market": "belgique",
-        "publicUrl": "http://127.0.0.1:65150/belgique",
+        "publicUrl": "http://127.0.0.1:59268/belgique",
         "selection": 6
       }
     },
@@ -59,12 +59,12 @@
           "page": {
             "id": "channel-2",
             "kind": "SiteSelection",
-            "shopId": "local:971c75c6-3ddf-4e3f-bd1d-b777054e1fbc",
+            "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
             "version": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50"
           },
           "cache": {
             "scope": {
-              "shopId": "local:971c75c6-3ddf-4e3f-bd1d-b777054e1fbc",
+              "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
               "marketId": "vendure-channel:2",
               "channelId": "2",
               "currencyCode": "EUR",
@@ -76,12 +76,12 @@
             "pageVersion": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50",
             "experimentId": "none",
             "publicationId": "pub-2-1",
-            "catalogRevision": "catalog-0c12c1e18f8d20e9fbdc2f2bcd05e8e3",
+            "catalogRevision": "catalog-35e7b56ff1f7bbb0ff7e5909318f3028",
             "audiencePartition": "public",
             "experimentVersion": "none"
           },
           "scope": {
-            "shopId": "local:971c75c6-3ddf-4e3f-bd1d-b777054e1fbc",
+            "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
             "marketId": "vendure-channel:2",
             "channelId": "2",
             "currencyCode": "EUR",
@@ -98,12 +98,12 @@
             ]
           },
           "revision": 1,
-          "publishedAt": "2026-11-29T21:28:34.609Z",
+          "publishedAt": "2026-11-29T22:06:04.830Z",
           "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
           "previousPublicationId": null
         },
         "evidence": {
-          "verifiedAt": "2026-11-29T21:28:34.609Z",
+          "verifiedAt": "2026-11-29T22:06:04.830Z",
           "fencingToken": 3,
           "artifactDigest": "sha256:d251ae7b1fa0c9aa7c3d0997e30de4e09e5989d3324c30ccf14c21be61233d0f",
           "digestVerified": true,
@@ -148,28 +148,28 @@
         "published": "pub-2-2",
         "rolledBack": "pub-2-3",
         "commerce": {
-          "order": "1 ligne(s) · md5 c40728594f62248153614803c4bf22b0",
-          "order_line": "1 ligne(s) · md5 b51d72e3d9052e3df8bcf031a29b8516",
-          "payment": "1 ligne(s) · md5 1a9a4f264dd23dc4b34cc08d260abfef",
+          "order": "1 ligne(s) · md5 6001530aff7fcd7acc3c4d293d20a4ee",
+          "order_line": "1 ligne(s) · md5 cde50b8e868936ea3ee08e780c261217",
+          "payment": "1 ligne(s) · md5 4724a59b4e7ff7f685482fd2ea42f23c",
           "refund": "0 ligne(s) · md5 ",
-          "shipping_line": "1 ligne(s) · md5 538a04514abf8dbc6b290ca75607df38",
+          "shipping_line": "1 ligne(s) · md5 501f26db54acb9c35323733441b1a01c",
           "surcharge": "0 ligne(s) · md5 ",
           "order_modification": "0 ligne(s) · md5 ",
           "fulfillment": "0 ligne(s) · md5 ",
-          "stock_movement": "3 ligne(s) · md5 f1682516c3fe4b19797cb66314a3da0d",
-          "customer": "1 ligne(s) · md5 45dd708595fdc9f8378ee4a55dbf7bc8",
-          "address": "1 ligne(s) · md5 adba41d42d5caeddd8d114567ad6e854"
+          "stock_movement": "3 ligne(s) · md5 a75ec6538909d9dffc6f33c8928782be",
+          "customer": "1 ligne(s) · md5 1af49e400a28a3eacaf5dc2843b59a3e",
+          "address": "1 ligne(s) · md5 0077c519f71f79a0e449ff0dc204e794"
         },
         "content": {
-          "content_page": "4 ligne(s) · md5 c961daff24ec88641c5cc0e50d3ccb1c",
-          "content_revision": "9 ligne(s) · md5 ccc23359e0baa1819381e9965122f727",
-          "content_lease_event": "10 ligne(s) · md5 1323bec62a5128baa1e3e8decb1b6268",
-          "site_entry": "5 ligne(s) · md5 8179e941ba9d17f79873de70b63b5ad2",
-          "site_entry_version": "10 ligne(s) · md5 d69cae587f056da46fd447e59e505f47",
-          "site_lease_event": "10 ligne(s) · md5 e1d4d153f75d1a3dddd9b26ab58f1d99"
+          "content_page": "4 ligne(s) · md5 c2148a2d9d458a61275191fb58e5d0e1",
+          "content_revision": "9 ligne(s) · md5 218bf989d957ed998ed4606ef18bad56",
+          "content_lease_event": "10 ligne(s) · md5 638948f1a9ffdde3e62f486a6ebb5dd1",
+          "site_entry": "5 ligne(s) · md5 b8e081fd6dbc36007a5b208323b9d34c",
+          "site_entry_version": "10 ligne(s) · md5 40c1c7604bc6699e7e4cd1408559f1e9",
+          "site_lease_event": "10 ligne(s) · md5 4952e9cc603477fc42258411b9752828"
         },
         "order": {
-          "code": "MMRJX8LXE828WQYK",
+          "code": "NF4NBZQ58Y8UAUAJ",
           "state": "PaymentSettled",
           "payment": "Settled"
         }
@@ -267,7 +267,8 @@
     "ContentPages1794355200000",
     "PlatformActionProjection1794390000000",
     "SiteEntries1795982392540",
-    "SiteRelease1795986493729"
+    "SiteRelease1795986493729",
+    "PageEditProposals1795989252468"
   ],
   "artifacts": [
     {
@@ -414,6 +415,6 @@
       "file": "artefacts/artifact-8.json"
     }
   ],
-  "finishedAt": "2026-11-29T21:28:47.841Z",
+  "finishedAt": "2026-11-29T22:06:17.249Z",
   "servicesStopped": true
 }

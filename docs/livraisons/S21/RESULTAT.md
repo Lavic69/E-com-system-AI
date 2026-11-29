@@ -1,6 +1,129 @@
-# Résultat S21 — jalons 1 à 4 : rendu privé, contenus du site, publication locale, retour arrière et cache
+# Résultat S21 — jalons 1 à 5 : rendu privé, contenus du site, publication locale, cache, édition par conversation
 
-29 novembre 2026. Jalons 3 et 4 (S21c) : le marchand construit un artefact du contenu sélectionné, le compare à la version en ligne (version par version, puis rendus côte à côte), le publie sur le storefront local et revient à une publication précédente. Le retour arrière ne touche ni le contenu, ni les commandes, ni les paiements. Les pages publiées sont servies depuis un cache partitionné par marché, langue, devise, version publiée et révision du catalogue. Rien n'est déployé : la boutique publiée n'existe que sur `127.0.0.1`. Les jalons 5 et 6 (édition par conversation, édition de code) restent à réaliser.
+29 novembre 2026. Jalon 5 (S21d) : le marchand décrit une modification de page en langage courant, relit la proposition et ses différences avec la version actuelle, l'approuve, et elle est appliquée comme une nouvelle version par une action S12. **Le fournisseur livré est une simulation déterministe** : des règles locales interprètent quelques formulations françaises. Aucun modèle n'est appelé, aucun fournisseur n'est intégré ; l'écran, chaque proposition et ce compte rendu le disent. Le jalon 6 (édition de code) reste à réaliser.
+
+| Traçabilité | Valeur |
+|---|---|
+| branche | `timon/task/e80d16cc-aaad-45b9-9ef9-6f59ef9ce39b` |
+| base_sha | `eff93d7b49fc29e7ad1f9592856d867a83d55335` (`feat/integration/g2` : jalons 1 à 4 de S21, S20 et S22 intégrés) |
+| répertoire | worktree Timon de la tâche |
+| commits | un commit de livraison S21d sur la base (`git log eff93d7..HEAD`) |
+| push | non effectué |
+| destination_integration | intégrateur de la vague V2 (`feat/integration/g2`), puis `main` |
+| tests | voir « Jalon 5 — vérifications » |
+| raccordements | [RACCORDEMENTS.md](RACCORDEMENTS.md), section « Jalon 5 » (20 à 24) |
+| limites | voir « Jalon 5 — limites » ; recette Responsively : **Validation UI en attente** |
+
+## Jalon 5 — réalisation
+
+**Fournisseur remplaçable (`apps/commerce/src/plugins/publication/edit-provider.ts`).** Le service ne connaît que l'interface `PageEditProvider` :
+
+```ts
+interface PageEditProvider {
+  id: string; label: string;
+  kind: 'simulated' | 'model';      // simulation locale ou modèle de langage
+  billing: 'none' | 'paid';         // un fournisseur payant est refusé avant tout appel
+  availability(): { available: true } | { available: false; reason: string };  // contrôle local, jamais d'appel
+  propose(request: { instruction: string; languageCode: string; document: PageDocument }):
+    Promise<{ document: PageDocument; explanation: string[]; unrecognized: string[] }>;
+}
+```
+
+`assistantStatus` décide avant tout appel : aucun fournisseur (`missing`), fournisseur payant (`paid`), fournisseur qui se déclare indisponible (`unavailable`), ou disponible. Dans les trois premiers cas la demande est refusée (`PAGE_EDIT_PROVIDER_MISSING`, `_PAID`, `_UNAVAILABLE`) avec un message pour le marchand, et l'écran n'affiche pas le champ de demande. Le fournisseur se règle par l'option `editProvider` du plugin ; la composition principale n'en fournit aucun (raccordement 21).
+
+**Simulation (`SimulatedPageEditProvider`, identifiant `simulation-regles-fr-1`).** Règles fixes, une instruction par ligne ou séparée par « ; » : titre (`Titre : « … »`), remplacement de texte (`Remplace « A » par « B »`, titre, paragraphes et textes alternatifs), ajout d'un paragraphe (au début, à la fin, après le bloc N), réécriture du paragraphe N, suppression d'un bloc, d'un paragraphe ou d'une image, déplacement d'un bloc, texte alternatif de l'image N. Même demande sur la même version : même proposition. Ce qui n'est pas compris est rendu au marchand (« Non appliqué ») ; une demande dont rien n'est compris n'enregistre rien (`PAGE_EDIT_NO_CHANGE`). **Ce n'est pas une intégration fournisseur.**
+
+**Proposition versionnée (`edit.entity.ts`, table `page_edit_proposal`).** Une demande produit une proposition numérotée par page (1, 2, 3…), jamais une modification : demande, révision et version de base, empreinte de la version de base, document proposé (validé par les règles S11), son empreinte S11, diff, explication, parties non comprises, fournisseur, et l'**empreinte de la proposition** (SHA-256 de tout cela, dans un ordre fixe). Un déclencheur fige ces champs. Une nouvelle demande sur la page remplace les propositions encore en attente (`superseded`). États : `proposed`, `approved`, `applied`, `refused`, `superseded`.
+
+**Diff (`edit-diff.ts`).** Blocs appariés par identifiant : ajouté, retiré, modifié (champs changés et différences mot à mot du texte ou du texte alternatif), déplacé (hors de la plus longue sous-suite commune), inchangé ; titre comparé mot à mot. L'écran affiche le texte retiré barré sur fond rouge pâle et le texte ajouté souligné sur fond vert pâle, avec les numéros de bloc avant → après.
+
+**Approbation et application (`edit.service.ts`, `approvePageEdit`).** L'approbation porte l'empreinte de la proposition lue par le marchand :
+1. droits `EditContent`, `ProposeOperations`, `ApproveOperations`, `ExecuteOperations` vérifiés **tous les quatre** (`ctx.userHasAllPermissions`, ET logique) avant toute écriture ; `ctx.userHasPermissions` de Vendure 3.8.0 applique un OU et laissait passer un membre privé d'un seul droit S12 (défaut relevé en revue, corrigé) ;
+2. sous verrou de la proposition puis de la page : empreinte identique (`APPROVAL_BINDING_CHANGED` sinon), proposition ni remplacée ni refusée, révision et version de la page égales à celles de la proposition. Sinon la proposition passe en `refused` (`TARGET_VERSION_CHANGED`), ce refus est enregistré et rien n'est écrit ;
+3. bail d'édition S11 : celui du marchand s'il le tient, sinon un bail pris pour l'application et rendu après ; page réservée par un autre éditeur : `EDIT_RESERVED`, rien n'est pris ;
+4. dans la même transaction, action S12 sur la cible `content-page` (version cible = révision de base, `payload` = version de base, jeton du bail, document proposé, brouillon), clé d'effet `page-edit-proposal:<id>`, `changeRef` = empreinte de la proposition, puis approbation S12 de son `bindingDigest` (valable dix minutes) ;
+5. exécution par `executeFromApi` : l'adaptateur S11 de G1 revérifie droits, canal, langue, révision, version et bail sous verrou, puis écrit la version ; l'action, son résultat et ses événements S12 sont validés ensemble ;
+6. la proposition note l'action, l'approbation, la preuve (`content-version:<page>:<version>`) et la version créée.
+
+La nouvelle version est un **brouillon** : ni validée, ni sélectionnée, ni publiée. Rejouer l'approbation reprend la même proposition et la même action : jamais une deuxième version.
+
+**Administration (`apps/dashboard/src/extensions/publication/conversation.tsx`).** Entrée « Modifier par conversation » : liste des pages, puis pour une page la version actuelle avec ses blocs numérotés, l'encart du fournisseur (« Simulation déterministe » ou raison de l'indisponibilité), le champ de demande et les formulations comprises, puis les propositions (la plus récente ouverte) : demande, explication, non appliqué, diff, empreintes, « Approuver et appliquer » avec confirmation, « Écarter », trace S12 (action, approbation, preuve), rendu privé de la version créée. Une proposition approuvée mais non terminée propose « Reprendre l'application ». Un membre sans les droits S12 consulte et demande, sans bouton d'application.
+
+## Jalon 5 — critères de réussite
+
+| Critère | Preuve (`preuves/conversation.json`, `preuves/ui-s21d/`) |
+|---|---|
+| Demande → proposition → diff → approbation → nouvelle version dans le rendu privé, avec la trace S12 | proposition n° 2 (même demande que n° 1, même document : simulation déterministe) ; version 2 écrite avec l'empreinte S11 exacte du document proposé, en brouillon ; action S12 `succeeded`, `changeRef` = empreinte de la proposition, approbation unique, événements `operations.proposed`, `approved`, `succeeded` ; bail `acquired` puis `released` ; rendu privé par le storefront (303, 303, 303, 200) avec le nouveau titre et les deux textes ; adresse publique toujours 404 |
+| La demande ne modifie pas la page | révision, version et bail inchangés, aucune action S12 avant l'approbation |
+| Approbation liée au contenu exact | empreinte fausse : `APPROVAL_BINDING_CHANGED` ; proposition remplacée : `PROPOSAL_SUPERSEDED` ; aucune action créée ; modification du document, suppression et retour d'état refusés en SQL par le déclencheur |
+| Page modifiée par un autre éditeur après la proposition | bail tenu par l'autre éditeur : `EDIT_RESERVED`, proposition toujours en attente ; après sa version : `TARGET_VERSION_CHANGED`, proposition `refused`, aucune action, sa version reste la dernière ; nouvel essai : `PROPOSAL_REFUSED` |
+| Page modifiée entre l'approbation et l'exécution | arrêt après l'approbation, bail expiré, autre éditeur : l'action S12 est bloquée (`operations.blocked`, retour en `awaiting_approval`), proposition `refused`, rien n'est écrasé |
+| Approbation rejouée : une seule version | rejouée après application : même action, même version ; trois approbations simultanées : une action, une version (réponses `applied`, `approved` en cours, `applied`) |
+| Action relancée après crash : une seule version | `SIGKILL` après l'approbation (action `queued`, aucune version), dans la transaction S12 après l'écriture S11 (annulée, aucune version) et après l'exécution (version présente, proposition encore `approved`) : chaque reprise donne exactement une version et un seul `operations.succeeded` |
+| Utilisateur sans permission : refus serveur | lecteur : demande `FORBIDDEN` ; éditeur sans droits S12, lecteur, anonyme : approbation `FORBIDDEN` ; quatre membres privés d'un seul droit (`ProposeOperations`, `ApproveOperations`, `ExecuteOperations` ou `EditContent`) : approbation `FORBIDDEN`, et après chaque refus aucune action, approbation, événement S12, bail, version ni changement de la page ou de la proposition (comparaison complète avant/après) ; ce cas échoue si l'on remet le contrôle en OU ; même marchand sur un autre canal et membre d'un autre canal : refusés ; aucune version, action ni bail pris |
+| Fournisseur absent ou payant : message avant tout appel | `missing` : `PAGE_EDIT_PROVIDER_MISSING` ; `paid` : `PAGE_EDIT_PROVIDER_PAID`, le journal d'appel du fournisseur payant fictif n'existe pas ; aucune proposition enregistrée ; écran sans champ de demande |
+| Écrans aux quatre dimensions | 36 captures Chromium (`preuves/ui-s21d/`), débordement horizontal nul, aucune erreur de page ; **Validation UI en attente** dans Responsively |
+
+## Jalon 5 — vérifications
+
+| Commande | Résultat | Preuve |
+|---|---|---|
+| `npm run typecheck` (commerce, Dashboard, storefront) | réussi | `preuves/typecheck.txt` |
+| `npm run build` (avec `ECOM_SESSION_FILE` de la session `v2-s21-b`) | réussi | `preuves/build.txt` |
+| Build Dashboard composé S21 (`npx vite build --config infra/tests/s21/vite.config.mts`) | réussi | `preuves/dashboard-build-s21.txt` |
+| `npx tsc -p infra/tests/s21/tsconfig.json` | réussi | — |
+| `npm run test:s21` : `verify.mjs`, `publication.mjs`, `conversation.mjs`, API Vendure, PostgreSQL et storefront réels | **18/18**, **13/13**, **14/14** ; huit migrations appliquées, aucune requête de schéma restante | `preuves/verify.txt`, `preuves/integration.json`, `preuves/publication.json`, `preuves/conversation.json` |
+| `npm run test:s11` (non-régression) | **19/19** | `preuves/test-s11.txt`, `preuves/s11-integration.json` |
+| `npm run test:s12` (non-régression) | **17/17** | `preuves/test-s12.txt` |
+| `npm run test:storefront` | **20/20** | `preuves/storefront-tests.txt` |
+| Itération 2 (correction des droits) : `npx tsc --noEmit` commerce, `npx tsc -p infra/tests/s21/tsconfig.json`, `node infra/tests/s21/conversation.mjs` | réussi, réussi, **14/14** (cas « Droits » étendu) ; contre-épreuve avec l'ancien contrôle en OU : échec « aucune écriture sans ExecuteOperations » ; build, S11, S12, storefront et recette Chromium non rejoués (modification limitée à `authorize()` de `edit.service.ts`) | `preuves/conversation.json` |
+| `infra/tests/s21/browser-conversation.mjs`, Chromium isolé, ressources v2-s21-b, base neuve | **8 parcours, 36 captures**, débordement nul, aucune erreur de page, ports libérés | `preuves/ui-s21d/browser.json`, `preuves/ui-s21d/*.png` |
+
+Parcours graphiques : liste des pages ; page sans proposition ; demande et diff ; confirmation ; application, trace et rendu privé de la version créée ; demande partielle ; conflit avec un autre éditeur ; membre sans droits d'approbation ; fournisseur absent ; fournisseur payant.
+
+Trois défauts trouvés par ces vérifications et corrigés : la simulation gardait les espaces intérieurs des guillemets français dans le texte cherché (« soufflée à la main » devenait « souffléeà la bouchedans ») ; `hasPermissions` du Dashboard accepte un seul des droits listés, donc le bouton d'approbation apparaissait pour un membre sans droits S12 (le serveur refusait) ; libellé « bloc 1 → 1 » pour un bloc resté en place.
+
+## Jalon 5 — chemins
+
+- `apps/commerce/src/plugins/publication/` : `edit-provider.ts`, `edit-diff.ts`, `edit.entity.ts`, `edit.service.ts`, `migrations/1795989252468-PageEditProposals.ts` (candidate) ; `publication.plugin.ts` (résolveur, schéma, entité, import d'`OperationsPlugin`), `publication.service.ts` (options) modifiés.
+- `apps/dashboard/src/extensions/publication/` : `conversation.tsx` ; `index.tsx` (routes), `style.css` modifiés.
+- `infra/tests/s21/` : `conversation.mjs`, `browser-conversation.mjs` ; `vendure-config.ts`, `harness.mjs`, `verify.mjs`, `publication.mjs`, README modifiés.
+- `docs/livraisons/S21/` : ce compte rendu, raccordements, preuves.
+
+Storefront : aucun changement (le rendu privé existant affiche la nouvelle version). Contrats S02 : aucun changement ; la proposition S12 utilise le contrat `Action` existant. Migration : une candidate, une table. Dépendances : aucune.
+
+## Jalon 5 — simulations et accès
+
+- **Fournisseur simulé** : `SimulatedPageEditProvider`, règles déterministes. Aucune sortie de modèle, aucun appel réseau, aucun coût. Il démontre la chaîne proposition → diff → approbation → action, pas la qualité d'un modèle ni une intégration fournisseur.
+- **Fournisseur payant fictif** (`RecipePaidProvider`, configuration de recette) : il n'existe que pour prouver le refus avant appel ; il écrit dans un journal s'il est appelé.
+- **Interruptions** : `onEditStep` et l'enveloppe de l'adaptateur de contenu ne sont posées que par la configuration de recette, qui tue le processus (`SIGKILL`) à l'étape demandée.
+- **Expiration du bail** forcée en SQL, comme dans S11 et les jalons précédents.
+- Playwright vient du cache npx local, hors dépôt. `node_modules` racine et Dashboard du worktree sont des liens symboliques vers le dépôt principal, non versionnés ; aucune installation.
+- `npm run test:s11` réécrit la preuve suivie de S11 : restaurée (`git checkout HEAD -- docs/livraisons/S11/preuves/integration.json`), copie dans `preuves/s11-integration.json`.
+
+## Jalon 5 — limites
+
+- **Validation UI en attente** dans Responsively App : aucun créneau graphique pour cette tâche autonome. Écrans à vérifier : `/dashboard/conversation` et `/dashboard/conversation/<id>` (page sans proposition, proposition et diff, confirmation, application et trace, rendu privé, demande partielle, conflit, membre sans droits, fournisseur absent, fournisseur payant). Dimensions : 1440×900, 1024×768, 390×844, 360×800. Les captures Chromium ne remplacent pas cette recette.
+- **Aucun fournisseur réel** : choisir, raccorder et budgéter un modèle reste hors périmètre. Un fournisseur payant est refusé ; l'autoriser demandera de passer son appel par une connexion et un budget S12.
+- La « conversation » est une suite de demandes indépendantes : chaque demande part de la dernière version de la page, pas de la proposition précédente. Il n'y a pas de dialogue de clarification.
+- Pages S11 seulement : navigation, articles, médias et thème ne s'éditent pas par conversation.
+- La version créée est un brouillon : la valider, la sélectionner et la publier restent les gestes S11 et S21c.
+- Une approbation interrompue garde le bail d'édition pris pour l'application jusqu'à son expiration (cinq minutes) ; la reprise le réutilise. Une approbation S12 expire après dix minutes : au-delà, l'application est refusée (`APPROVAL_EXPIRED`) et il faut une nouvelle demande.
+- Pendant des approbations simultanées, une réponse peut être « approuvée, application en cours » ; l'écran invite à recharger.
+- Une proposition dont le texte dépasse 64 Ko sous forme canonique ne peut pas devenir une action S12 (`PAGE_EDIT_TOO_LARGE`) ; non éprouvé par un test.
+- La langue de l'action est celle de la page ; elle doit faire partie des langues du canal (contrôle S12). Quand la langue de la requête d'administration diffère de celle de la page, le service recrée un contexte dans la langue de la page : ce chemin n'est pas couvert par un test (les pages de la recette sont en français, langue de la requête).
+- Non testés : Safari, appareils réels, lecteur d'écran, charge.
+- Hors périmètre : édition de code (jalon 6), agents SEO.
+
+## Jalon 5 — ressources
+
+`verify.mjs`, `publication.mjs` et `conversation.mjs` : bases jetables `.data/s21-test-*` sur ports libres, services arrêtés en fin de test ; `conversation.mjs` supprime sa session. `browser-conversation.mjs` : `.data/v2-s21-b/` avec API 4102, administration 5102, storefront 3102, PostgreSQL 5542, libres au démarrage ; services arrêtés et ports libérés à la fin (`portsFreed: true`). La base `v2-s21-b` est conservée, arrêtée. Aucun processus d'une autre session n'a été arrêté.
+
+---
+
+# Jalons 3 et 4 (livrés précédemment) : publication locale, retour arrière et cache
+
+29 novembre 2026. Jalons 3 et 4 (S21c) : le marchand construit un artefact du contenu sélectionné, le compare à la version en ligne (version par version, puis rendus côte à côte), le publie sur le storefront local et revient à une publication précédente. Le retour arrière ne touche ni le contenu, ni les commandes, ni les paiements. Les pages publiées sont servies depuis un cache partitionné par marché, langue, devise, version publiée et révision du catalogue. Rien n'est déployé : la boutique publiée n'existe que sur `127.0.0.1`. Le jalon 5 est décrit plus haut ; le jalon 6 (édition de code) reste à réaliser.
 
 | Traçabilité | Valeur |
 |---|---|

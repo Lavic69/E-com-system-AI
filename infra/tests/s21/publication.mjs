@@ -112,7 +112,7 @@ try {
     be = apiClient(session, { channel: fixtures.channels.be.token }); await be.login();
     us = apiClient(session, { channel: fixtures.channels.us.token }); await us.login();
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.deepEqual(report.migrations.slice(-2), ['SiteEntries1795982392540', 'SiteRelease1795986493729']);
+    assert.deepEqual(report.migrations.slice(-3), ['SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468']);
     await admin.query('mutation($input:UpdateChannelInput!){updateChannel(input:$input){... on Channel{id}}}', { input: { id: fixtures.channels.be.id, availableLanguageCodes: ['fr', 'en'] } });
     // Countries, a zero tax rate, shipping and Vendure's dummy payment: what a real local order needs.
     const zone = (await admin.query('query{zones{items{id}}}')).zones.items[0];

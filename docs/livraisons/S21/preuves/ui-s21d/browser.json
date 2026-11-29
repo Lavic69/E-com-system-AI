@@ -1,0 +1,293 @@
+{
+  "startedAt": "2026-11-29T22:07:42.905Z",
+  "browser": "Chromium isolé (Playwright)",
+  "provider": "simulation déterministe",
+  "status": "passed",
+  "captures": [
+    {
+      "name": "liste-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 900,
+      "overflow": 0
+    },
+    {
+      "name": "liste-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 768,
+      "overflow": 0
+    },
+    {
+      "name": "liste-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 844,
+      "overflow": 0
+    },
+    {
+      "name": "liste-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 800,
+      "overflow": 0
+    },
+    {
+      "name": "vide-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 979,
+      "overflow": 0
+    },
+    {
+      "name": "vide-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1331,
+      "overflow": 0
+    },
+    {
+      "name": "vide-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1519,
+      "overflow": 0
+    },
+    {
+      "name": "vide-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 1571,
+      "overflow": 0
+    },
+    {
+      "name": "proposition-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1796,
+      "overflow": 0
+    },
+    {
+      "name": "proposition-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 2149,
+      "overflow": 0
+    },
+    {
+      "name": "proposition-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 2805,
+      "overflow": 0
+    },
+    {
+      "name": "proposition-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 2938,
+      "overflow": 0
+    },
+    {
+      "name": "confirmation-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1856,
+      "overflow": 0
+    },
+    {
+      "name": "confirmation-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 2914,
+      "overflow": 0
+    },
+    {
+      "name": "appliquee-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1866,
+      "overflow": 0
+    },
+    {
+      "name": "appliquee-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 2316,
+      "overflow": 0
+    },
+    {
+      "name": "appliquee-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3088,
+      "overflow": 0
+    },
+    {
+      "name": "appliquee-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 3170,
+      "overflow": 0
+    },
+    {
+      "name": "rendu-prive-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2676,
+      "overflow": 0
+    },
+    {
+      "name": "rendu-prive-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 3125,
+      "overflow": 0
+    },
+    {
+      "name": "rendu-prive-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3767,
+      "overflow": 0
+    },
+    {
+      "name": "rendu-prive-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 3849,
+      "overflow": 0
+    },
+    {
+      "name": "partielle-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1703,
+      "overflow": 0
+    },
+    {
+      "name": "partielle-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 2666,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1737,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1991,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 2534,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 2637,
+      "overflow": 0
+    },
+    {
+      "name": "sans-droits-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1539,
+      "overflow": 0
+    },
+    {
+      "name": "sans-droits-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 2065,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-absent-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1254,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-absent-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1508,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-absent-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1756,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-absent-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 1830,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-payant-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1254,
+      "overflow": 0
+    },
+    {
+      "name": "fournisseur-payant-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1756,
+      "overflow": 0
+    }
+  ],
+  "cases": [
+    "Liste des pages et page sans proposition, simulation identifiée",
+    "Demande → proposition et différences, la page n’a pas changé",
+    "Approbation confirmée → nouvelle version, trace S12, rendu privé",
+    "Demande partielle : la partie non comprise est affichée",
+    "Page modifiée par un autre éditeur avant l’approbation : refus, rien n’est écrasé",
+    "Membre sans droits d’approbation : proposition consultable, aucun bouton d’application",
+    "Fournisseur absent : message avant tout appel, aucun champ de demande",
+    "Fournisseur payant : message avant tout appel, aucun champ de demande"
+  ],
+  "pageErrors": [],
+  "proposals": [
+    {
+      "sequence": 1,
+      "state": "applied",
+      "errorCode": null,
+      "appliedVersion": 2
+    },
+    {
+      "sequence": 2,
+      "state": "refused",
+      "errorCode": "TARGET_VERSION_CHANGED",
+      "appliedVersion": null
+    },
+    {
+      "sequence": 3,
+      "state": "proposed",
+      "errorCode": null,
+      "appliedVersion": null
+    }
+  ],
+  "portsFreed": true,
+  "finishedAt": "2026-11-29T22:08:34.753Z"
+}

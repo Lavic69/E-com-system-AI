@@ -141,3 +141,36 @@ Aucun fichier partagé n'a été modifié. Les points 2 (composition), 3 (secret
 
 - Route `/publication`, entrée « Publication » dans la section « Boutique et contenu ». Les listes des jalons 1 et 2 affichent encore « Non publiée » à côté de chaque contenu : les relier à l'état de publication relève d'une retouche de ces écrans.
 - `npm run test:s21` lance désormais `verify.mjs` puis `publication.mjs` (aucun changement du manifeste racine). Proposition : ajouter `"test:s21:ui": "node infra/tests/s21/browser-release.mjs"` si la recette graphique doit avoir sa commande.
+
+# Jalon 5 (S21d) — édition par conversation
+
+Base `eff93d7b49fc29e7ad1f9592856d867a83d55335` (`feat/integration/g2` après S21c). Aucun fichier partagé n'a été modifié.
+
+## 20. Migration candidate et ordre
+
+- `apps/commerce/src/plugins/publication/migrations/1795989252468-PageEditProposals.ts`, à ordonner après `SiteRelease1795986493729`. Une table, `page_edit_proposal`, avec clés étrangères vers `channel` et `content_page` (`ON DELETE RESTRICT`).
+- Un déclencheur (`page_edit_proposal_frozen`) refuse la suppression, toute modification de ce qui a été proposé (demande, version de base, document, diff, fournisseur, empreinte) et tout changement d'état d'une proposition réglée (`applied`, `refused`, `superseded`).
+- Générée par `S21_MIGRATION_NAME=PageEditProposals node infra/tests/s21/generate-migration.mjs` sur le schéma G1 + S21b + S21c, puis déclencheur ajouté à la main. `server.cjs --schema-check` (lancé par `verify.mjs`) ne trouve aucune requête de schéma restante.
+
+## 21. Composition Vendure
+
+- `PublicationPlugin` importe désormais `OperationsPlugin` pour injecter `OperationsService` : l'application d'une proposition passe par `propose`, `approve` puis `executeFromApi` de S12 et par l'adaptateur `ContentActionAdapter` (`content-page` / `content.save`) déjà enregistré par la composition G1. **Sans cet adaptateur, aucune proposition ne peut être appliquée** (`TARGET_ADAPTER_UNAVAILABLE`).
+- Nouvelles options : `editProvider` (fournisseur de propositions) et `onEditStep` (point d'arrêt de recette, à ne pas renseigner hors tests).
+- **Choix à faire par l'intégrateur** : la composition principale ne fournit aucun `editProvider`. L'écran annonce alors « Aucun fournisseur de modèle n'est configuré ». Pour une démonstration locale, renseigner `editProvider: new SimulatedPageEditProvider()` (`edit-provider.ts`) : c'est une simulation, l'écran et chaque proposition l'affichent comme telle. La configuration de recette `infra/tests/s21/vendure-config.ts` la renseigne par défaut (`S21_EDIT_PROVIDER=simulated|none|paid`).
+- Un fournisseur réel implémente `PageEditProvider` (`edit-provider.ts`) : `availability()` (contrôle local, sans appel), `propose(request)`. Un fournisseur déclaré `billing: 'paid'` est refusé avant tout appel dans cette version ; l'autoriser demandera de le faire passer par une connexion et un budget S12 (réserve, reçu, plafond), ce que ce lot ne fait pas.
+
+## 22. Droits
+
+- Demander une proposition : `EditContent`. Consulter : `ReadContent`.
+- Approuver et appliquer : `EditContent`, `ProposeOperations`, `ApproveOperations`, `ExecuteOperations` (vérifiés par le service avant toute écriture, puis par S12 lors de la proposition, de l'approbation et de l'exécution). `ReadOperations` permet en plus d'ouvrir le dossier S12 depuis l'écran « Opérations ».
+- Les rôles marchands qui doivent approuver reçoivent ces quatre droits. Un compte d'agent S12 est refusé par l'adaptateur de contenu (`CONTENT_AGENT_NOT_ENABLED`) : l'édition par conversation reste humaine dans cette version.
+
+## 23. Administration
+
+- Routes `/conversation` et `/conversation/$id`, entrée « Modifier par conversation » dans « Boutique et contenu ». Le lien « Ouvrir le dossier de page » mène à l'écran S11. Proposition : ajouter depuis le dossier de page S11 un lien vers `/conversation/<id>` (fichier S11, non modifié ici).
+- `hasPermissions` du Dashboard Vendure renvoie vrai si **un** des droits listés est présent : l'écran teste donc chaque droit séparément. Les autres écrans qui passent plusieurs droits à la fois sont à relire avec cette règle.
+
+## 24. Scripts
+
+- `npm run test:s21` lance maintenant `verify.mjs`, `publication.mjs` puis `conversation.mjs` (manifeste racine inchangé).
+- Proposition : `"test:s21:ui:conversation": "node infra/tests/s21/browser-conversation.mjs"` si la recette graphique doit avoir sa commande.

@@ -57,3 +57,23 @@ PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser
 ```
 
 Écran « Publication » de l'administration et boutique publiée, aux quatre dimensions. Captures dans `docs/livraisons/S21/preuves/ui-s21c/`. `browser.mjs` et `browser-site.mjs` utilisent la même session : les trois recettes graphiques ne se rejouent pas sur la même base.
+
+## Jalon 5 (S21d) : édition par conversation
+
+```sh
+node infra/tests/s21/conversation.mjs
+```
+
+Lancé aussi à la fin de `verify.mjs`. Session jetable `.data/s21-test-*`, supprimée en fin de test. Quatorze cas contre l'API, PostgreSQL et le storefront réels : demande, proposition et diff ; approbation liée à l'empreinte ; application par une action S12 et rendu privé de la nouvelle version ; approbations rejouées et simultanées ; page modifiée par un autre éditeur ; droits ; demande non comprise ; trois interruptions (`SIGKILL`) avant, pendant et après l'exécution S12 ; page modifiée entre l'approbation et l'exécution ; fournisseur payant puis absent. Rapport : `docs/livraisons/S21/preuves/conversation.json`.
+
+Ce que la configuration de recette ajoute :
+
+- **Fournisseur** : `S21_EDIT_PROVIDER=simulated` (défaut, `SimulatedPageEditProvider`, simulation déterministe), `none`, ou `paid` (fournisseur payant fictif qui écrit dans `S21_PROVIDER_CALL_LOG` s'il est appelé ; le test vérifie que ce fichier n'existe pas).
+- **Interruptions** : `S21_KILL_AT=edit-before-execute` (approbation validée, exécution S12 non commencée), `edit-apply` (version S11 écrite dans la transaction S12, non validée ; l'adaptateur de contenu est enveloppé pour la recette seulement), `edit-after-execute` (exécution S12 validée, proposition pas encore notée).
+
+```sh
+rm -rf .data/v2-s21-b
+PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser-conversation.mjs
+```
+
+Écran « Modifier par conversation » aux quatre dimensions, ressources v2-s21-b. Captures dans `docs/livraisons/S21/preuves/ui-s21d/`.
