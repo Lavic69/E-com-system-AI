@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:26:15.787Z",
+  "startedAt": "2026-11-29T23:02:37.672Z",
   "base": "2b4c84e7f1e7187c2e1d18905cf6a3d723e5c086",
   "vendure": "3.8.0",
   "cases": [
@@ -97,7 +97,7 @@
     }
   ],
   "status": "passed",
-  "finishedAt": "2026-11-29T22:26:31.969Z",
+  "finishedAt": "2026-11-29T23:02:48.133Z",
   "servicesStopped": true,
   "sourceSha256": {
     "apps/commerce/src/plugins/catalogue/catalogue-import.entity.ts": "3f10c54e8fd15956684fd682a39fa551fac285500edc95125b52336caf373448",

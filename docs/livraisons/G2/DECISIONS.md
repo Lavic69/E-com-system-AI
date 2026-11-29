@@ -1,6 +1,6 @@
 # Décisions G2
 
-29 novembre 2026. Périmètre local S20, S21 (jalons 1 à 4) et S22.
+29 novembre 2026, mis à jour le 30 novembre 2026 après la fusion de S21d et S21e (tête `67a5400`). Périmètre local S20, S21 (jalons 1 à 6) et S22.
 
 ## Composition et migrations
 
@@ -18,8 +18,17 @@ L'ordre appliqué par TypeORM suit les horodatages, tous dossiers confondus :
 8. `CheckoutPaymentS201795980577919`
 9. `SiteEntries1795982392540`
 10. `SiteRelease1795986493729`
+11. `PageEditProposals1795989252468` (S21d)
+12. `ThemeCode1795989360855` (S21e)
 
-Les migrations de V2 s'intercalent entre lots. C'est sans effet : `CheckoutPayment` ne dépend que de `Checkout`, `SiteRelease` que de `SiteEntries`, et les trois lots n'écrivent que dans leurs tables et dans le journal S12, créé en 2. Aucun fichier de migration n'a été renommé. Après application, TypeORM n'a plus aucune requête de schéma à exécuter. `synchronize` reste désactivé.
+Les migrations de V2 s'intercalent entre lots. C'est sans effet : `CheckoutPayment` ne dépend que de `Checkout`, `SiteRelease` que de `SiteEntries`, `PageEditProposals` que des pages S11 (4) et des canaux, `ThemeCode` que des canaux et de ses propres tables. Les lots n'écrivent que dans leurs tables et dans le journal S12, créé en 2. Aucun fichier de migration n'a été renommé. Après application, TypeORM n'a plus aucune requête de schéma à exécuter. `synchronize` reste désactivé. Depuis `67a5400`, les recettes du socle, de G1 et de G2 attendent ces douze migrations dans cet ordre ; la recette de montée de version les applique sur une copie froide d'une base G1 (cas 2 de `test:g2`).
+
+## Édition par conversation et code de thème
+
+S21d et S21e sont fusionnées dans `feat/integration/g2` après G2 (`0bee0a0`, `094f91c`), puis G2 par-dessus (`e2b5e6e`). Leur composition commune est volontairement minimale :
+
+- **Aucun `editProvider`** n'est passé à `PublicationPlugin.init`. L'écran « Modifier par conversation » se lit, mais n'offre pas de champ de demande (« Aucun fournisseur de modèle n'est configuré ») et l'API refuse toute demande avant appel. Le fournisseur déterministe de S21d reste dans sa recette ; un fournisseur payant serait de toute façon refusé dans cette version. Le choix d'un fournisseur revient à Victor.
+- **`ThemeCodeService.builder` reste nul.** Le code libre est désactivé : création et consultation de propositions seulement ; construction, aperçu, approbation et publication répondent `THEME_CODE_DISABLED`. Brancher un constructeur demande une frontière système éprouvée, que S21e n'a pas obtenue : le jalon 6 n'est pas clos.
 
 Au premier démarrage de G2, le rôle d'administration générale reçoit les permissions des nouveaux modules (`PublishSite`, `ReadMeasurement`, `ManageMeasurement`). Les autres rôles ne changent pas : ces permissions s'attribuent par canal.
 
