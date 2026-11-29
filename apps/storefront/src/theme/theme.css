@@ -1,4 +1,4 @@
-/* Thème boutique 1.2.0. Toute modification change l'identité de version du thème. */
+/* Thème boutique 1.3.0. Toute modification change l'identité de version du thème. */
 :root { --paper: #f6f5f1; --sheet: #fcfbf8; --ink: #242925; --ink-2: #505750; --meta: #646b64; --line: #dcded6;
   --action: #2856ba; --confirmed: #266344; --attention: #8a4d13; --blocked: #a03d36; --control: #efeee8; color-scheme: light; }
 * { box-sizing: border-box; }

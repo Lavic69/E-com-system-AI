@@ -8,6 +8,8 @@ import { fail } from '../../../apps/commerce/src/plugins/content/document';
 import { OperationsPlugin } from '../../../apps/commerce/src/plugins/operations/operations.plugin';
 import { PageEditProvider, SimulatedPageEditProvider } from '../../../apps/commerce/src/plugins/publication/edit-provider';
 import { PublicationPlugin } from '../../../apps/commerce/src/plugins/publication/publication.plugin';
+import { denoSandboxBuilder } from '../../../apps/commerce/src/plugins/publication/theme-code/sandbox';
+import { ThemeCodeService } from '../../../apps/commerce/src/plugins/publication/theme-code/theme-code.service';
 import { readSession } from '../../../apps/commerce/src/runtime';
 
 // S21 recipe: the G1 composition plus the publication plugin and its candidate migration, without touching the shared registry.
@@ -49,6 +51,13 @@ for (const adapter of OperationsPlugin.options.adapters) {
   if (adapter.kind !== 'content-page' || !adapter.apply) continue;
   const apply = adapter.apply.bind(adapter);
   adapter.apply = async (...args) => { const evidence = await apply(...args); killAt('edit-apply'); return evidence; };
+}
+
+// RECIPE ONLY (S21e). No installation can enable free theme code: the application never assigns a builder and no
+// option, setting or API does. This test configuration plugs the Deno sandbox alone, which is NOT a system boundary,
+// to exercise the circuit (build, preview, approval, publication, rollback) when the recipe names the Deno binary.
+if (process.env.S21_THEME_CODE_DENO) {
+  ThemeCodeService.builder = denoSandboxBuilder({ denoPath: process.env.S21_THEME_CODE_DENO, workDir: path.join(session.dataDir, 'theme-code'), limits: { timeMs: 1500 } });
 }
 
 export const config: VendureConfig = {

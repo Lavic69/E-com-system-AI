@@ -1,9 +1,10 @@
 import { createHash } from 'node:crypto';
 import type { PageDocument } from '../content/document';
+import type { ThemeBundle } from './theme-code/bundle';
 import type { ArticleDocument, MediaDocument, ThemeDocument, Translated } from './site-document';
 
 export const artifactSchema = 'site-artifact-1';
-export type SelectedKind = 'page' | 'navigation' | 'theme' | 'article' | 'media';
+export type SelectedKind = 'page' | 'navigation' | 'theme' | 'article' | 'media' | 'theme-code';
 /** One content version carried by an artifact. */
 export interface Selected { kind: SelectedKind; id: string; version: number; contentDigest: string }
 
@@ -29,6 +30,8 @@ export interface SiteManifest {
   articles: { id: string; version: number; contentDigest: string; schema: string; document: ArticleDocument }[];
   assetIds: string[];
   productIds: string[];
+  /** Inert output of an isolated theme code build. The key is absent when the channel publishes no theme code. */
+  themeCode?: { proposalId: string; version: number; sourceDigest: string; bundleDigest: string; bundle: ThemeBundle };
 }
 
 export interface BuildIssue { code: string; path: string; message: string }
@@ -55,7 +58,7 @@ function label(manifest: SiteManifest, item: Selected): string {
     const title = (translations[manifest.channel.defaultLanguageCode] ?? Object.values(translations)[0])?.title;
     return title ? `Article « ${title} »` : `Article #${item.id}`;
   }
-  return item.kind === 'navigation' ? 'Navigation' : item.kind === 'theme' ? 'Réglages du thème' : `Média #${item.id}`;
+  return item.kind === 'theme-code' ? `Code du thème (proposition #${item.id})` : item.kind === 'navigation' ? 'Navigation' : item.kind === 'theme' ? 'Réglages du thème' : `Média #${item.id}`;
 }
 
 function routes(manifest: SiteManifest): Map<string, { languageCode: string; path: string; title: string }> {
@@ -86,7 +89,7 @@ export function compareManifests(from: SiteManifest | null, to: SiteManifest): {
   const toRoutes = routes(to);
   const all = new Map([...fromRoutes, ...toRoutes]);
   return {
-    changes, themeChanged: !!from && from.themeVersion !== to.themeVersion,
+    changes, themeChanged: !!from && (from.themeVersion !== to.themeVersion || from.themeCode?.bundleDigest !== to.themeCode?.bundleDigest),
     routes: [...all].map(([id, route]) => ({ ...route, inFrom: fromRoutes.has(id), inTo: toRoutes.has(id) })),
   };
 }

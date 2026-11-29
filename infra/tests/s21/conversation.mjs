@@ -73,7 +73,7 @@ try {
     be = apiClient(session, { channel: fixtures.channels.be.token }); await be.login();
     us = apiClient(session, { channel: fixtures.channels.us.token }); await us.login();
     const migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.equal(migrations.at(-1), 'PageEditProposals1795989252468');
+    assert.deepEqual(migrations.slice(-2), ['PageEditProposals1795989252468', 'ThemeCode1795989360855']);
     const product = (await be.query('mutation($input:CreateProductInput!){createProduct(input:$input){id}}', { input: { translations: [{ languageCode: 'fr', name: 'Carafe', slug: 'carafe', description: 'Recette S21d' }] } })).createProduct;
     await be.query('mutation($input:[CreateProductVariantInput!]!){createProductVariants(input:$input){id}}', { input: [{ productId: product.id, sku: 'S21D-CARAFE', price: 1290,
       stockLevels: [{ stockLocationId: fixtures.locations[0].id, stockOnHand: 10 }], translations: [{ languageCode: 'fr', name: 'Carafe' }] }] });

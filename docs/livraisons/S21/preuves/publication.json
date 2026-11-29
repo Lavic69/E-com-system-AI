@@ -1,13 +1,13 @@
 {
-  "startedAt": "2026-11-29T22:05:57.734Z",
+  "startedAt": "2026-11-29T22:37:25.531Z",
   "status": "passed",
   "cases": [
     {
       "name": "Démarrage : PostgreSQL, API G1 + publication, storefront, deux marchés, un produit vendu en EUR et en USD",
       "status": "passed",
       "evidence": {
-        "migrations": 8,
-        "theme": "boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "migrations": 9,
+        "theme": "boutique@1.3.0+sha256:fed547c50bdd78bc"
       }
     },
     {
@@ -15,7 +15,7 @@
       "status": "passed",
       "evidence": {
         "market": "belgique",
-        "publicUrl": "http://127.0.0.1:59268/belgique",
+        "publicUrl": "http://127.0.0.1:54329/belgique",
         "selection": 6
       }
     },
@@ -37,7 +37,7 @@
       "status": "passed",
       "evidence": {
         "artifact": "artifact-1",
-        "digest": "sha256:d251ae7b1fa0c9aa7c3d0997e30de4e09e5989d3324c30ccf14c21be61233d0f",
+        "digest": "sha256:5a6d17c85d7ec17155bc0550136b5e3b7d3811e5a9bd9e1b8773af653a79e377",
         "refusedAfterExpiry": "EDIT_LEASE_LOST",
         "reservedForOther": "EDIT_RESERVED",
         "journal": [
@@ -59,12 +59,12 @@
           "page": {
             "id": "channel-2",
             "kind": "SiteSelection",
-            "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
+            "shopId": "local:e1f38297-1e08-4e48-abd2-051adbc1b958",
             "version": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50"
           },
           "cache": {
             "scope": {
-              "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
+              "shopId": "local:e1f38297-1e08-4e48-abd2-051adbc1b958",
               "marketId": "vendure-channel:2",
               "channelId": "2",
               "currencyCode": "EUR",
@@ -76,12 +76,12 @@
             "pageVersion": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50",
             "experimentId": "none",
             "publicationId": "pub-2-1",
-            "catalogRevision": "catalog-35e7b56ff1f7bbb0ff7e5909318f3028",
+            "catalogRevision": "catalog-2dfb4a27cc73da8ec4fa0f6231bf1fc8",
             "audiencePartition": "public",
             "experimentVersion": "none"
           },
           "scope": {
-            "shopId": "local:629b5264-db13-4c9b-8afb-a1375cbcc185",
+            "shopId": "local:e1f38297-1e08-4e48-abd2-051adbc1b958",
             "marketId": "vendure-channel:2",
             "channelId": "2",
             "currencyCode": "EUR",
@@ -90,22 +90,22 @@
           "state": "published",
           "artifact": {
             "id": "artifact-1",
-            "digest": "sha256:d251ae7b1fa0c9aa7c3d0997e30de4e09e5989d3324c30ccf14c21be61233d0f",
+            "digest": "sha256:5a6d17c85d7ec17155bc0550136b5e3b7d3811e5a9bd9e1b8773af653a79e377",
             "verificationRefs": [
-              "build-check:sha256:d251ae7b1fa0c9aa",
+              "build-check:sha256:5a6d17c85d7ec171",
               "selection:sha256:f78b40854e33f0ca",
-              "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+              "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
             ]
           },
           "revision": 1,
-          "publishedAt": "2026-11-29T22:06:04.830Z",
-          "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+          "publishedAt": "2026-11-29T22:37:31.913Z",
+          "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
           "previousPublicationId": null
         },
         "evidence": {
-          "verifiedAt": "2026-11-29T22:06:04.830Z",
+          "verifiedAt": "2026-11-29T22:37:31.913Z",
           "fencingToken": 3,
-          "artifactDigest": "sha256:d251ae7b1fa0c9aa7c3d0997e30de4e09e5989d3324c30ccf14c21be61233d0f",
+          "artifactDigest": "sha256:5a6d17c85d7ec17155bc0550136b5e3b7d3811e5a9bd9e1b8773af653a79e377",
           "digestVerified": true,
           "pointerRevision": {
             "to": 1,
@@ -148,28 +148,28 @@
         "published": "pub-2-2",
         "rolledBack": "pub-2-3",
         "commerce": {
-          "order": "1 ligne(s) · md5 6001530aff7fcd7acc3c4d293d20a4ee",
-          "order_line": "1 ligne(s) · md5 cde50b8e868936ea3ee08e780c261217",
-          "payment": "1 ligne(s) · md5 4724a59b4e7ff7f685482fd2ea42f23c",
+          "order": "1 ligne(s) · md5 2f0be4416f73adb20646bd7e1204da79",
+          "order_line": "1 ligne(s) · md5 7b9357eca57ab98d6156a98efb3b10fe",
+          "payment": "1 ligne(s) · md5 f2c60f2bf5dd40bd2f7c5f1582a891ef",
           "refund": "0 ligne(s) · md5 ",
-          "shipping_line": "1 ligne(s) · md5 501f26db54acb9c35323733441b1a01c",
+          "shipping_line": "1 ligne(s) · md5 d09d18fb1253718fb508a32299e73de1",
           "surcharge": "0 ligne(s) · md5 ",
           "order_modification": "0 ligne(s) · md5 ",
           "fulfillment": "0 ligne(s) · md5 ",
-          "stock_movement": "3 ligne(s) · md5 a75ec6538909d9dffc6f33c8928782be",
-          "customer": "1 ligne(s) · md5 1af49e400a28a3eacaf5dc2843b59a3e",
-          "address": "1 ligne(s) · md5 0077c519f71f79a0e449ff0dc204e794"
+          "stock_movement": "3 ligne(s) · md5 97cb24f2debee83c9d7c0984077fec34",
+          "customer": "1 ligne(s) · md5 96d505816b268ff9fd4249f42bd24e68",
+          "address": "1 ligne(s) · md5 c9bbd73f9d5311c2e63d7008fdfc91dc"
         },
         "content": {
-          "content_page": "4 ligne(s) · md5 c2148a2d9d458a61275191fb58e5d0e1",
-          "content_revision": "9 ligne(s) · md5 218bf989d957ed998ed4606ef18bad56",
-          "content_lease_event": "10 ligne(s) · md5 638948f1a9ffdde3e62f486a6ebb5dd1",
-          "site_entry": "5 ligne(s) · md5 b8e081fd6dbc36007a5b208323b9d34c",
-          "site_entry_version": "10 ligne(s) · md5 40c1c7604bc6699e7e4cd1408559f1e9",
-          "site_lease_event": "10 ligne(s) · md5 4952e9cc603477fc42258411b9752828"
+          "content_page": "4 ligne(s) · md5 682b57f41483761a81fffaec8a2f09b2",
+          "content_revision": "9 ligne(s) · md5 7d8a982690025235e3c7fb6e50b7d19c",
+          "content_lease_event": "10 ligne(s) · md5 964e3b483d9483de22a9cb03b7a63c02",
+          "site_entry": "5 ligne(s) · md5 2491043226a597e9796e89ad7f6e8139",
+          "site_entry_version": "10 ligne(s) · md5 6edbb5540cd8d36928150a1ea0ae7ce9",
+          "site_lease_event": "10 ligne(s) · md5 edb321f9d67875e822c2c70748d4e619"
         },
         "order": {
-          "code": "NF4NBZQ58Y8UAUAJ",
+          "code": "VWNZLRU7LF1MSRGZ",
           "state": "PaymentSettled",
           "payment": "Settled"
         }
@@ -268,20 +268,21 @@
     "PlatformActionProjection1794390000000",
     "SiteEntries1795982392540",
     "SiteRelease1795986493729",
-    "PageEditProposals1795989252468"
+    "PageEditProposals1795989252468",
+    "ThemeCode1795989360855"
   ],
   "artifacts": [
     {
       "id": "artifact-1",
       "channelId": "2",
-      "digest": "sha256:d251ae7b1fa0c9aa7c3d0997e30de4e09e5989d3324c30ccf14c21be61233d0f",
+      "digest": "sha256:5a6d17c85d7ec17155bc0550136b5e3b7d3811e5a9bd9e1b8773af653a79e377",
       "selectionDigest": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 4,
       "verificationRefs": [
-        "build-check:sha256:d251ae7b1fa0c9aa",
+        "build-check:sha256:5a6d17c85d7ec171",
         "selection:sha256:f78b40854e33f0ca",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-1 (publish)",
@@ -296,14 +297,14 @@
     {
       "id": "artifact-2",
       "channelId": "3",
-      "digest": "sha256:8d1b5d737e98ea3e5bda192f34ce1e40ca1946e6bd8f3f7e35b9ba63745c0cc7",
+      "digest": "sha256:dfd34a08669fe15f9fc704a6300a164f0fa58cfaaf57e64429f8e15ca9f136a3",
       "selectionDigest": "sha256:d5fbc5216fbb752ddbb23f3e0eb9bca6008a74d7f6a0bd619f8322caf6fa65dc",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 1,
       "verificationRefs": [
-        "build-check:sha256:8d1b5d737e98ea3e",
+        "build-check:sha256:dfd34a08669fe15f",
         "selection:sha256:d5fbc5216fbb752d",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-3-1 (publish)"
@@ -313,14 +314,14 @@
     {
       "id": "artifact-3",
       "channelId": "2",
-      "digest": "sha256:5a2d74c9d234c4e79f0bdc6f0068157e2c556a6195dd8aea3913c47db8c89c00",
+      "digest": "sha256:5450e5acc00e694687b466573945b840ba1489f38081d047c85159acefe52ef6",
       "selectionDigest": "sha256:39d8c36ab040b63ef7bc25fcd756924b5bc7c7d7ad6fc24845c504dd629b1e4f",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 4,
       "verificationRefs": [
-        "build-check:sha256:5a2d74c9d234c4e7",
+        "build-check:sha256:5450e5acc00e6946",
         "selection:sha256:39d8c36ab040b63e",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-2 (publish)",
@@ -334,14 +335,14 @@
     {
       "id": "artifact-4",
       "channelId": "2",
-      "digest": "sha256:829ed50ab196dd4fcf44e584357c78ba19f4be571fa00aa439baeca243ccbd03",
+      "digest": "sha256:6f49bb935156a277e94966d7812ee8acbe5774e1232740ba2b3d3ff505a2da45",
       "selectionDigest": "sha256:caf572767a7927b27c9e9017ae937ae17e0d705e0234d841e7495c679c776df0",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 5,
       "verificationRefs": [
-        "build-check:sha256:829ed50ab196dd4f",
+        "build-check:sha256:6f49bb935156a277",
         "selection:sha256:caf572767a7927b2",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [],
       "file": "artefacts/artifact-4.json"
@@ -349,14 +350,14 @@
     {
       "id": "artifact-5",
       "channelId": "2",
-      "digest": "sha256:0bb527d35692f61c705172da0ad55e67891072e8c241421523d113b71f0fac28",
+      "digest": "sha256:99f58891b5b076553308118c8118ac346d1d033930582c4042459d414ea71267",
       "selectionDigest": "sha256:a17c8a6dfdf8656304162782c17a5b82cd067782ec0284954ca8f180b5939eba",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 5,
       "verificationRefs": [
-        "build-check:sha256:0bb527d35692f61c",
+        "build-check:sha256:99f58891b5b07655",
         "selection:sha256:a17c8a6dfdf86563",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-12 (publish)"
@@ -366,14 +367,14 @@
     {
       "id": "artifact-6",
       "channelId": "2",
-      "digest": "sha256:61074daff71c4a8c94c32bb2fca327a8e7686af75c0e0982381213f21b4fdd67",
+      "digest": "sha256:2dac6e0574efe60f75bdf683d969e3806c3bb8afceff75a7a15fe2d2d729e0e1",
       "selectionDigest": "sha256:9573906e908c31d134d817c0ef0c5d83a21868d5e70a463c6c0e04f21548e05d",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 5,
       "verificationRefs": [
-        "build-check:sha256:61074daff71c4a8c",
+        "build-check:sha256:2dac6e0574efe60f",
         "selection:sha256:9573906e908c31d1",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-13 (publish)"
@@ -383,14 +384,14 @@
     {
       "id": "artifact-7",
       "channelId": "2",
-      "digest": "sha256:76abbb08ee9e40899a86da0f481ebdef52cf79d2e57cf61d310fb4e7f657a0a8",
+      "digest": "sha256:30f3c35c6ee60e64288e171d7ce486549b84dcf11ceb49bc2492f0383a8f7384",
       "selectionDigest": "sha256:2209d412faef9b161d828592cf33aaea74d115dd35dfd69c1664a19f1ba06738",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 5,
       "verificationRefs": [
-        "build-check:sha256:76abbb08ee9e4089",
+        "build-check:sha256:30f3c35c6ee60e64",
         "selection:sha256:2209d412faef9b16",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-14 (publish)"
@@ -400,14 +401,14 @@
     {
       "id": "artifact-8",
       "channelId": "2",
-      "digest": "sha256:f96dfdc4afd51702ed844297e6bb93d7a6ea08839424a456685cd06b822e0aa8",
+      "digest": "sha256:b66d721311e1d7cb00dc5e3182e4baf2e932e373e9c69b038e523281e224a565",
       "selectionDigest": "sha256:593283d9ebaaccfa72acea91501daa0ffc23c9df76bfb3b910fcfaa9eeac5312",
-      "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b",
+      "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
       "routes": 5,
       "verificationRefs": [
-        "build-check:sha256:f96dfdc4afd51702",
+        "build-check:sha256:b66d721311e1d7cb",
         "selection:sha256:593283d9ebaaccfa",
-        "theme:boutique@1.2.0+sha256:eb39d94caa364d9b"
+        "theme:boutique@1.3.0+sha256:fed547c50bdd78bc"
       ],
       "publications": [
         "pub-2-15 (publish)"
@@ -415,6 +416,6 @@
       "file": "artefacts/artifact-8.json"
     }
   ],
-  "finishedAt": "2026-11-29T22:06:17.249Z",
+  "finishedAt": "2026-11-29T22:37:40.719Z",
   "servicesStopped": true
 }

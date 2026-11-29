@@ -162,3 +162,10 @@
 .conv-trace { grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:10px 20px; padding-top:12px; border-top:1px solid var(--sfp-line); }
 @media(max-width:1100px) { .conv-columns { grid-template-columns:1fr; } .conv-current { position:static; } }
 @media(max-width:767px) { .conv-diff li { grid-template-columns:1fr; gap:6px; } .conv-decide .site-actions>button { flex:1 1 140px; } }
+
+/* S21e — code du thème */
+.code .code-source { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.5; white-space:pre; overflow:auto; tab-size:2; }
+.code textarea.code-source { min-height:320px; resize:vertical; }
+.code pre.code-source { margin:8px 0 0; padding:12px; max-height:360px; border:1px solid var(--sfp-line); border-radius:6px; background:var(--sfp-paper); }
+.code details { margin:12px 0; } .code details summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
+.code .sfp-warning strong { display:block; }

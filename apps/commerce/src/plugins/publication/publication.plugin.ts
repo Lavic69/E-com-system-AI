@@ -12,6 +12,8 @@ import { SiteArtifact, SitePublication, SitePublicationLeaseEvent, SitePublicati
 import { publishSite, ReleaseService, ReleaseTarget } from './release.service';
 import { SiteEntry, SiteEntryVersion, SiteLeaseEvent } from './site.entity';
 import { SiteService, SiteWriteTarget } from './site.service';
+import { ThemeCodeBuild, ThemeCodeDecision, ThemeCodeProposal, ThemeCodeVersion } from './theme-code/theme-code.entity';
+import { approveThemeCode, ThemeCodeService } from './theme-code/theme-code.service';
 
 @Resolver()
 export class PublicationAdminResolver {
@@ -88,6 +90,37 @@ export class EditAdminResolver {
   approvePageEdit(@Ctx() ctx: RequestContext, @Args('input') input: { proposalId: ID; proposalDigest: string }) { return this.edits.approve(ctx, input); }
 }
 
+/**
+ * Free theme code: proposed versions are built in the sandbox, previewed privately, then one exact build is approved.
+ * The approved build enters the next site artifact and follows the publication circuit.
+ * Disabled in the application: versions are kept and readable, while building, previewing, approving and publishing
+ * free code are refused until a proven system boundary provides a builder (ThemeCodeService.builder).
+ */
+@Resolver()
+export class ThemeCodeAdminResolver {
+  constructor(private service: ThemeCodeService, private release: ReleaseService) {}
+  @Query() @Allow(readContent.Permission)
+  themeCode(@Ctx() ctx: RequestContext) { return this.service.state(ctx); }
+  @Query() @Allow(readContent.Permission)
+  themeCodeProposal(@Ctx() ctx: RequestContext, @Args('id') id: ID) { return this.service.detail(ctx, id); }
+  @Mutation() @Allow(editContent.Permission)
+  createThemeCodeProposal(@Ctx() ctx: RequestContext, @Args('input') input: { title: string; files: unknown }) { return this.service.create(ctx, input); }
+  @Mutation() @Allow(editContent.Permission)
+  saveThemeCodeVersion(@Ctx() ctx: RequestContext, @Args('input') input: { proposalId: ID; expectedRevision: number; files: unknown }) { return this.service.save(ctx, input); }
+  @Mutation() @Allow(editContent.Permission)
+  buildThemeCode(@Ctx() ctx: RequestContext, @Args() args: { proposalId: ID; version: number }) { return this.service.build(ctx, args); }
+  /** Private rendering of the current selection with one build, approved or not. */
+  @Mutation() @Allow(readContent.Permission)
+  async previewThemeCode(@Ctx() ctx: RequestContext, @Args('buildId') buildId: ID) {
+    const artifact = await this.release.buildCandidate(ctx, await this.service.candidate(ctx, buildId));
+    return { artifactId: artifact.id, artifactDigest: artifact.digest, grant: await this.release.issuePreview(ctx, artifact.id) };
+  }
+  @Mutation() @Allow(approveThemeCode.Permission)
+  approveThemeCode(@Ctx() ctx: RequestContext, @Args('input') input: { buildId: ID; sourceDigest: string; bundleDigest: string }) { return this.service.approve(ctx, input); }
+  @Mutation() @Allow(approveThemeCode.Permission)
+  withdrawThemeCode(@Ctx() ctx: RequestContext) { return this.service.withdraw(ctx); }
+}
+
 @Resolver()
 export class PublicationShopResolver {
   constructor(private service: PublicationService, private release: ReleaseService) {}
@@ -125,11 +158,12 @@ export class PublicationAuthorizeController {
 
 @VendurePlugin({
   imports: [PluginCommonModule, ContentPlugin, OperationsPlugin],
-  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent, SiteArtifact, SitePublication, SitePublicationPointer, SitePublicationLeaseEvent, PageEditProposal],
+  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent, SiteArtifact, SitePublication, SitePublicationPointer, SitePublicationLeaseEvent, PageEditProposal,
+    ThemeCodeProposal, ThemeCodeVersion, ThemeCodeBuild, ThemeCodeDecision],
   controllers: [PublicationAuthorizeController],
-  providers: [PublicationService, SiteService, ReleaseService, EditService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
+  providers: [PublicationService, SiteService, ThemeCodeService, ReleaseService, EditService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
   configuration: config => {
-    config.authOptions.customPermissions.push(publishSite);
+    config.authOptions.customPermissions.push(publishSite, approveThemeCode);
     return config;
   },
   adminApiExtensions: {
@@ -185,9 +219,27 @@ export class PublicationAuthorizeController {
       }
       input RequestPageEditInput { pageId: ID! expectedRevision: Int! instruction: String! }
       input ApprovePageEditInput { proposalId: ID! proposalDigest: String! }
+      type ThemeCodeCapability { enabled: Boolean! reason: String warning: String! runtime: String requiredRuntime: String! limits: JSON! }
+      type ThemeCodeBuild {
+        id: ID! proposalId: ID! version: Int! sourceDigest: String! status: String! message: String! bundleDigest: String bundle: JSON
+        durationMs: Int! runtime: String! log: String! createdAt: DateTime! builtBy: String!
+      }
+      type ThemeCodeVersion { version: Int! files: JSON! sourceDigest: String! authorId: String! createdAt: DateTime! builds: [ThemeCodeBuild!]! }
+      type ThemeCodeProposal { id: ID! createdAt: DateTime! updatedAt: DateTime! title: String! revision: Int! headVersion: Int! createdBy: String! }
+      type ThemeCodeProposalDetail {
+        id: ID! createdAt: DateTime! updatedAt: DateTime! title: String! revision: Int! headVersion: Int! createdBy: String! versions: [ThemeCodeVersion!]!
+      }
+      type ThemeCodeApproved { buildId: ID! proposalId: ID! version: Int! sourceDigest: String! bundleDigest: String! actorId: String! decidedAt: DateTime! }
+      type ThemeCodeState { capability: ThemeCodeCapability! proposals: [ThemeCodeProposal!]! approved: ThemeCodeApproved }
+      type ThemeCodePreview { artifactId: ID! artifactDigest: String! grant: StorefrontPreviewGrant! }
+      input CreateThemeCodeProposalInput { title: String! files: JSON! }
+      input SaveThemeCodeVersionInput { proposalId: ID! expectedRevision: Int! files: JSON! }
+      input ApproveThemeCodeInput { buildId: ID! sourceDigest: String! bundleDigest: String! }
       extend type Query {
         pageEditAssistant: PageEditAssistant!
         pageEditProposals(pageId: ID!): [PageEditProposal!]!
+        themeCode: ThemeCodeState!
+        themeCodeProposal(id: ID!): ThemeCodeProposalDetail!
         sitePublication: SitePublicationState!
         compareSiteArtifacts(toArtifactId: ID!, fromArtifactId: ID): SiteArtifactComparison!
         siteEntries(kind: String!, skip: Int, take: Int): SiteEntryList!
@@ -198,6 +250,12 @@ export class PublicationAuthorizeController {
         requestPageEdit(input: RequestPageEditInput!): PageEditProposal!
         declinePageEdit(proposalId: ID!): PageEditProposal!
         approvePageEdit(input: ApprovePageEditInput!): PageEditProposal!
+        createThemeCodeProposal(input: CreateThemeCodeProposalInput!): ThemeCodeProposalDetail!
+        saveThemeCodeVersion(input: SaveThemeCodeVersionInput!): ThemeCodeProposalDetail!
+        buildThemeCode(proposalId: ID!, version: Int!): ThemeCodeBuild!
+        previewThemeCode(buildId: ID!): ThemeCodePreview!
+        approveThemeCode(input: ApproveThemeCodeInput!): ThemeCodeState!
+        withdrawThemeCode: ThemeCodeState!
         issueStorefrontPreview(pageId: ID!, version: Int!, expectedRevision: Int!): StorefrontPreviewGrant!
         issueArticlePreview(entryId: ID!, version: Int!, languageCode: String!, expectedRevision: Int!): StorefrontPreviewGrant!
         createSiteEntry(input: CreateSiteEntryInput!): SiteEntry!
@@ -214,7 +272,7 @@ export class PublicationAuthorizeController {
         rollbackSitePublication(input: RollbackSitePublicationInput!): SitePublicationState!
       }
     `,
-    resolvers: [PublicationAdminResolver, SiteAdminResolver, ReleaseAdminResolver, EditAdminResolver],
+    resolvers: [PublicationAdminResolver, SiteAdminResolver, ReleaseAdminResolver, EditAdminResolver, ThemeCodeAdminResolver],
   },
   shopApiExtensions: {
     schema: gql`

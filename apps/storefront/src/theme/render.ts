@@ -1,5 +1,6 @@
 import { escape } from '../html.ts';
-import type { ArticleHeader, Frame, RenderBlock, ShopProduct } from '../types.ts';
+import type { ArticleHeader, Frame, LayoutNode, RenderBlock, ShopProduct } from '../types.ts';
+import { renderLayout } from './code.ts';
 import { labelsFor, type Labels } from './labels.ts';
 
 /** Vendure stores amounts as integers in minor units. */
@@ -56,8 +57,9 @@ function header(frame: Frame | undefined, labels: Labels) {
 }
 
 /** Shop rendering of a page or an article. Prices and stock only come from `ShopProduct`, read at request time;
- * navigation, presets and footer come from their own versions (`Frame`), never from the content. */
-export function renderContent(title: string, blocks: RenderBlock[], language: string, frame?: Frame, article?: ArticleHeader | null, checkout: CheckoutState = 'preview-disabled') {
+ * navigation, presets and footer come from their own versions (`Frame`), never from the content.
+ * `layout`: validated layout tree of an approved theme code build; it only places the three parts rendered here. */
+export function renderContent(title: string, blocks: RenderBlock[], language: string, frame?: Frame, article?: ArticleHeader | null, checkout: CheckoutState = 'preview-disabled', layout?: LayoutNode[]) {
   const labels = labelsFor(language);
   const body = blocks.map(block => {
     switch (block.type) {
@@ -74,11 +76,12 @@ export function renderContent(title: string, blocks: RenderBlock[], language: st
   const cover = article?.cover ? media(article.cover, labels) : '';
   const classes = `shop shop--accent-${escape(frame?.accent ?? 'encre')} shop--font-${escape(frame?.font ?? 'sans')}`;
   const footer = frame?.footer ? `<footer class="shop__footer" data-footer>${paragraphs(frame.footer)}</footer>` : '';
-  return `<main class="${classes}" lang="${escape(language)}"${article ? ' data-kind="article"' : ''}>
-  ${header(frame, labels)}
-  ${intro}<h1 class="shop__title">${escape(title)}</h1>
+  const content = `${intro}<h1 class="shop__title">${escape(title)}</h1>
   ${summary}${cover}
-  ${body}
-  ${footer}
+  ${body}`;
+  return `<main class="${classes}" lang="${escape(language)}"${article ? ' data-kind="article"' : ''}>
+  ${layout ? renderLayout(layout, { header: header(frame, labels), content, footer }) : `${header(frame, labels)}
+  ${content}
+  ${footer}`}
 </main>`;
 }

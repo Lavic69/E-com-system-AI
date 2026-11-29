@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:16:24.911Z",
+  "startedAt": "2026-11-29T22:37:40.794Z",
   "status": "passed",
   "provider": "simulation-regles-fr-1 (simulation déterministe, aucun modèle)",
   "cases": [
@@ -7,7 +7,7 @@
       "name": "Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts",
       "status": "passed",
       "evidence": {
-        "migrations": 8,
+        "migrations": 9,
         "assistant": {
           "state": "available",
           "simulated": true,
@@ -70,8 +70,8 @@
       "status": "passed",
       "evidence": {
         "proposal": "2",
-        "action": "c055b864-2aed-4c08-88ca-6c4a309f6c87",
-        "approval": "a525989b-2900-48ca-a590-3ef8c72d6d52",
+        "action": "75954b8a-ebd0-47d9-8bdd-40235f192f53",
+        "approval": "c4feb5dd-6325-4ea8-b4d4-a152fde0c914",
         "evidence": "content-version:1:2",
         "events": [
           "operations.proposed",
@@ -95,9 +95,9 @@
       "status": "passed",
       "evidence": {
         "states": [
+          "approved",
           "applied",
-          "applied",
-          "approved"
+          "applied"
         ],
         "versions": 3,
         "actions": 1
@@ -218,6 +218,6 @@
       }
     }
   ],
-  "finishedAt": "2026-11-29T22:17:15.574Z",
+  "finishedAt": "2026-11-29T22:38:37.434Z",
   "servicesStopped": true
 }

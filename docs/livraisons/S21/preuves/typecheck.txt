@@ -1,16 +1,16 @@
-
-> e-com-system-ai@0.0.0 typecheck
-> npm run typecheck --workspace @ecom/commerce && npm run typecheck --workspace @ecom/dashboard && npm run typecheck --prefix apps/storefront
-
+== tc-commerce
 
 > @ecom/commerce@0.0.0 typecheck
 > tsc -p tsconfig.json --noEmit
 
+== tc-dashboard
 
 > @ecom/dashboard@0.0.0 typecheck
 > tsc --noEmit
 
+== tc-storefront
 
 > @ecom/storefront@0.0.0 typecheck
 > tsc -p tsconfig.json
 
+== tc-tests

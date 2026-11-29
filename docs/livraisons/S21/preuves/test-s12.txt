@@ -1,5 +1,5 @@
-✔ Formats communs générés et canonisation versionnée (14.985709ms)
-✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (12681.0745ms)
+✔ Formats communs générés et canonisation versionnée (14.065209ms)
+✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (9262.846292ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -7,4 +7,4 @@
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 12936.1915
+ℹ duration_ms 9439.993417

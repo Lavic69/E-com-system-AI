@@ -168,3 +168,39 @@ test('artefact : empreinte vérifiée avant tout rendu, route inconnue sans rend
   assert.match(html, /data-state="unavailable"/); assert.doesNotMatch(html, /data-price/);
   assert.match(renderPublished({ artifact, route, language: 'fr', products, theme, base: '/apercu/x/site', banner: 'Aperçu privé · artefact non publié' })!, /noindex/);
 });
+
+test('code de thème : seule une sortie inerte conforme est rendue, textes échappés, aucun code exécuté', () => {
+  const withCode = (bundle: unknown, digest?: string) => {
+    const value = { ...manifest('belgique', ['fr'], 'EUR', 1), themeCode: { proposalId: '1', version: 1, sourceDigest: sha('src'), bundleDigest: digest ?? sha(JSON.stringify(bundle)), bundle } };
+    const text = JSON.stringify(value);
+    return openArtifact({ id: 'artifact-1', digest: sha(text), manifest: text, assets: [] }, sha(text));
+  };
+  const slot = { slot: 'content' };
+  const good = { schema: 'theme-bundle-1', css: '.vitrine{border:2px solid}', layout: [{ tag: 'div', class: 'vitrine', children: [{ slot: 'header' }, { tag: 'p', class: '', children: ['Offre <b>été</b> & "soldes"'] }, slot, { slot: 'footer' }] }] };
+  const artifact = withCode(good);
+  assert.match(artifact.code!.cssPath, /^\/theme-code\/[0-9a-f]{64}\.css$/);
+  const products = new Map<string, ShopProduct | null>([['7', null]]);
+  const html = renderPublished({ artifact, route: resolveRoute(artifact.manifest, 'fr', 'accueil')!, language: 'fr', products, theme, base: '/belgique' })!;
+  assert.match(html, /<div class="vitrine" data-theme-code><header class="shop__header">/);
+  assert.match(html, /Offre &lt;b&gt;été&lt;\/b&gt; &amp; &quot;soldes&quot;/);
+  assert.match(html, new RegExp(`<link rel="stylesheet" href="${artifact.code!.cssPath}">`));
+  assert.match(html, /<h1 class="shop__title">Titre ctx:belgique:fr:v1<\/h1>/); assert.match(html, /data-footer/);
+  assert.doesNotMatch(html, /<script|<b>| on[a-z]+=|style=/);
+  const refused: [string, unknown, string?][] = [
+    ['empreinte', good, sha('autre')],
+    ['schéma', { ...good, schema: 'theme-bundle-2' }],
+    ['champ en trop', { ...good, script: 'x' }],
+    ['url()', { ...good, css: 'a{background:url(https://ailleurs.test/x)}' }],
+    ['@import', { ...good, css: '@import "https://ailleurs.test/x.css";' }],
+    ['échappement', { ...good, css: 'a{background:u\\72l(x)}' }],
+    ['balise', { ...good, layout: [slot, { tag: 'script', class: '', children: ['alert(1)'] }] }],
+    ['lien', { ...good, layout: [slot, { tag: 'a', class: '', children: [] }] }],
+    ['attribut', { ...good, layout: [slot, { tag: 'div', class: '', children: [], onclick: 'x' }] }],
+    ['classe', { ...good, layout: [slot, { tag: 'div', class: 'a" onmouseover="x', children: [] }] }],
+    ['emplacement inconnu', { ...good, layout: [slot, { slot: 'head' }] }],
+    ['content absent', { ...good, layout: [{ slot: 'header' }] }],
+    ['content en double', { ...good, layout: [slot, slot] }],
+    ['nœud', { ...good, layout: [slot, 42] }],
+  ];
+  for (const [name, bundle, digest] of refused) assert.throws(() => withCode(bundle, digest), /sortie inerte/, name);
+});

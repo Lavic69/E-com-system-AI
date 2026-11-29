@@ -46,3 +46,20 @@ S21c : passed, 13/13
 ✓ Fournisseur payant : détecté et refusé avant tout appel
 ✓ Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible
 S21d : passed, 14/14
+✓ Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent
+✓ Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus
+✓ Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)
+✓ Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas
+✓ Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe
+✓ Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt
+✓ Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé
+✓ Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés
+✓ RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème
+✓ Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte
+✓ Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé
+✓ Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable
+✓ Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée
+✓ Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable
+✓ Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit
+✓ Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication
+S21e : passed, 16/16

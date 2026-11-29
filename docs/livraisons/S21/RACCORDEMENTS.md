@@ -174,3 +174,43 @@ Base `eff93d7b49fc29e7ad1f9592856d867a83d55335` (`feat/integration/g2` après S2
 
 - `npm run test:s21` lance maintenant `verify.mjs`, `publication.mjs` puis `conversation.mjs` (manifeste racine inchangé).
 - Proposition : `"test:s21:ui:conversation": "node infra/tests/s21/browser-conversation.mjs"` si la recette graphique doit avoir sa commande.
+
+---
+
+# Jalon 6 (S21e) — code de thème isolé
+
+Numérotation décalée à l'intégration (points 25 à 30) : les points 20 à 24 sont ceux du jalon 5. Aucun fichier partagé n'a été modifié. Modèle de menace et choix : [ISOLATION.md](ISOLATION.md).
+
+## 25. Décision à confirmer par Victor : Deno
+
+Deno `2.9.5` est la couche applicative retenue pour construire le code de thème. Ce n'est pas un paquet npm : ni `package.json` ni `package-lock.json` ne changent. Il n'est requis aujourd'hui que sur la machine qui lance la recette. La décision de le garder pour le futur worker de construction revient à Victor à la validation de la vague. Raisons et alternatives écartées : ISOLATION.md, section 5.
+
+## 26. Composition Vendure : code libre désactivé, aucun réglage
+
+Jalon 6 non clos. `PublicationPlugin.init({ previewSecret, storefrontUrl })` : il n'existe **aucun** réglage de code libre. Le réglage `themeCode.acceptUnprovenSystemIsolation` de l'itération 1 est supprimé.
+
+- **À ne pas faire à l'intégration** : affecter `ThemeCodeService.builder` dans la composition du serveur. Seule `infra/tests/s21/vendure-config.ts` (recette) le fait, avec le bac à sable Deno seul.
+- **Raccordement futur** (hors de ce lot) : un constructeur placé derrière une frontière système éprouvée implémente `ThemeCodeBuilder` (`theme-code/sandbox.ts` : `runtime`, `limits`, `probe()`, `build(files, owner)`) et s'affecte à `ThemeCodeService.builder`. Conditions : worker dédié sans secrets ni accès base, confinement réseau et limites mémoire imposés par le système, tentatives d'évasion de `theme-code.mjs` rejouées contre cette frontière. `sandbox.ts` et `bundle.ts` n'ont aucune dépendance Vendure, pour pouvoir être déplacés dans ce worker.
+- Nouvelle permission `ApproveThemeCode` (approuver ou retirer le code qui sera publié). Dans l'application, elle ne sert aujourd'hui qu'au retrait. Proposer demande `EditContent` ; consulter, `ReadContent`.
+- Nouveau code d'erreur `THEME_CODE_BUSY` (constructeur à capacité), en plus de `THEME_CODE_DISABLED`.
+
+## 27. Migration candidate et ordre
+
+`apps/commerce/src/plugins/publication/migrations/1795989360855-ThemeCode.ts`, après `SiteRelease` : tables `theme_code_proposal`, `theme_code_version`, `theme_code_build`, `theme_code_decision`, et déclencheurs d'immuabilité sur les trois dernières. Générée sur le schéma G1 + S21 (`S21_MIGRATION_NAME=ThemeCode node infra/tests/s21/generate-migration.mjs`) ; `verify.mjs` contrôle qu'aucune requête de schéma ne reste (huit migrations).
+
+## 28. Artefact et contrats
+
+- Le manifeste `site-artifact-1` reçoit un champ **facultatif** `themeCode` (`proposalId`, `version`, `sourceDigest`, `bundleDigest`, `bundle`) et la sélection un élément de type `theme-code`. Sans code approuvé, le champ est absent : le texte et l'empreinte des artefacts existants ne changent pas (vérifié : la même sélection redonne l'artefact d'origine après retrait du code).
+- Contrats S02 : aucun fichier modifié. Si le contrat `Publication` doit nommer le code de thème, l'amendement proposé au point 15 peut le porter (`artifact.verificationRefs` contient déjà `theme-code:<empreinte>`).
+
+## 29. Storefront
+
+- Thème `boutique@1.3.0` : `render.ts` place ses trois parties dans l'arbre de mise en page quand l'artefact en porte un ; `code.ts` valide la sortie inerte. `/health` annonce `codeSchemas: ["theme-bundle-1"]` ; la construction d'un artefact avec code est refusée si le storefront ne l'annonce pas.
+- Nouvelle adresse `/theme-code/<sha256>.css` (feuille de style du code, servie depuis les artefacts ouverts par ce processus). `theme-code` devient un nom de marché réservé. La politique de sécurité de contenu est inchangée.
+- Avec plusieurs processus ou un CDN : la feuille de style n'est connue d'un processus qu'après qu'il a ouvert l'artefact. Prévoir de la servir depuis l'artefact (adresse liée au marché) si le rendu et la feuille peuvent être servis par deux processus différents.
+
+## 30. Administration et scripts
+
+- Routes `/site/code` et `/site/code/$id`, entrée « Code du thème » dans « Boutique et contenu ».
+- `npm run test:s21` lance désormais `verify.mjs`, `publication.mjs` puis `theme-code.mjs` (aucun changement du manifeste racine). `theme-code.mjs` exige Deno 2.9.5 sur la machine qui lance les tests : à prévoir dans la CI le jour où elle existe.
+- `infra/dev/session.mjs` ne connaît toujours pas S21 ; la recette graphique accepte `S21_FREE_PORTS=1` quand les ports de la session B sont pris.

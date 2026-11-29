@@ -17,18 +17,20 @@ import { PUBLICATION_OPTIONS, PublicationOptions, PublicationService } from './p
 import { SiteArtifact, SitePublication, SitePublicationLeaseEvent, SitePublicationPointer } from './release.entity';
 import { ArticleDocument, frameHandles, MediaDocument, NavigationDocument, ThemeDocument } from './site-document';
 import { SiteEntry, SiteEntryVersion } from './site.entity';
+import { bundleSchema } from './theme-code/bundle';
+import { ThemeCodeRef, ThemeCodeService } from './theme-code/theme-code.service';
 
 export const publishSite = new PermissionDefinition({ name: 'PublishSite', description: 'Construire un artefact, publier la boutique et revenir à une publication précédente.' });
 
 export interface ReleaseTarget { expectedRevision: number; fencingToken: number }
 interface Market { shopId: string; marketId: string; key: string; languageCode: string; currencyCode: 'EUR' | 'USD' }
-interface StorefrontTheme { id: string; contentSchemas: string[]; settingsSchemas: string[]; accents: string[]; fonts: string[] }
+interface StorefrontTheme { id: string; contentSchemas: string[]; settingsSchemas: string[]; accents: string[]; fonts: string[]; codeSchemas?: string[] }
 interface Plan { manifest: Omit<SiteManifest, 'themeVersion'>; selection: Selected[]; issues: BuildIssue[] }
 
 const leaseMilliseconds = 5 * 60 * 1000;
 const idPattern = /^[1-9][0-9]{0,9}$/;
 const numeric = (a: string, b: string) => Number(a) - Number(b);
-const kindOrder: Selected['kind'][] = ['page', 'article', 'navigation', 'theme', 'media'];
+const kindOrder: Selected['kind'][] = ['page', 'article', 'navigation', 'theme', 'media', 'theme-code'];
 const strings = (value: unknown): value is string[] => Array.isArray(value) && value.every(item => typeof item === 'string');
 
 function refuse(code: string, message: string, issues: BuildIssue[]): never {
@@ -45,6 +47,7 @@ export class ReleaseService {
   constructor(
     private connection: TransactionalConnection,
     private previews: PublicationService,
+    private themeCode: ThemeCodeService,
     @Inject(PUBLICATION_OPTIONS) private options: PublicationOptions,
   ) {}
 
@@ -145,8 +148,9 @@ export class ReleaseService {
    * The content the channel would publish now: selected S11 page versions, and the latest validated version of
    * the navigation, the theme settings, the articles and the media they use. With `lock`, pages and entries are
    * share-locked until the end of the transaction, so that a concurrent selection or save waits for the switch.
+   * Theme code: the build approved for the channel, unless `candidate` names another one for a private preview.
    */
-  private async collect(ctx: RequestContext, market: Market, lock: boolean): Promise<Plan> {
+  private async collect(ctx: RequestContext, market: Market, lock: boolean, candidate?: ThemeCodeRef): Promise<Plan> {
     const channelId = ctx.channelId;
     const languages = ctx.channel.availableLanguageCodes.map(String);
     const pageRepository = this.connection.getRepository(ctx, ContentPage);
@@ -262,6 +266,8 @@ export class ReleaseService {
       selection.push({ kind: 'navigation', id: String(navigation.entry.id), version: navigation.version.version, contentDigest: navigation.version.contentDigest });
       links = { entryId: String(navigation.entry.id), version: navigation.version.version, items };
     }
+    const code = candidate ?? await this.themeCode.active(ctx, lock);
+    if (code) selection.push({ kind: 'theme-code', id: code.proposalId, version: code.version, contentDigest: code.bundleDigest });
     if (!manifestPages.length && !manifestArticles.length) block('EMPTY_SELECTION', 'selection', 'Aucune page sélectionnée ni article validé : rien à publier.');
     selection.sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || numeric(a.id, b.id));
     return {
@@ -271,6 +277,7 @@ export class ReleaseService {
         channel: { id: String(channelId), code: ctx.channel.code, market: market.key, languages, defaultLanguageCode: String(ctx.channel.defaultLanguageCode), currencyCode: market.currencyCode },
         selection, settings, navigation: links, media, pages: manifestPages, articles: manifestArticles,
         assetIds: [...assetIds].sort(numeric), productIds: [...productIds].sort(numeric),
+        ...(code ? { themeCode: { proposalId: code.proposalId, version: code.version, sourceDigest: code.sourceDigest, bundleDigest: code.bundleDigest, bundle: code.bundle } } : {}),
       },
     };
   }
@@ -295,6 +302,7 @@ export class ReleaseService {
     if (settings && (!theme.settingsSchemas.includes(settings.schema) || !theme.accents.includes(settings.document.accent) || !theme.fonts.includes(settings.document.font))) {
       unknown('theme', 'Réglages du thème', settings.schema);
     }
+    if (plan.manifest.themeCode && !theme.codeSchemas?.includes(bundleSchema)) unknown('theme-code', 'Code du thème', bundleSchema);
     return issues;
   }
 
@@ -307,22 +315,39 @@ export class ReleaseService {
       const pointer = await this.pointer(tx);
       this.checkRevision(pointer, input.expectedRevision);
       this.checkLease(tx, pointer, input.fencingToken, await this.now(tx));
-      const plan = await this.collect(tx, market, true);
-      const issues = [...plan.issues, ...this.themeIssues(plan, theme)];
-      if (issues.length || !theme) refuse('PUBLICATION_BUILD_FAILED', `Construction refusée : ${issues.length} point(s) à corriger. Rien n’a été publié.`, issues);
-      const manifest: SiteManifest = { ...plan.manifest, themeVersion: theme.id };
-      const text = JSON.stringify(manifest);
-      const digest = sha256(text);
-      const repository = this.connection.getRepository(tx, SiteArtifact);
-      // Same selection and same theme: same text, same digest, same artifact.
-      const existing = await repository.findOne({ where: { channelId: tx.channelId, digest } });
-      const artifact = existing ?? await repository.save(new SiteArtifact({
-        channelId: tx.channelId, digest, selectionDigest: selectionDigest(plan.selection), themeVersion: theme.id, manifest: text,
-        routeCount: routeCount(manifest), builtBy: String(tx.activeUserId),
-        verificationRefs: [`build-check:${digest.slice(0, 23)}`, `selection:${selectionDigest(plan.selection).slice(0, 23)}`, `theme:${theme.id}`],
-      }));
-      return this.artifactSummary(artifact, pointer.publicationId ? await this.publication(tx, pointer.publicationId) : null, selectionDigest(plan.selection), new Set());
+      const artifact = await this.store(tx, await this.collect(tx, market, true), theme);
+      return this.artifactSummary(artifact, pointer.publicationId ? await this.publication(tx, pointer.publicationId) : null, artifact.selectionDigest, new Set());
     });
+  }
+
+  /** Verifies a plan against the storefront theme and stores its artifact. Same selection and same theme: same text, same digest, same artifact. */
+  private async store(tx: RequestContext, plan: Plan, theme: StorefrontTheme | null): Promise<SiteArtifact> {
+    const issues = [...plan.issues, ...this.themeIssues(plan, theme)];
+    if (issues.length || !theme) refuse('PUBLICATION_BUILD_FAILED', `Construction refusée : ${issues.length} point(s) à corriger. Rien n’a été publié.`, issues);
+    const manifest: SiteManifest = { ...plan.manifest, themeVersion: theme.id };
+    const text = JSON.stringify(manifest);
+    const digest = sha256(text);
+    const repository = this.connection.getRepository(tx, SiteArtifact);
+    const existing = await repository.findOne({ where: { channelId: tx.channelId, digest } });
+    return existing ?? repository.save(new SiteArtifact({
+      channelId: tx.channelId, digest, selectionDigest: selectionDigest(plan.selection), themeVersion: theme.id, manifest: text,
+      routeCount: routeCount(manifest), builtBy: String(tx.activeUserId),
+      verificationRefs: [`build-check:${digest.slice(0, 23)}`, `selection:${selectionDigest(plan.selection).slice(0, 23)}`, `theme:${theme.id}`,
+        ...(manifest.themeCode ? [`theme-code:${manifest.themeCode.bundleDigest.slice(0, 23)}`] : [])],
+    }));
+  }
+
+  /**
+   * Artifact of the current selection with a theme code build that may not be approved, for a private preview.
+   * It touches neither the pointer nor the lease. It cannot be published while the channel's approved code is another
+   * one: `publish` compares the selection, theme code included. Once that build is approved, the same content gives
+   * the same digest, hence this very artifact.
+   */
+  async buildCandidate(ctx: RequestContext, candidate: ThemeCodeRef): Promise<SiteArtifact> {
+    this.authorize(ctx, readContent);
+    const market = await this.requireMarket(ctx);
+    const theme = await this.storefrontTheme();
+    return this.connection.withTransaction(ctx, async tx => this.store(tx, await this.collect(tx, market, false, candidate), theme));
   }
 
   private async artifact(ctx: RequestContext, id: ID): Promise<SiteArtifact> {

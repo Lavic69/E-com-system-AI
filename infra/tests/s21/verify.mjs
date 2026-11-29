@@ -57,8 +57,8 @@ try {
     await be.query('mutation($input:AssignProductsToChannelInput!){assignProductsToChannel(input:$input){id}}', { input: { productIds: [products.carafe.id], channelId: fixtures.channels.us.id, priceFactor: 1 } });
     await us.query('mutation($input:[UpdateProductVariantInput!]!){updateProductVariants(input:$input){id}}', { input: [{ id: products.carafe.variantId, price: 1590 }] });
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.equal(report.migrations.length, 8, 'cinq migrations G1 et les trois migrations candidates S21 (b, c et d)');
-    assert.deepEqual(report.migrations.slice(-3), ['SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468']);
+    assert.equal(report.migrations.length, 9, 'cinq migrations G1 et les quatre migrations candidates S21 (b, c, d et e)');
+    assert.deepEqual(report.migrations.slice(-4), ['SiteEntries1795982392540', 'SiteRelease1795986493729', 'PageEditProposals1795989252468', 'ThemeCode1795989360855']);
     shop = await startStorefront(session);
     browser = await merchantLogin(session);
     return { migrations: report.migrations, theme: shop.theme };
@@ -66,7 +66,7 @@ try {
 
   await check('Identité du thème : stable, exposée par la santé et chaque réponse', async () => {
     const health = JSON.parse((await storefront(session, '/health')).body);
-    assert.match(health.theme.id, /^boutique@1\.2\.0\+sha256:[0-9a-f]{16}$/);
+    assert.match(health.theme.id, /^boutique@1\.3\.0\+sha256:[0-9a-f]{16}$/);
     assert.match(health.theme.digest, /^sha256:[0-9a-f]{64}$/);
     assert.deepEqual(health.theme.contentSchemas, ['local-preview-1', 'site-article-1']);
     assert.deepEqual(health.theme.settingsSchemas, ['site-theme-1']);
@@ -545,8 +545,9 @@ try {
   console.log(`S21 : ${report.status}, ${report.cases.filter(c => c.status === 'passed').length}/${report.cases.length}`);
 }
 if (report.status !== 'passed') process.exit(1);
-// S21c (publication, retour arrière, cache) puis S21d (édition par conversation) : chacun sa session jetable et son rapport.
-for (const script of ['infra/tests/s21/publication.mjs', 'infra/tests/s21/conversation.mjs']) {
+// S21c (publication, retour arrière, cache), S21d (édition par conversation) puis S21e (code de thème isolé : tentatives
+// d'évasion avec contrôle positif, puis parcours de publication) : chacun sa session jetable et son rapport.
+for (const script of ['infra/tests/s21/publication.mjs', 'infra/tests/s21/conversation.mjs', 'infra/tests/s21/theme-code.mjs']) {
   const { status } = spawnSync(process.execPath, [script], { cwd: root, stdio: 'inherit' });
   if (status !== 0) process.exit(1);
 }

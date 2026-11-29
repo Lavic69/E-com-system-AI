@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Detail, PageSummary, errorMessage as contentError, pageFields } from '../content/types';
 import { ConversationRoute } from './conversation';
 import { ReleaseRoute } from './release';
+import { ThemeCodeRoute } from './theme-code';
 import { SiteRoute } from './site';
 import { kinds, SiteKind } from './site-types';
 import './style.css';
@@ -142,5 +143,7 @@ defineDashboardExtension({
       { path: `/site/${kind}`, component: () => <SiteRoute kind={kind} />, navMenuItem: { sectionId: 'content', title: kinds[kind].plural, requiresPermission: ['ReadContent'] } },
       { path: `/site/${kind}/$id`, component: (route: { useParams: () => { id: string } }) => <SiteRoute kind={kind} id={route.useParams().id} /> },
     ]),
+    { path: '/site/code', component: () => <ThemeCodeRoute />, navMenuItem: { sectionId: 'content', title: 'Code du thème', requiresPermission: ['ReadContent'] } },
+    { path: '/site/code/$id', component: (route: { useParams: () => { id: string } }) => <ThemeCodeRoute id={route.useParams().id} /> },
   ],
 });

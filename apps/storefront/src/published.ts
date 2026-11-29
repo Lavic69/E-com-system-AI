@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { ApiError } from './api.ts';
 import { escape } from './html.ts';
+import { openThemeCode, type ThemeCode } from './theme/code.ts';
 import type { ThemeIdentity } from './theme/identity.ts';
 import { labelsFor } from './theme/labels.ts';
 import { renderContent } from './theme/render.ts';
@@ -8,14 +9,14 @@ import type { ArticleHeader, ArtifactPayload, Frame, RenderBlock, ShopProduct, S
 
 type Asset = { preview: string; width: number; height: number };
 /** An artifact whose text matches its digest, parsed once and kept while the pointer designates it. */
-export interface Artifact { id: string; digest: string; manifest: SiteManifest; assets: Map<string, Asset> }
+export interface Artifact { id: string; digest: string; manifest: SiteManifest; assets: Map<string, Asset>; code: ThemeCode | null }
 
 export function openArtifact(payload: ArtifactPayload, expectedDigest: string): Artifact {
   const digest = `sha256:${createHash('sha256').update(payload.manifest, 'utf8').digest('hex')}`;
   if (digest !== payload.digest || digest !== expectedDigest) throw new ApiError('ARTIFACT_CORRUPT', 'L’artefact reçu ne correspond pas à son empreinte.');
   const manifest = JSON.parse(payload.manifest) as SiteManifest;
   if (manifest.schema !== 'site-artifact-1') throw new ApiError('ARTIFACT_CORRUPT', 'Format d’artefact inconnu.');
-  return { id: payload.id, digest, manifest, assets: new Map(payload.assets.map(asset => [asset.id, asset])) };
+  return { id: payload.id, digest, manifest, assets: new Map(payload.assets.map(asset => [asset.id, asset])), code: openThemeCode(manifest) };
 }
 
 export type Route =
@@ -137,7 +138,8 @@ export function renderPublished({ artifact, route, language, products, theme, ba
     blocks = [productBlock('product', product.id, products)];
   }
   const attributes = { state: banner ? 'artifact-preview' : 'published', kind: route.kind, language, market: manifest.channel.market,
-    currency: manifest.channel.currencyCode, artifact: artifact.id, page: route.pageId, version: route.pageVersion, theme: theme.id };
+    currency: manifest.channel.currencyCode, artifact: artifact.id, page: route.pageId, version: route.pageVersion, theme: theme.id,
+    ...(artifact.code ? { 'theme-code': artifact.code.digest.slice(0, 23) } : {}) };
   return `<!doctype html>
 <html lang="${escape(language)}">
 <head>
@@ -146,9 +148,9 @@ export function renderPublished({ artifact, route, language, products, theme, ba
 ${banner ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta name="theme-version" content="${escape(theme.id)}">
 <title>${escape(title)}</title>
 <link rel="stylesheet" href="${theme.cssPath}">
-</head>
+${artifact.code ? `<link rel="stylesheet" href="${artifact.code.cssPath}">\n` : ''}</head>
 <body${Object.entries(attributes).map(([key, value]) => ` data-${key}="${escape(value)}"`).join('')}>
-${banner ? `<header class="preview" role="region" aria-label="Aperçu privé"><div class="preview__line"><span class="preview__badge">${escape(banner)}</span><span class="preview__ref">${escape(artifact.id)} · ${escape(artifact.digest.slice(0, 19))}</span></div></header>\n` : ''}${renderContent(title, blocks, language, frame, article, 'not-connected')}
+${banner ? `<header class="preview" role="region" aria-label="Aperçu privé"><div class="preview__line"><span class="preview__badge">${escape(banner)}</span><span class="preview__ref">${escape(artifact.id)} · ${escape(artifact.digest.slice(0, 19))}</span></div></header>\n` : ''}${renderContent(title, blocks, language, frame, article, 'not-connected', artifact.code?.layout)}
 </body>
 </html>`;
 }
