@@ -594,55 +594,60 @@ export class MeasurementService {
 
   // --- Reconstruction --------------------------------------------------------------------------
 
-  // Efface puis reconstruit une projection dans une seule transaction, depuis les réceptions
-  // conservées. Les faits de vente sont relus dans Vendure ; l'ordre de rejeu est indifférent.
+  // Efface puis reconstruit, dans une seule transaction, la projection du marché de l'appelant depuis
+  // les réceptions conservées. Les faits de vente sont relus dans Vendure ; l'ordre de rejeu est
+  // indifférent. Tout est borné au canal résolu par le serveur : suppressions, rejeu, anomalies et
+  // compteurs retournés. Les projections des autres marchés ne sont ni lues ni réécrites.
   async rebuild(ctx: RequestContext, projection: string) {
     const scope = this.scope(ctx, 'admin');
     if (projection !== 'sales' && projection !== 'funnel') refuse('UNKNOWN_PROJECTION');
+    const own = [scope.shopId, scope.channelId];
     return this.operations.transaction(ctx, async (manager) => {
       if (projection === 'funnel') {
         await manager.query('LOCK TABLE s22_nav_hit IN SHARE ROW EXCLUSIVE MODE');
-        await manager.query('DELETE FROM s22_funnel_unit WHERE shop_id=$1', [scope.shopId]);
+        await manager.query('DELETE FROM s22_funnel_unit WHERE shop_id=$1 AND channel_id=$2', own);
         const rows = await manager.query(
           `INSERT INTO s22_funnel_unit(shop_id,channel_id,market_id,day,step,unit)
            SELECT DISTINCT shop_id, channel_id, market_id, day, step, unit FROM (
-             SELECT shop_id, channel_id, market_id, day, 'session' AS step, unit FROM s22_nav_hit WHERE shop_id=$1
+             SELECT shop_id, channel_id, market_id, day, 'session' AS step, unit FROM s22_nav_hit
+             WHERE shop_id=$1 AND channel_id=$2
              UNION ALL
              SELECT shop_id, channel_id, market_id, day, step, unit FROM s22_nav_hit
-             WHERE shop_id=$1 AND step <> 'page_view') hits RETURNING 1`,
-          [scope.shopId],
+             WHERE shop_id=$1 AND channel_id=$2 AND step <> 'page_view') hits RETURNING 1`,
+          own,
         );
         return { projection, rebuilt: rows.length };
       }
       await manager.query('SELECT pg_advisory_xact_lock(hashtextextended($1, 0))', [`s22:sales:${scope.shopId}`]);
-      await manager.query('DELETE FROM s22_order_fact WHERE shop_id=$1', [scope.shopId]);
+      // Les faits de paiement suivent leur commande (clé étrangère en cascade).
+      await manager.query('DELETE FROM s22_order_fact WHERE shop_id=$1 AND channel_id=$2', own);
       // 'conflict' : le premier contenu reçu reste la référence conservée par le journal.
       const events: { document: Event }[] = await manager.query(
         `SELECT document FROM s12_inbox WHERE consumer_id=$1 AND status IN ('applied','stale','conflict')
-         ORDER BY source_key`,
-        [COMMERCE_CONSUMER],
+         AND document->'scope'->>'shopId'=$2 AND document->'scope'->>'channelId'=$3 ORDER BY source_key`,
+        [COMMERCE_CONSUMER, ...own],
       );
       const notes: Note[] = [];
       const context = { operations: this.operations.options, measurement: this.options, notes };
       let replayed = 0;
       for (const { document } of events) {
-        if (document.scope.shopId !== scope.shopId || !sourceOf(this.options, document) || !validCommercePayload(document))
-          continue;
+        if (!sourceOf(this.options, document) || !validCommercePayload(document)) continue;
         const before = notes.length;
         await projectFromAuthority(manager, context, document);
         replayed++;
         // Un événement resté sans fait à sa réception et désormais confirmé par Vendure clôt son anomalie.
         if (notes.length === before)
           await manager.query(
-            `UPDATE s22_anomaly SET resolved_at=now() WHERE shop_id=$1 AND ref=$2 AND kind='authority_mismatch'
-             AND resolved_at IS NULL`,
-            [scope.shopId, eventRef(document)],
+            `UPDATE s22_anomaly SET resolved_at=now() WHERE shop_id=$1 AND channel_id=$2 AND ref=$3
+             AND kind='authority_mismatch' AND resolved_at IS NULL`,
+            [...own, eventRef(document)],
           );
       }
       for (const note of notes) await this.note(manager, 'commerce', note);
-      const [{ orders }] = await manager.query('SELECT count(*)::int AS orders FROM s22_order_fact WHERE shop_id=$1', [
-        scope.shopId,
-      ]);
+      const [{ orders }] = await manager.query(
+        'SELECT count(*)::int AS orders FROM s22_order_fact WHERE shop_id=$1 AND channel_id=$2',
+        own,
+      );
       return { projection, replayed, rebuilt: orders, unprojected: notes.length };
     });
   }

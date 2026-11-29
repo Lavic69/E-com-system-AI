@@ -1,26 +1,28 @@
 npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
 npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+
 > e-com-system-ai@0.0.0 test:s12
 > node --test infra/tests/s12/operations.test.mjs
-✔ Formats communs générés et canonisation versionnée (21.446125ms)
-S12 test ports API=58108, PG=58109, receiver=58111
+
+✔ Formats communs générés et canonisation versionnée (13.1075ms)
+S12 test ports API=60408, PG=60409, receiver=60411
 ▶ S12 : API réelle, PostgreSQL, concurrence et redémarrages
-  ✔ Refus API anonyme, rôle de lecture et contexte forgé (682.854333ms)
-  ✔ Liaison sensible, unicité de proposition et approbation persistante (52.704417ms)
-  ✔ SC04 : cible changée et rollback des écritures de préparation (146.169041ms)
-  ✔ Révocation des droits et de la délégation après approbation (803.168792ms)
-  ✔ Politique, expiration, compte modifié et quota inconnu bloquent avant effet (117.811792ms)
-  ✔ Objet et lecture hors canal refusés par API directe (2185.939583ms)
-  ✔ Mutation locale et événement dans la même transaction (71.507666ms)
-  ✔ SC07 : coût incertain, réserve conservée et reçu imputé une fois (94.203834ms)
-  ✔ Deux réservations concurrentes ne dépassent pas le solde (39.810708ms)
-  ✔ Changement de période et dépassement réel sans troncature (88.714208ms)
-  ✔ SC08 : fournisseur limité, aucune retransmission automatique (45.132917ms)
-  ✔ Crash réel après réception, redémarrage du worker et du récepteur (1933.68975ms)
-  ✔ Deux processus worker gardent un seul message et une réservation (1274.350791ms)
-  ✔ Journal après crash entre commit et émission, puis avant accusé (2734.232958ms)
-  ✔ SC03 : doublon, désordre, trou, autre compte, conflit et rollback (17.917625ms)
-✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (14563.734583ms)
+  ✔ Refus API anonyme, rôle de lecture et contexte forgé (471.019584ms)
+  ✔ Liaison sensible, unicité de proposition et approbation persistante (31.83775ms)
+  ✔ SC04 : cible changée et rollback des écritures de préparation (107.902292ms)
+  ✔ Révocation des droits et de la délégation après approbation (510.301792ms)
+  ✔ Politique, expiration, compte modifié et quota inconnu bloquent avant effet (82.897042ms)
+  ✔ Objet et lecture hors canal refusés par API directe (1474.358209ms)
+  ✔ Mutation locale et événement dans la même transaction (50.023583ms)
+  ✔ SC07 : coût incertain, réserve conservée et reçu imputé une fois (63.837042ms)
+  ✔ Deux réservations concurrentes ne dépassent pas le solde (31.450709ms)
+  ✔ Changement de période et dépassement réel sans troncature (68.567458ms)
+  ✔ SC08 : fournisseur limité, aucune retransmission automatique (24.827417ms)
+  ✔ Crash réel après réception, redémarrage du worker et du récepteur (1307.098833ms)
+  ✔ Deux processus worker gardent un seul message et une réservation (764.22625ms)
+  ✔ Journal après crash entre commit et émission, puis avant accusé (1794.688625ms)
+  ✔ SC03 : doublon, désordre, trou, autre compte, conflit et rollback (11.810667ms)
+✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (9559.685709ms)
 ℹ tests 17
 ℹ suites 0
 ℹ pass 17
@@ -28,4 +30,4 @@ S12 test ports API=58108, PG=58109, receiver=58111
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 14817.085917
+ℹ duration_ms 9709.929

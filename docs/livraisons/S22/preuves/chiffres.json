@@ -131,6 +131,11 @@
         "count": 1
       }
     ],
+    "rebuildScope": {
+      "be": 5,
+      "us": 2,
+      "shop": 7
+    },
     "replayedAfterRestart": {
       "events": 28,
       "statuses": [

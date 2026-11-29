@@ -515,24 +515,87 @@ test('S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL ré
     proof.observed.receptions = (await collection(be)).receptions;
   });
 
-  await t.test('Reconstruction complète des projections sans écart', async () => {
-    const rebuilt = (await be.client.query('mutation{rebuildMeasurementProjection(projection:"sales")}')).rebuildMeasurementProjection;
-    assert.equal(rebuilt.rebuilt, calc.orders.length);
+  await t.test('Reconstruction complète des projections sans écart, bornée au marché de l’appelant', async () => {
+    // Gestionnaire limité au marché belge : il ne doit ni lire ni réécrire la projection américaine.
+    const password = randomBytes(24).toString('hex');
+    const member = await createMember(admin, [be.id], 's22-manager-be', password, ['ReadMeasurement', 'ManageMeasurement']);
+    const manager = apiClient(session, { channel: be.token });
+    await manager.login(member.email, password);
+    const rebuild = (client, projection) =>
+      client.query('mutation($p:String!){rebuildMeasurementProjection(projection:$p)}', { p: projection }).then((d) => d.rebuildMeasurementProjection);
+    // xmin et ctid changent dès qu'une ligne est supprimée, réinsérée ou mise à jour.
+    const physical = (table, channel, order) =>
+      sql(`SELECT xmin::text AS xmin, ctid::text AS ctid, t.* FROM ${table} t WHERE channel_id=$1 ORDER BY ${order}`, [channel.id]);
+    const payments = (channel) =>
+      sql(
+        `SELECT p.xmin::text AS xmin, p.ctid::text AS ctid, p.* FROM s22_payment_fact p
+         JOIN s22_order_fact o ON o.shop_id=p.shop_id AND o.order_id=p.order_id WHERE o.channel_id=$1 ORDER BY p.payment_id`,
+        [channel.id],
+      );
+    const count = (key) => calc.orders.filter((o) => o.market === key).length;
+    const foreign = async () => ({
+      orders: await physical('s22_order_fact', us, 'order_id'),
+      payments: await payments(us),
+      units: await physical('s22_funnel_unit', us, 'day, step, unit'),
+      anomalies: await sql('SELECT * FROM s22_anomaly WHERE channel_id=$1 ORDER BY id', [us.id]),
+    });
+    const usBefore = await foreign();
+    assert.equal(usBefore.orders.length, count('us'));
+    assert.ok(usBefore.units.length > 0);
+    const beBefore = await physical('s22_order_fact', be, 'order_id');
+
+    const rebuilt = await rebuild(manager, 'sales');
+    // Le volume retourné est celui du marché belge, pas celui de la boutique.
+    assert.equal(rebuilt.rebuilt, count('be'));
+    assert.ok(rebuilt.rebuilt < calc.orders.length);
+    const beEvents = (await one(
+      `SELECT count(*)::int AS n FROM s12_inbox WHERE consumer_id=$1 AND status IN ('applied','stale','conflict') AND document->'scope'->>'channelId'=$2`,
+      [CONSUMER, be.id],
+    )).n;
+    assert.equal(rebuilt.replayed, beEvents);
+    // Les faits belges ont bien été réécrits ; les lignes américaines sont physiquement intactes.
+    const beAfter = await physical('s22_order_fact', be, 'order_id');
+    assert.ok(beAfter.every((row, i) => row.xmin !== beBefore[i].xmin));
+    assert.deepEqual(await foreign(), usBefore);
     assert.deepEqual(await facts(), snapshot.facts);
     assert.deepEqual((await read('measurementSales', be)).rows, snapshot.be.rows);
     assert.deepEqual((await read('measurementSales', us)).rows, snapshot.us.rows);
-    // Projection de tunnel abîmée à la main, puis reconstruite depuis les réceptions.
+
+    // Projections abîmées à la main dans les deux marchés : la reconstruction belge ne répare que la belge.
     const units = await sql('SELECT * FROM s22_funnel_unit ORDER BY channel_id, day, step, unit');
     await sql("DELETE FROM s22_funnel_unit WHERE step='session'");
-    await sql("INSERT INTO s22_funnel_unit SELECT shop_id, channel_id, market_id, day, 'cart_add', 'intrus' FROM s22_funnel_unit LIMIT 1");
+    await sql("INSERT INTO s22_funnel_unit SELECT shop_id, channel_id, market_id, day, 'cart_add', 'intrus' FROM s22_funnel_unit WHERE channel_id=$1 LIMIT 1", [be.id]);
+    await sql('DELETE FROM s22_order_fact WHERE channel_id=$1', [us.id]);
     assert.notDeepEqual((await read('measurementFunnel', be)).steps, snapshot.funnel.steps);
-    await be.client.query('mutation{rebuildMeasurementProjection(projection:"funnel")}');
-    assert.deepEqual(await sql('SELECT * FROM s22_funnel_unit ORDER BY channel_id, day, step, unit'), units);
+    const damaged = await foreign();
+    assert.equal(damaged.orders.length, 0);
+    const beUnits = units.filter((row) => row.channel_id === be.id);
+    assert.equal((await rebuild(manager, 'funnel')).rebuilt, beUnits.length);
+    assert.equal((await rebuild(manager, 'sales')).rebuilt, count('be'));
+    assert.deepEqual(await sql('SELECT * FROM s22_funnel_unit WHERE channel_id=$1 ORDER BY day, step, unit', [be.id]), beUnits);
     assert.deepEqual((await read('measurementFunnel', be)).steps, snapshot.funnel.steps);
-    await assert.rejects(() => be.client.query('mutation{rebuildMeasurementProjection(projection:"orders")}'), /UNKNOWN_PROJECTION/);
-    // Deux reconstructions de suite donnent le même résultat.
-    await be.client.query('mutation{rebuildMeasurementProjection(projection:"sales")}');
+    assert.deepEqual(await foreign(), damaged, 'la reconstruction belge ne restaure rien du marché américain');
+    // Le gestionnaire belge n'a aucun accès au marché américain, reconstruction comprise.
+    const elsewhere = apiClient(session, { channel: us.token });
+    await assert.rejects(async () => {
+      await elsewhere.login(member.email, password);
+      await rebuild(elsewhere, 'sales');
+    });
+    assert.deepEqual(await foreign(), damaged);
+
+    // Le marché américain se reconstruit depuis son propre canal, sans toucher au belge.
+    const beFacts = await physical('s22_order_fact', be, 'order_id');
+    assert.equal((await rebuild(us.client, 'sales')).rebuilt, count('us'));
+    await rebuild(us.client, 'funnel');
+    assert.deepEqual(await physical('s22_order_fact', be, 'order_id'), beFacts);
+    assert.deepEqual(await sql('SELECT * FROM s22_funnel_unit ORDER BY channel_id, day, step, unit'), units);
     assert.deepEqual(await facts(), snapshot.facts);
+    assert.deepEqual((await read('measurementSales', us)).rows, snapshot.us.rows);
+    await assert.rejects(() => rebuild(manager, 'orders'), /UNKNOWN_PROJECTION/);
+    // Deux reconstructions de suite donnent le même résultat.
+    await rebuild(manager, 'sales');
+    assert.deepEqual(await facts(), snapshot.facts);
+    proof.observed.rebuildScope = { be: count('be'), us: count('us'), shop: calc.orders.length };
   });
 
   await t.test('Redémarrage de PostgreSQL, de l’API et de la remise : mêmes chiffres, rejeu sans effet', async () => {
