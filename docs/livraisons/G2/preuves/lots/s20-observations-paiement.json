@@ -1,0 +1,427 @@
+{
+  "startedAt": "2026-11-29T22:28:37.777Z",
+  "vendure": "3.8.0",
+  "provider": "simulateur local (aucun fournisseur réel)",
+  "observations": {
+    "settled": {
+      "attempt": {
+        "id": 1,
+        "state": "settled",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-9aa0110c-dac7-43ed-8aa0-c57ee11a8235",
+        "providerPaymentId": "pay_ec36d3a1-ca8a-42ab-ab62-e6bedc659fda",
+        "vendurePaymentId": "1",
+        "revision": 3,
+        "errorCode": null
+      },
+      "payments": [
+        {
+          "id": 1,
+          "state": "Settled",
+          "amount": 3025,
+          "transactionId": "pay_ec36d3a1-ca8a-42ab-ab62-e6bedc659fda"
+        }
+      ],
+      "stock": {
+        "onHand": 3,
+        "allocated": 1,
+        "available": 2,
+        "allocations": 1,
+        "releases": 0
+      },
+      "message": {
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:order-confirmation:1",
+        "template": "order-confirmation"
+      }
+    },
+    "declinedThenPaid": [
+      {
+        "id": 3,
+        "state": "declined",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-94037222-1891-4024-a03e-b58843a8d6cb",
+        "providerPaymentId": "pay_9347bfeb-ac1e-4c09-858d-a7bdb9708af0",
+        "vendurePaymentId": null,
+        "revision": 3,
+        "errorCode": null
+      },
+      {
+        "id": 4,
+        "state": "settled",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-0a2e95ab-0b40-441c-be0e-8d76265365fd",
+        "providerPaymentId": "pay_06c505fd-c2d9-4856-9fa8-49a9c329d8eb",
+        "vendurePaymentId": "3",
+        "revision": 3,
+        "errorCode": null
+      }
+    ],
+    "sc01OneUnit": {
+      "stock": {
+        "onHand": 1,
+        "allocated": 1,
+        "available": 0,
+        "allocations": 1,
+        "releases": 0
+      },
+      "winner": [
+        {
+          "id": 5,
+          "state": "settled",
+          "incident": null,
+          "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-284ef984-a210-4d0a-a274-4b7088432303",
+          "providerPaymentId": "pay_db2e0951-e086-4007-aa80-f5819cde78bf",
+          "vendurePaymentId": "4",
+          "revision": 4,
+          "errorCode": null
+        }
+      ],
+      "loserAttempts": 0,
+      "effects": {
+        "effects": 1,
+        "creates": 1
+      }
+    },
+    "sc01TwoUnits": {
+      "onHand": 2,
+      "allocated": 2,
+      "available": 0,
+      "allocations": 2,
+      "releases": 0
+    },
+    "sc03": {
+      "receptions": [
+        {
+          "status": "applied",
+          "count": 1
+        },
+        {
+          "status": "conflict",
+          "count": 1
+        },
+        {
+          "status": "duplicate",
+          "count": 20
+        },
+        {
+          "status": "quarantined",
+          "count": 2
+        },
+        {
+          "status": "stale",
+          "count": 1
+        }
+      ],
+      "attempt": {
+        "id": 8,
+        "state": "settled",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-91b487a4-595b-4007-a707-682054267955",
+        "providerPaymentId": "pay_2d67162e-46fa-4f62-92a3-8523ba3afca7",
+        "vendurePaymentId": "7",
+        "revision": 4,
+        "errorCode": null
+      },
+      "payments": 1,
+      "mails": 1
+    },
+    "cancellation": {
+      "buyer": "cancelled",
+      "admin": "cancelled",
+      "alreadySettled": "settled"
+    },
+    "sc02Uncertain": {
+      "stock": {
+        "onHand": 1,
+        "allocated": 1,
+        "available": 0,
+        "allocations": 1,
+        "releases": 0
+      },
+      "reservation": {
+        "state": "uncertain",
+        "resolution": null,
+        "paymentAttemptId": "14"
+      },
+      "attempt": {
+        "id": 14,
+        "state": "unknown",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-66e379d4-93a1-4b15-be92-d1b20202f603",
+        "providerPaymentId": null,
+        "vendurePaymentId": null,
+        "revision": 3,
+        "errorCode": "PROVIDER_UNREADABLE"
+      }
+    },
+    "sc02Settled": {
+      "reservation": {
+        "state": "confirmed",
+        "resolution": "payment",
+        "paymentAttemptId": "14"
+      },
+      "stock": {
+        "onHand": 1,
+        "allocated": 1,
+        "available": 0,
+        "allocations": 1,
+        "releases": 0
+      }
+    },
+    "sc02Cancelled": {
+      "attempt": {
+        "id": 15,
+        "state": "cancelled",
+        "incident": "SETTLED_AFTER_CLOSE",
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-bf918955-3a88-4b3d-85f6-96586016ca3c",
+        "providerPaymentId": "pay_380bdad8-539d-4acd-9a06-c126506b78a0",
+        "vendurePaymentId": null,
+        "revision": 5,
+        "errorCode": null
+      },
+      "order": "AddingItems",
+      "stock": {
+        "onHand": 1,
+        "allocated": 1,
+        "available": 0,
+        "allocations": 1,
+        "releases": 0
+      }
+    },
+    "crashAwaitingProvider": {
+      "before": {
+        "id": 17,
+        "state": "submitted",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-cb6b443e-729d-43c0-96c3-160dfcbb6059",
+        "providerPaymentId": null,
+        "vendurePaymentId": null,
+        "revision": 2,
+        "errorCode": null
+      },
+      "after": {
+        "id": 17,
+        "state": "settled",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-cb6b443e-729d-43c0-96c3-160dfcbb6059",
+        "providerPaymentId": "pay_54a0bfcd-73d4-436e-b486-284428d6d6aa",
+        "vendurePaymentId": "12",
+        "revision": 3,
+        "errorCode": null
+      },
+      "effects": {
+        "effects": 1,
+        "creates": 1
+      },
+      "mails": 1
+    },
+    "crashBeforeSend": {
+      "before": {
+        "id": 18,
+        "state": "submitted",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-aa909392-5c7d-430d-85ba-552110f975d2",
+        "providerPaymentId": null,
+        "vendurePaymentId": null,
+        "revision": 2,
+        "errorCode": null
+      },
+      "after": {
+        "id": 18,
+        "state": "settled",
+        "incident": null,
+        "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:pay-aa909392-5c7d-430d-85ba-552110f975d2",
+        "providerPaymentId": "pay_d06cc378-d2df-4808-83b1-f4e71a2abd26",
+        "vendurePaymentId": "13",
+        "revision": 3,
+        "errorCode": null
+      },
+      "effects": {
+        "effects": 1,
+        "creates": 1
+      }
+    },
+    "crashDuringConfirmation": {
+      "notification": {
+        "state": "sent",
+        "attempts": 2,
+        "evidenceRef": "local-mail:14b22d1f-3b46-46c6-9524-2f08401853e0",
+        "errorCode": null
+      },
+      "key": "local:56f962a5-7242-48a9-9836-5fb47a806605:order-confirmation:21"
+    },
+    "adminSummary": {
+      "orders": 17,
+      "paid": 13,
+      "states": [
+        "cancelled",
+        "declined",
+        "settled"
+      ]
+    },
+    "journal": {
+      "events": 98,
+      "byType": {
+        "checkout.payment.updated": 70,
+        "checkout.order.confirmed": 14,
+        "checkout.confirmation.sent": 14
+      },
+      "paidOrders": 14,
+      "mails": 14,
+      "settledPayments": 14,
+      "providerDebits": 15
+    },
+    "sampleEvents": {
+      "checkout.payment.updated": {
+        "type": "checkout.payment.updated",
+        "scope": {
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605",
+          "marketId": "vendure-channel:2",
+          "channelId": "2",
+          "currencyCode": "EUR",
+          "languageCode": "fr"
+        },
+        "source": {
+          "kind": "server",
+          "module": "checkout",
+          "accountId": null,
+          "sourceEventId": "checkout:PaymentAttempt:1:1"
+        },
+        "eventId": "checkout:PaymentAttempt:1:1",
+        "payload": {
+          "state": "prepared",
+          "amount": {
+            "minor": 3025,
+            "scale": 2,
+            "currency": "EUR"
+          },
+          "orderId": "1",
+          "incident": null,
+          "attemptId": "1",
+          "orderCode": "9FAGL7BVU24XFCG5",
+          "reservationId": "1",
+          "reservationState": "payment_pending",
+          "vendurePaymentId": null,
+          "providerPaymentId": null
+        },
+        "sequence": 1,
+        "aggregate": {
+          "id": "1",
+          "kind": "PaymentAttempt",
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605"
+        },
+        "occurredAt": "2026-11-29T22:28:42.490Z",
+        "receivedAt": "2026-11-29T22:28:42.490Z",
+        "recordedAt": "2026-11-29T22:28:42.490Z",
+        "causationId": null,
+        "correlationId": "checkout:9FAGL7BVU24XFCG5",
+        "schemaVersion": 1,
+        "payloadVersion": 1,
+        "deduplicationKey": "checkout:PaymentAttempt:1:1"
+      },
+      "checkout.order.confirmed": {
+        "type": "checkout.order.confirmed",
+        "scope": {
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605",
+          "marketId": "vendure-channel:2",
+          "channelId": "2",
+          "currencyCode": "EUR",
+          "languageCode": "fr"
+        },
+        "source": {
+          "kind": "server",
+          "module": "checkout",
+          "accountId": null,
+          "sourceEventId": "checkout:Order:1:1"
+        },
+        "eventId": "checkout:Order:1:1",
+        "payload": {
+          "lines": [
+            {
+              "sku": "S20-27-8685d9",
+              "netMinor": 2000,
+              "quantity": 1,
+              "taxMinor": 420,
+              "totalMinor": 2420,
+              "orderLineId": "1",
+              "productVariantId": "1"
+            }
+          ],
+          "total": {
+            "minor": 3025,
+            "scale": 2,
+            "currency": "EUR"
+          },
+          "orderId": "1",
+          "netMinor": 2500,
+          "shipping": {
+            "netMinor": 500,
+            "taxMinor": 105,
+            "totalMinor": 605
+          },
+          "taxMinor": 525,
+          "attemptId": "1",
+          "orderCode": "9FAGL7BVU24XFCG5",
+          "orderState": "PaymentSettled",
+          "confirmedAt": "2026-11-29T22:28:42.522Z",
+          "customerRef": "customer:1",
+          "vendurePaymentId": "1",
+          "shippingCountryCode": "BE"
+        },
+        "sequence": 1,
+        "aggregate": {
+          "id": "1",
+          "kind": "Order",
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605"
+        },
+        "occurredAt": "2026-11-29T22:28:42.522Z",
+        "receivedAt": "2026-11-29T22:28:42.522Z",
+        "recordedAt": "2026-11-29T22:28:42.522Z",
+        "causationId": null,
+        "correlationId": "checkout:9FAGL7BVU24XFCG5",
+        "schemaVersion": 1,
+        "payloadVersion": 1,
+        "deduplicationKey": "checkout:Order:1:1"
+      },
+      "checkout.confirmation.sent": {
+        "type": "checkout.confirmation.sent",
+        "scope": {
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605",
+          "marketId": "vendure-channel:2",
+          "channelId": "2",
+          "currencyCode": "EUR",
+          "languageCode": "fr"
+        },
+        "source": {
+          "kind": "server",
+          "module": "checkout",
+          "accountId": null,
+          "sourceEventId": "checkout:Order:1:2"
+        },
+        "eventId": "checkout:Order:1:2",
+        "payload": {
+          "kind": "order_confirmation",
+          "orderId": "1",
+          "orderCode": "9FAGL7BVU24XFCG5",
+          "evidenceRef": "local-mail:fd393f06-95d4-445d-b98a-e88637a33238",
+          "notificationId": "1"
+        },
+        "sequence": 2,
+        "aggregate": {
+          "id": "1",
+          "kind": "Order",
+          "shopId": "local:56f962a5-7242-48a9-9836-5fb47a806605"
+        },
+        "occurredAt": "2026-11-29T22:28:42.538Z",
+        "receivedAt": "2026-11-29T22:28:42.538Z",
+        "recordedAt": "2026-11-29T22:28:42.538Z",
+        "causationId": "checkout:Order:1:1",
+        "correlationId": "checkout:9FAGL7BVU24XFCG5",
+        "schemaVersion": 1,
+        "payloadVersion": 1,
+        "deduplicationKey": "checkout:Order:1:2"
+      }
+    }
+  },
+  "finishedAt": "2026-11-29T22:29:18.450Z"
+}
