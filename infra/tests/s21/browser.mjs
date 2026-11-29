@@ -7,7 +7,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { apiClient } from '../s10/runtime.mjs';
 import { seed } from '../s10/fixtures.mjs';
 import { assertPortsFree } from '../../dev/session.mjs';
-import { childEnvironment, makeSession, openPreview, root, sql, startApi, startPostgres, startStorefront, stopService } from './harness.mjs';
+import { childEnvironment, makeSession, merchantLogin, openPreview, root, sql, startApi, startPostgres, startStorefront, stopService } from './harness.mjs';
 
 // Bounded recipe: starts its own services on the v2-s21-b resources, captures, then stops them.
 // Playwright is a local verification tool outside the repository (PLAYWRIGHT_MODULE), not an application dependency.
@@ -134,6 +134,9 @@ try {
     await page.frameLocator('iframe').getByText(/Relu le/).waitFor();
   });
   const direct = await browser.newContext({ locale: 'fr-BE' });
+  // The storefront preview only opens in a browser holding the issuer's administration session.
+  const login = await direct.request.post(`http://127.0.0.1:${session.apiPort}/admin-api`, { data: { query: 'mutation($u:String!,$p:String!){login(username:$u,password:$p){... on CurrentUser{id}}}', variables: { u: session.adminUsername, p: session.adminPassword } } });
+  assert.ok((await login.json()).data.login.id);
   const sf = await direct.newPage();
   const shots = async (prefix, url, list = sizes) => {
     await sf.goto(url);
@@ -161,12 +164,17 @@ try {
   await check('Accès anonyme refusé', async () => {
     const anonymous = await (await browser.newContext()).newPage();
     const grant = await grantFor(be, state.pages.home);
-    const response = await anonymous.goto(`http://127.0.0.1:${session.storefrontPort}/apercu/${grant.grantId}`);
+    // The complete grant URL, opened by a browser with no administration session.
+    const response = await anonymous.goto(grant.url);
     assert.equal(response.status(), 401);
+    assert.match(await anonymous.locator('body').innerText(), /Connexion requise/);
+    assert.doesNotMatch(await anonymous.content(), /Carafe en verre soufflé|34,90/);
+    assert.equal((await anonymous.goto(`http://127.0.0.1:${session.storefrontPort}/apercu/${grant.grantId}`)).status(), 401);
+    await anonymous.goto(grant.url);
     await anonymous.setViewportSize({ width: 390, height: 844 });
     await anonymous.screenshot({ path: path.join(out, 'storefront-anonyme-390.png'), fullPage: true });
     report.captures.push({ name: 'storefront-anonyme-390.png', width: 390, height: 844, overflow: 0 });
-    const opened = await openPreview(session, grant.url); assert.equal(opened.page.status, 200);
+    const opened = await openPreview(session, grant.url, await merchantLogin(session)); assert.equal(opened.page.status, 200);
   });
   report.pageErrors = errors;
   assert.deepEqual(errors, []);

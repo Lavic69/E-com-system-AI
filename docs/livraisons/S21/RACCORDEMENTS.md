@@ -21,6 +21,8 @@ PublicationPlugin.init({ previewSecret: <secret serveur ≥ 32 octets>, storefro
 - Sans `previewSecret`, la préparation d'un aperçu est refusée (`PREVIEW_UNAVAILABLE`) : comportement fermé par défaut.
 - Aucune migration : le jalon 1 ne crée aucune table. Ordre des migrations G1 inchangé (cinq migrations, vérifié par le test).
 - Aucune règle CORS : le storefront appelle l'API de serveur à serveur.
+- Le plugin ajoute une route REST `GET /storefront-preview/authorize` à l'API (contrôleur Nest du plugin, aucune modification du cœur). Elle ne fait que rediriger, vers `storefrontUrl` uniquement. Elle suppose que `authOptions.tokenMethod` contient `cookie` (c'est le cas dans `foundation-config.ts`) : c'est le cookie de session de l'administration qui prouve l'identité du marchand. Si un proxy est placé devant l'API, il doit transmettre cette route.
+- Le navigateur doit envoyer ce cookie lors de la navigation storefront → API, y compris dans le cadre de l'administration. En local (`127.0.0.1`, ports différents) l'administration, l'API et le storefront sont du même site : vérifié par la recette Chromium. En déploiement, garder l'administration, l'API et le storefront sur le même site (sous-domaines d'un même domaine), sinon le cookie de l'API est un cookie tiers dans le cadre et l'aperçu ne s'ouvre que dans un nouvel onglet. Variable `STOREFRONT_PUBLIC_API_URL` si l'adresse publique de l'API diffère de celle utilisée de serveur à serveur.
 
 ## 3. Secret et session (`infra/dev/session.mjs`, `apps/commerce/src/runtime.ts`)
 

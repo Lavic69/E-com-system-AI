@@ -106,7 +106,7 @@ function Render({ id, channelId }: { id: string; channelId: string }) {
         </dl>
         {message && <div role="alert" className="sfp-error"><p>{message}</p><Button variant="outline" onClick={() => void reload()}>Recharger la page</Button></div>}
         <Button onClick={() => void prepare()} disabled={busy || version === null}>{busy ? 'Préparation…' : grant ? 'Actualiser le rendu privé' : 'Préparer le rendu privé'}</Button>
-        <p className="sfp-note">Le lien est réservé à votre compte et expire après dix minutes. Prix et stocks sont relus au catalogue à chaque affichage.</p>
+        <p className="sfp-note">Le rendu ne s’ouvre que dans un navigateur connecté à l’administration avec votre compte : un lien copié ailleurs est refusé. Il expire après dix minutes ou à votre déconnexion. Prix et stocks sont relus au catalogue à chaque affichage.</p>
       </section>
       <section className="sfp-panel sfp-frame" aria-labelledby="sfp-render">
         <div className="sfp-frame-heading">

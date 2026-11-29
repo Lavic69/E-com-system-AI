@@ -1,3 +1,4 @@
+import { Controller, Get, Query as RestQuery, Res } from '@nestjs/common';
 import { Args, Mutation, Query, Resolver } from '@nestjs/graphql';
 import { Allow, Ctx, ID, Permission, PluginCommonModule, RequestContext, VendurePlugin } from '@vendure/core';
 import gql from 'graphql-tag';
@@ -17,13 +18,30 @@ export class PublicationAdminResolver {
 @Resolver()
 export class PublicationShopResolver {
   constructor(private service: PublicationService) {}
-  /** Public entry point, but nothing is returned without a valid signed grant whose issuer still holds ReadContent. */
+  /** Called by the storefront server. Nothing is returned without the grant, the binding code obtained with the
+   * issuer's administration session, and the nonce held by that browser; the session and rights are re-checked. */
   @Query() @Allow(Permission.Public)
-  storefrontPreview(@Ctx() ctx: RequestContext, @Args('grant') grant: string) { return this.service.redeem(ctx, grant); }
+  storefrontPreview(@Ctx() ctx: RequestContext, @Args() args: { grant: string; code: string; nonce: string }) {
+    return this.service.redeem(ctx, args.grant, args.code, args.nonce);
+  }
+}
+
+interface RedirectResponse { set(headers: Record<string, string>): RedirectResponse; redirect(status: number, url: string): void }
+
+/** Browser navigation on the API origin, where the administration session cookie lives. Only redirects. */
+@Controller('storefront-preview')
+export class PublicationAuthorizeController {
+  constructor(private service: PublicationService) {}
+  @Get('authorize') @Allow(Permission.Public)
+  async authorize(@Ctx() ctx: RequestContext, @RestQuery('grant') grant: unknown, @RestQuery('challenge') challenge: unknown, @Res() res: RedirectResponse) {
+    const target = await this.service.authorize(ctx, grant, challenge);
+    res.set({ 'cache-control': 'no-store', 'referrer-policy': 'no-referrer', 'x-robots-tag': 'noindex' }).redirect(303, target);
+  }
 }
 
 @VendurePlugin({
   imports: [PluginCommonModule, ContentPlugin],
+  controllers: [PublicationAuthorizeController],
   providers: [PublicationService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
   adminApiExtensions: {
     schema: gql`
@@ -56,7 +74,7 @@ export class PublicationShopResolver {
         references: [StorefrontPreviewReference!]!
         assets: [Asset!]!
       }
-      extend type Query { storefrontPreview(grant: String!): StorefrontPreview! }
+      extend type Query { storefrontPreview(grant: String!, code: String!, nonce: String!): StorefrontPreview! }
     `,
     resolvers: [PublicationShopResolver],
   },

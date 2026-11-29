@@ -13,17 +13,22 @@ STOREFRONT_FRAME_ANCESTORS=http://127.0.0.1:5102,http://127.0.0.1:4102 \
 node apps/storefront/src/server.ts
 ```
 
-`STOREFRONT_FRAME_ANCESTORS` liste les origines de l'administration autorisées à afficher l'aperçu dans un cadre. Le processus s'arrête avec SIGTERM ou Ctrl-C.
+`STOREFRONT_PUBLIC_API_URL` (facultatif, défaut `STOREFRONT_API_URL`) est l'adresse de l'API telle que le navigateur du marchand l'atteint. `STOREFRONT_FRAME_ANCESTORS` liste les origines de l'administration autorisées à afficher l'aperçu dans un cadre. Le processus s'arrête avec SIGTERM ou Ctrl-C.
 
 ## Routes
 
 | Route | Réponse |
 |---|---|
-| `GET /apercu?grant=…` | Vérifie l'autorisation auprès de l'API, la place dans un cookie `HttpOnly` limité à `/apercu/<id>`, puis redirige (303) pour retirer l'autorisation de l'adresse |
-| `GET /apercu/<id>` | Rend la version : contenu relu à l'API, prix et stocks lus par la Shop API du canal de la page. `401` sans cookie, `403` lien falsifié ou droits retirés, `409` page modifiée depuis la préparation, `410` lien expiré, `503` API injoignable |
+| `GET /apercu?grant=…` | Étape 1. Ne rend rien. Tire un nonce aléatoire, le garde avec l'autorisation dans un cookie `HttpOnly` limité à `/apercu/<id>` (5 min au plus), puis redirige (303) vers `<API>/storefront-preview/authorize` avec l'autorisation et le condensat SHA-256 du nonce. `403` forme invalide, `410` expirée |
+| `GET <API>/storefront-preview/authorize` | Étape 2, sur l'origine de l'API où vit le cookie de session de l'administration. Exige une session créée sur l'Admin API, du compte qui a préparé l'aperçu. Redirige vers l'étape 3 avec un code signé lié à ce nonce et à cette session, sinon vers `/apercu/refus?erreur=…` |
+| `GET /apercu/<id>/retour?code=…` | Étape 3. Vérifie code, nonce du cookie et autorisation auprès de l'API, remplace le cookie du nonce par le cookie d'aperçu (autorisation, code, nonce), puis redirige vers `/apercu/<id>`. Sans le cookie du navigateur d'origine : `401` |
+| `GET /apercu/refus?erreur=…` | État lisible du refus : `401` « Connexion requise », `403` « Aperçu d'un autre compte », lien invalide ou expiré. Les codes inconnus ne sont pas repris |
+| `GET /apercu/<id>` | Rend la version. À chaque affichage, l'API vérifie l'autorisation, le code, le nonce, que la session d'administration existe toujours et que le compte garde ses droits ; prix et stocks lus par la Shop API du canal de la page. `401` sans cookie ou session terminée, `403` lien falsifié ou droits retirés, `409` page modifiée depuis la préparation, `410` lien expiré, `503` API injoignable |
 | `GET /health` | Identité du thème |
 | `GET /theme/<empreinte>.css` | Feuille de style immuable |
 | Toute autre adresse | `404` : aucune version publiée |
+
+L'adresse complète `/apercu?grant=…` ne suffit donc pas : ouverte sans la session d'administration de son auteur (copie, historique, journal), elle aboutit à « Connexion requise » sans contenu. Le code de l'étape 3 ne sert à rien sans le nonce gardé par le navigateur qui a commencé l'échange.
 
 Les réponses d'aperçu portent `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`, une CSP sans script et `X-Theme-Version`.
 

@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T19:18:28.372Z",
+  "startedAt": "2026-11-29T19:32:24.820Z",
   "browser": "Chromium isolé (Playwright)",
   "status": "passed",
   "captures": [
@@ -193,5 +193,5 @@
   ],
   "pageErrors": [],
   "portsFreed": true,
-  "finishedAt": "2026-11-29T19:18:55.849Z"
+  "finishedAt": "2026-11-29T19:32:44.116Z"
 }

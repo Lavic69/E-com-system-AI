@@ -1,3 +1,4 @@
+import assert from 'node:assert/strict';
 import { fork } from 'node:child_process';
 import { hkdfSync } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
@@ -71,11 +72,46 @@ export async function storefront(session, pathname, cookie) {
   return { status: response.status, headers: response.headers, body: await response.text() };
 }
 
-/** Exchanges a grant URL for the cookie and the private page URL, as the browser does. */
-export async function openPreview(session, url) {
-  const first = await storefront(session, new URL(url).pathname + new URL(url).search);
-  if (first.status !== 303) return { first };
-  const cookie = first.headers.get('set-cookie').split(';')[0];
-  const location = first.headers.get('location');
-  return { first, cookie, location, page: await storefront(session, location, cookie) };
+/** Minimal browser for 127.0.0.1: one cookie jar for the host (browsers ignore ports for cookies), redirects followed by hand. */
+const cookieHeader = jar => [...jar].map(([name, value]) => `${name}=${value}`).join('; ');
+function keep(jar, response) {
+  for (const line of response.headers.getSetCookie()) {
+    const [pair, ...attributes] = line.split(';');
+    const index = pair.indexOf('='); const name = pair.slice(0, index).trim(); const value = pair.slice(index + 1).trim();
+    const maxAge = attributes.map(a => a.trim()).find(a => /^max-age=/i.test(a));
+    if (!value || (maxAge && Number(maxAge.split('=')[1]) <= 0)) jar.delete(name); else jar.set(name, value);
+  }
+}
+
+/** Logs a merchant into the Admin API as the dashboard does (Vendure session cookie), returns the browser jar. */
+export async function merchantLogin(session, username = session.adminUsername, password = session.adminPassword) {
+  const jar = new Map();
+  const response = await fetch(`http://127.0.0.1:${session.apiPort}/admin-api`, { method: 'POST', headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ query: 'mutation($u:String!,$p:String!){login(username:$u,password:$p){... on CurrentUser{id}}}', variables: { u: username, p: password } }) });
+  keep(jar, response);
+  if (!(await response.json()).data?.login?.id || !jar.size) throw new Error('Connexion marchand refusée.');
+  return jar;
+}
+
+export async function merchantLogout(session, jar) {
+  const response = await fetch(`http://127.0.0.1:${session.apiPort}/admin-api`, { method: 'POST', headers: { 'content-type': 'application/json', cookie: cookieHeader(jar) },
+    body: JSON.stringify({ query: 'mutation{logout{success}}' }) });
+  keep(jar, response);
+  assert.equal((await response.json()).data.logout.success, true);
+}
+
+/** Opens a grant URL as a browser with this jar (empty = anonymous): storefront → API authorize → storefront → page. */
+export async function openPreview(session, url, jar = new Map()) {
+  const steps = [];
+  let target = new URL(url);
+  for (let hop = 0; hop < 6; hop++) {
+    const response = await fetch(target, { redirect: 'manual', headers: jar.size ? { cookie: cookieHeader(jar) } : {}, signal: AbortSignal.timeout(20000) });
+    const setCookies = response.headers.getSetCookie();
+    keep(jar, response);
+    steps.push({ url: target.toString(), status: response.status, headers: response.headers, setCookies, body: await response.text() });
+    if (response.status !== 303) break;
+    target = new URL(response.headers.get('location'), target);
+  }
+  const page = steps.at(-1);
+  return { steps, first: steps[0], page, location: new URL(page.url).pathname, cookie: cookieHeader(jar), jar };
 }

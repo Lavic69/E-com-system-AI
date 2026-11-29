@@ -4,13 +4,13 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { apiClient, createMember } from '../s10/runtime.mjs';
 import { seed } from '../s10/fixtures.mjs';
-import { makeSession, openPreview, previewSecret, root, sql, startApi, startPostgres, startStorefront, stopService, storefront, freePort } from './harness.mjs';
+import { makeSession, merchantLogin, merchantLogout, openPreview, previewSecret, root, sql, startApi, startPostgres, startStorefront, stopService, storefront, freePort } from './harness.mjs';
 
 const output = path.join(root, 'docs/livraisons/S21/preuves');
 await mkdir(output, { recursive: true });
 const report = { startedAt: new Date().toISOString(), base_sha: 'f861ebe9acc091ef33d3ff4f6a3d1c1ca03a2257', status: 'running', cases: [] };
 const secrets = [];
-let db, api, shop, session;
+let db, api, shop, session, browser;
 async function check(name, work) {
   const item = { name, status: 'running' }; report.cases.push(item);
   try { const evidence = await work(); if (evidence) item.evidence = evidence; item.status = 'passed'; console.log(`✓ ${name}`); }
@@ -27,10 +27,12 @@ const detail = (who, id) => who.query(`query($id:ID!){contentPage(id:$id){${fiel
 const acquire = (who, p) => who.query(`mutation($id:ID!,$r:Int!){acquireContentLease(pageId:$id,expectedRevision:$r){${fields}}}`, { id: p.id, r: p.revision }).then(d => d.acquireContentLease);
 const save = (who, p, document, validate = false) => who.query(`mutation($input:SaveContentVersionInput!){saveContentVersion(input:$input){${fields}}}`, { input: { pageId: p.id, expectedRevision: p.revision, fencingToken: p.fencingToken, document, validate } }).then(d => d.saveContentVersion);
 const issue = (who, p, version, expectedRevision = p.revision) => who.query('mutation($id:ID!,$v:Int!,$r:Int!){issueStorefrontPreview(pageId:$id,version:$v,expectedRevision:$r){grantId url expiresAt}}', { id: p.id, v: version, r: expectedRevision }).then(d => d.issueStorefrontPreview);
-const shopPreview = grant => apiClient(session, { shop: true }).query('query($g:String!){storefrontPreview(grant:$g){state page{id}}}', { g: grant });
-function forge(secret, payload) {
+const shopPreview = (grant, code = `sfb1.${'A'.repeat(20)}.${'A'.repeat(43)}`, nonce = 'A'.repeat(43)) => apiClient(session, { shop: true })
+  .query('query($g:String!,$c:String!,$n:String!){storefrontPreview(grant:$g,code:$c,nonce:$n){state page{id}}}', { g: grant, c: code, n: nonce });
+const noContent = body => assert.doesNotMatch(body, /Brouillon S21|Carafe S21|Draft S21|€|\$1/);
+function forge(secret, payload, prefix = 'sfp1') {
   const body = Buffer.from(JSON.stringify(payload)).toString('base64url');
-  return `sfp1.${body}.${createHmac('sha256', secret).update(`sfp1.${body}`).digest('base64url')}`;
+  return `${prefix}.${body}.${createHmac('sha256', secret).update(`${prefix}.${body}`).digest('base64url')}`;
 }
 
 try {
@@ -52,6 +54,7 @@ try {
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
     assert.equal(report.migrations.length, 5, 'S21 jalon 1 n’ajoute aucune migration');
     shop = await startStorefront(session);
+    browser = await merchantLogin(session);
     return { migrations: report.migrations, theme: shop.theme };
   });
 
@@ -76,10 +79,14 @@ try {
     const shopProduct = (await apiClient(session, { channel: fixtures.channels.be.token, shop: true }).query('query($id:ID!){product(id:$id){variants{priceWithTax currencyCode stockLevel}}}', { id: products.carafe.id })).product.variants[0];
     beGrant = await issue(be, bePage, 1);
     assert.equal(new URL(beGrant.url).origin, `http://127.0.0.1:${session.storefrontPort}`);
-    beOpen = await openPreview(session, beGrant.url);
-    assert.equal(beOpen.first.status, 303);
-    const cookieHeader = beOpen.first.headers.get('set-cookie');
-    assert.match(cookieHeader, /HttpOnly/); assert.match(cookieHeader, /SameSite=Lax/); assert.match(cookieHeader, new RegExp(`Path=/apercu/${beGrant.grantId}`));
+    beOpen = await openPreview(session, beGrant.url, browser);
+    // storefront (nonce) → API authorize (merchant session) → storefront return (binding) → private page
+    assert.deepEqual(beOpen.steps.map(step => step.status), [303, 303, 303, 200]);
+    assert.equal(new URL(beOpen.steps[1].url).origin, `http://127.0.0.1:${session.apiPort}`);
+    assert.equal(new URL(beOpen.steps[1].url).pathname, '/storefront-preview/authorize');
+    assert.equal(new URL(beOpen.steps[2].url).pathname, `/apercu/${beGrant.grantId}/retour`);
+    const bound = beOpen.steps[2].setCookies.find(line => line.startsWith(`sfp_${beGrant.grantId}=`));
+    assert.match(bound, /HttpOnly/); assert.match(bound, /SameSite=Lax/); assert.match(bound, new RegExp(`Path=/apercu/${beGrant.grantId}`));
     assert.equal(beOpen.location, `/apercu/${beGrant.grantId}`);
     const { page } = beOpen; const body = text(page.body);
     assert.equal(page.status, 200);
@@ -103,7 +110,7 @@ try {
     usPage = await createPage(us, 'home', 'en', doc('United States home', [
       { id: 'intro', type: 'text', text: 'Draft S21 for the US market.' }, { id: 'carafe', type: 'product', productId: products.carafe.id },
     ]));
-    const { page } = await openPreview(session, (await issue(us, usPage, 1)).url);
+    const { page } = await openPreview(session, (await issue(us, usPage, 1)).url, browser);
     const body = text(page.body);
     assert.equal(page.status, 200);
     assert.match(body, /lang="en"/);
@@ -121,7 +128,7 @@ try {
     assert.match(body, /data-price="1490" data-currency="EUR">14,90\s€/u);
     assert.match(body, /data-stock="OUT_OF_STOCK"/); assert.match(body, /Rupture de stock/);
     assert.deepEqual(await detail(be, bePage.id), before);
-    const usBody = text((await openPreview(session, (await issue(us, usPage, 1)).url)).page.body);
+    const usBody = text((await openPreview(session, (await issue(us, usPage, 1)).url, browser)).page.body);
     assert.match(usBody, /\$15\.90/);
     return { revisionUnchanged: before.revision, digest: before.versions[0].contentDigest };
   });
@@ -137,16 +144,20 @@ try {
       assert.equal(response.status, 404, pathname); assert.doesNotMatch(response.body, /Brouillon S21|Carafe S21/);
     }
     assert.equal((await storefront(session, '/apercu?grant=nimporte-quoi')).status, 403);
+    // Unknown error codes on the refusal page are never echoed.
+    const refusal = await storefront(session, '/apercu/refus?erreur=<script>');
+    assert.equal(refusal.status, 403); assert.doesNotMatch(refusal.body, /<script>/);
     const token = new URL(beGrant.url).searchParams.get('grant');
     const [, body, signature] = token.split('.');
     const payload = JSON.parse(Buffer.from(body, 'base64url').toString());
     const tampered = `sfp1.${Buffer.from(JSON.stringify({ ...payload, pageId: usPage.id, channelId: String(fixtures.channels.us.id) })).toString('base64url')}.${signature}`;
     await assert.rejects(() => shopPreview(tampered), e => e.codes?.includes('PREVIEW_INVALID'));
-    assert.equal((await storefront(session, `/apercu?grant=${tampered}`)).status, 403);
+    assert.equal((await openPreview(session, `http://127.0.0.1:${session.storefrontPort}/apercu?grant=${tampered}`, browser)).page.status, 403);
     await assert.rejects(() => shopPreview(forge(randomBytes(32).toString('hex'), payload)), e => e.codes?.includes('PREVIEW_INVALID'));
     const expired = forge(previewSecret(session), { ...payload, expiresAt: Math.floor(Date.now() / 1000) - 1 });
     await assert.rejects(() => shopPreview(expired), e => e.codes?.includes('PREVIEW_EXPIRED'));
     assert.equal((await storefront(session, `/apercu?grant=${expired}`)).status, 410);
+    assert.equal((await openPreview(session, `http://127.0.0.1:${session.storefrontPort}/apercu?grant=${expired}`, browser)).page.status, 410);
     const nobody = apiClient(session, { channel: fixtures.channels.be.token });
     await assert.rejects(() => issue(nobody, bePage, 1), e => e.codes?.includes('FORBIDDEN'));
     await assert.rejects(() => nobody.query('query($id:ID!){contentPreview(pageId:$id,version:1){title}}', { id: bePage.id }), e => e.codes?.includes('FORBIDDEN'));
@@ -154,13 +165,55 @@ try {
     return { anonymous: anonymous.status, tampered: 'PREVIEW_INVALID', expired: 410 };
   });
 
+  await check('URL complète du lien sans session marchand : refusée sans contenu, code intercepté inutilisable', async () => {
+    // The full grant URL, as copied from history, a capture or a log, opened by a client with no session.
+    const anonymous = await openPreview(session, beGrant.url);
+    assert.deepEqual(anonymous.steps.map(step => step.status), [303, 303, 401]);
+    assert.equal(new URL(anonymous.steps[1].url).pathname, '/storefront-preview/authorize');
+    assert.equal(new URL(anonymous.steps[1].headers.get('location')).searchParams.get('erreur'), 'PREVIEW_LOGIN_REQUIRED');
+    assert.match(anonymous.page.body, /Connexion requise/);
+    for (const step of anonymous.steps) noContent(step.body);
+    assert.ok(!anonymous.jar.has(`sfp_${beGrant.grantId}`), 'aucun cookie d’aperçu sans session');
+    const after = await storefront(session, `/apercu/${beGrant.grantId}`, anonymous.cookie);
+    assert.equal(after.status, 401); noContent(after.body);
+    // A legitimate exchange, then its return URL (binding code) replayed elsewhere.
+    const legit = await openPreview(session, (await issue(be, bePage, 1)).url, await merchantLogin(session));
+    assert.equal(legit.page.status, 200);
+    const returnUrl = legit.steps[2].url;
+    const replay = await openPreview(session, returnUrl);
+    assert.equal(replay.page.status, 401); noContent(replay.page.body);
+    // Attacker with its own nonce for the same grant (step 1 run in its browser): challenge mismatch.
+    const attacker = new Map();
+    const grantId = new URL(returnUrl).pathname.split('/')[2];
+    const step1 = await fetch(legit.steps[0].url, { redirect: 'manual' });
+    attacker.set(`sfp_n_${grantId}`, step1.headers.getSetCookie()[0].split(';')[0].split('=').slice(1).join('='));
+    const forged = await openPreview(session, returnUrl, attacker);
+    assert.equal(forged.page.status, 401); assert.match(forged.page.body, /n’est pas lié à votre session/); noContent(forged.page.body);
+    // Server-to-server: right grant and code, wrong nonce → refused; right nonce → served.
+    const [grant, code, nonce] = legit.jar.get(`sfp_${grantId}`).split('~');
+    await assert.rejects(() => shopPreview(grant, code, randomBytes(32).toString('base64url')), e => e.codes?.includes('PREVIEW_SESSION_REQUIRED'));
+    // Correctly signed binding naming a session that does not exist (or no longer does): refused.
+    const { userId, expiresAt } = JSON.parse(Buffer.from(grant.split('.')[1], 'base64url').toString());
+    const ghost = forge(previewSecret(session), { grantId, sessionId: '999999', userId, challenge: createHash('sha256').update(nonce).digest('base64url'), expiresAt }, 'sfb1');
+    await assert.rejects(() => shopPreview(grant, ghost, nonce), e => e.codes?.includes('PREVIEW_SESSION_ENDED'));
+    assert.equal((await shopPreview(grant, code, nonce)).storefrontPreview.state, 'ready');
+    return { anonymous: anonymous.steps.map(step => step.status), replay: replay.page.status, forgedNonce: forged.page.status };
+  });
+
   await check('Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent', async () => {
     const password = randomBytes(24).toString('hex'); secrets.push(password);
     const permissions = ['ReadContent', 'ReadCatalog'];
     const member = await createMember(admin, [fixtures.channels.be.id], 's21-member', password, permissions);
     const viewer = apiClient(session, { channel: fixtures.channels.be.token }); await viewer.login(member.email, password);
-    const opened = await openPreview(session, (await issue(viewer, bePage, 1)).url);
+    const viewerBrowser = await merchantLogin(session, member.email, password);
+    const viewerGrant = await issue(viewer, bePage, 1);
+    const opened = await openPreview(session, viewerGrant.url, viewerBrowser);
     assert.equal(opened.page.status, 200);
+    // Another account, even fully authenticated, cannot open this member's link, nor the member the admin's.
+    const byAdmin = await openPreview(session, viewerGrant.url, browser);
+    assert.equal(byAdmin.page.status, 403); assert.match(byAdmin.page.body, /autre compte/); noContent(byAdmin.page.body);
+    const byMember = await openPreview(session, (await issue(be, bePage, 1)).url, viewerBrowser);
+    assert.equal(byMember.page.status, 403); noContent(byMember.page.body);
     await admin.query('mutation($input:UpdateRoleInput!){updateRole(input:$input){id}}', { input: { id: member.roleId, permissions: ['ReadCatalog'] } });
     const revoked = await storefront(session, opened.location, opened.cookie);
     assert.equal(revoked.status, 403); assert.match(revoked.body, /Accès retiré/); assert.doesNotMatch(revoked.body, /Brouillon S21/);
@@ -169,12 +222,19 @@ try {
     const reader = await createMember(admin, [fixtures.channels.be.id], 's21-reader', password, ['ReadCatalog']);
     const read = apiClient(session, { channel: fixtures.channels.be.token }); await read.login(reader.email, password);
     await assert.rejects(() => issue(read, bePage, 1), e => e.codes?.includes('FORBIDDEN'));
-    return { revoked: revoked.status };
+    // Logging out ends every preview bound to the session, even with the cookie kept.
+    const live = await openPreview(session, (await issue(viewer, bePage, 1)).url, viewerBrowser);
+    assert.equal(live.page.status, 200);
+    const kept = live.cookie;
+    await merchantLogout(session, viewerBrowser);
+    const ended = await storefront(session, live.location, kept);
+    assert.equal(ended.status, 401); assert.match(ended.body, /Session terminée/); noContent(ended.body);
+    return { revoked: revoked.status, otherAccount: byAdmin.page.status, afterLogout: ended.status };
   });
 
   await check('Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée', async () => {
     const page = await createPage(be, 'conflit', 'fr', doc('Conflit', [{ id: 'a', type: 'text', text: 'Texte de la version 1.' }]));
-    const opened = await openPreview(session, (await issue(be, page, 1)).url);
+    const opened = await openPreview(session, (await issue(be, page, 1)).url, browser);
     assert.match(text(opened.page.body), /Texte de la version 1\./);
     const held = await acquire(be, page);
     const saved = await save(be, held, doc('Conflit', [{ id: 'a', type: 'text', text: 'Texte de la version 2.' }]));
@@ -182,7 +242,7 @@ try {
     assert.equal(stale.status, 409); assert.match(stale.body, /data-state="stale"/); assert.match(stale.body, /La page a changé/);
     assert.doesNotMatch(stale.body, /Texte de la version/);
     await assert.rejects(() => issue(be, page, 1, page.revision), e => e.codes?.includes('TARGET_VERSION_CHANGED'));
-    const fresh = await openPreview(session, (await issue(be, saved, 2)).url);
+    const fresh = await openPreview(session, (await issue(be, saved, 2)).url, browser);
     assert.match(text(fresh.page.body), /Texte de la version 2\./);
     return { staleStatus: stale.status, revisions: [page.revision, saved.revision] };
   });
@@ -191,7 +251,7 @@ try {
     const page = await createPage(be, 'bail', 'fr', doc('Bail', [{ id: 'a', type: 'text', text: 'Brouillon réservé.' }]));
     const held = await acquire(be, page);
     await sql(session, 'UPDATE content_page SET "expiresAt"=now()-interval \'1 second\' WHERE id=$1', [page.id]);
-    const { page: rendered } = await openPreview(session, (await issue(be, held, 1)).url);
+    const { page: rendered } = await openPreview(session, (await issue(be, held, 1)).url, browser);
     assert.equal(rendered.status, 200);
     assert.match(rendered.body, /data-lease="expired"/); assert.match(rendered.body, /data-notice="lease-expired"/);
     await assert.rejects(() => save(be, held, doc('Bail', [{ id: 'a', type: 'text', text: 'Après expiration.' }])), e => e.codes?.includes('EDIT_LEASE_LOST'));
@@ -208,7 +268,7 @@ try {
     const result = await be.query('mutation($id:ID!){deleteProduct(id:$id){result}}', { id: products.verre.id });
     assert.equal(result.deleteProduct.result, 'DELETED');
     await be.query('mutation($input:UpdateProductInput!){updateProduct(input:$input){id}}', { input: { id: products.bol.id, enabled: false } });
-    const { page: rendered } = await openPreview(session, grant.url);
+    const { page: rendered } = await openPreview(session, grant.url, browser);
     const body = text(rendered.body);
     assert.equal(rendered.status, 200);
     assert.match(body, /data-block="verre" data-state="removed"/); assert.match(body, /data-notice="reference-missing"/);

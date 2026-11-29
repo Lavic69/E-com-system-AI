@@ -22,7 +22,7 @@ async function shop<T>(apiUrl: string, query: string, variables: Record<string, 
   return body.data;
 }
 
-const previewQuery = `query($grant:String!){storefrontPreview(grant:$grant){
+const previewQuery = `query($grant:String!,$code:String!,$nonce:String!){storefrontPreview(grant:$grant,code:$code,nonce:$nonce){
   state grantId expiresAt issuedRevision
   page{id slug languageCode title revision headVersion selectedVersion}
   lease{state expiresAt}
@@ -32,8 +32,9 @@ const previewQuery = `query($grant:String!){storefrontPreview(grant:$grant){
   assets{id name preview width height}
 }}`;
 
-export async function redeemPreview(apiUrl: string, grant: string): Promise<PreviewPayload> {
-  return (await shop<{ storefrontPreview: PreviewPayload }>(apiUrl, previewQuery, { grant })).storefrontPreview;
+/** The binding (code + browser nonce) proves the issuer's administration session opened this grant. */
+export async function redeemPreview(apiUrl: string, grant: string, code: string, nonce: string): Promise<PreviewPayload> {
+  return (await shop<{ storefrontPreview: PreviewPayload }>(apiUrl, previewQuery, { grant, code, nonce })).storefrontPreview;
 }
 
 const productFields = 'id name slug featuredAsset{preview} variants{id name sku priceWithTax currencyCode stockLevel}';

@@ -73,3 +73,31 @@ test('formats monétaires par langue et devise', () => {
   assert.equal(formatPrice(1590, 'USD', 'en'), '$15.90');
   assert.match(renderContent('T', [], 'en'), /lang="en"/);
 });
+
+test('le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé à l’API, refus sans liaison', async () => {
+  const { createHash } = await import('node:crypto');
+  const { createStorefront } = await import('../src/server.ts');
+  const id = 'b'.repeat(32);
+  const grant = `sfp1.${Buffer.from(JSON.stringify({ id, expiresAt: Math.floor(Date.now() / 1000) + 300 })).toString('base64url')}.${'A'.repeat(43)}`;
+  const server = createStorefront({ apiUrl: 'http://127.0.0.1:9', publicApiUrl: 'http://127.0.0.1:4102', frameAncestors: [] }, theme);
+  await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${(server.address() as { port: number }).port}`;
+  try {
+    const first = await fetch(`${base}/apercu?grant=${grant}`, { redirect: 'manual' });
+    assert.equal(first.status, 303);
+    const location = new URL(first.headers.get('location')!);
+    assert.equal(location.origin + location.pathname, 'http://127.0.0.1:4102/storefront-preview/authorize');
+    const cookie = first.headers.getSetCookie()[0];
+    assert.match(cookie, new RegExp(`^sfp_n_${id}=`)); assert.match(cookie, /HttpOnly/); assert.match(cookie, new RegExp(`Path=/apercu/${id}`));
+    const nonce = cookie.split(';')[0].split('=')[1].split('~')[0];
+    assert.equal(location.searchParams.get('challenge'), createHash('sha256').update(nonce).digest('base64url'));
+    assert.ok(!location.searchParams.toString().includes(nonce), 'le nonce ne quitte pas le navigateur');
+    assert.equal((await fetch(`${base}/apercu/${id}`)).status, 401);
+    assert.equal((await fetch(`${base}/apercu/${id}/retour?code=sfb1.${'A'.repeat(10)}.${'A'.repeat(43)}`)).status, 401);
+    assert.equal((await fetch(`${base}/apercu/${id}`, { headers: { cookie: `sfp_${id}=${grant}` } })).status, 401);
+    const refused = await fetch(`${base}/apercu/refus?erreur=PREVIEW_LOGIN_REQUIRED`);
+    assert.equal(refused.status, 401); assert.match(await refused.text(), /Connexion requise/);
+    const expired = `sfp1.${Buffer.from(JSON.stringify({ id, expiresAt: 1 })).toString('base64url')}.${'A'.repeat(43)}`;
+    assert.equal((await fetch(`${base}/apercu?grant=${expired}`, { redirect: 'manual' })).status, 410);
+  } finally { await new Promise(resolve => server.close(resolve)); }
+});
