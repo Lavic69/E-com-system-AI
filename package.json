@@ -30,7 +30,8 @@
     "test:s11": "node infra/tests/s11/verify.mjs",
     "test:s12": "node --test infra/tests/s12/operations.test.mjs",
     "test:g1": "node infra/tests/g1/verify.mjs",
-    "test:all": "npm run typecheck && npm test && npm run test:contracts && npm run test:s10 && npm run test:s11 && npm run test:s12 && npm run test:g1",
+    "test:s20": "node --test infra/tests/s20/checkout.test.mjs",
+    "test:all": "npm run typecheck && npm test && npm run test:contracts && npm run test:s10 && npm run test:s11 && npm run test:s12 && npm run test:g1 && npm run test:s20",
     "demo:g1": "node infra/tests/g1/dev.mjs"
   },
   "devDependencies": {

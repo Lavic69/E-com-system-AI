@@ -1,0 +1,166 @@
+TAP version 13
+# The collection_translation table does not exist. Skipping de-duplication.
+# The facet_translation table does not exist. Skipping de-duplication.
+# The facet_value_translation table does not exist. Skipping de-duplication.
+# The product_option_translation table does not exist. Skipping de-duplication.
+# The product_option_group_translation table does not exist. Skipping de-duplication.
+# The product_translation table does not exist. Skipping de-duplication.
+# The asset_translation table does not exist. Skipping de-duplication.
+# The promotion_translation table does not exist. Skipping de-duplication.
+# The shipping_method_translation table does not exist. Skipping de-duplication.
+# The product_variant_translation table does not exist. Skipping de-duplication.
+# The region_translation table does not exist. Skipping de-duplication.
+# The api_key_translation table does not exist. Skipping de-duplication.
+# The payment_method_translation table does not exist. Skipping de-duplication.
+# The seller_translation table does not exist. Skipping de-duplication.
+# Successfully ran migration: InitialSchema1792513149156
+# Successfully ran migration: Operations1792513200000
+# Successfully ran migration: CatalogueS101794309752560
+# Successfully ran migration: ContentPages1794355200000
+# Successfully ran migration: PlatformActionProjection1794390000000
+# Successfully ran migration: CheckoutS201795978715265
+# warn 11/29/26, 8:04 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:04 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# warn 11/29/26, 8:04 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:04 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# Subtest: S20a : devis, réservation durable et expiration
+    # Subtest: Migrations G1 puis candidate S20 sur PostgreSQL vide, sans écart de schéma
+    ok 1 - Migrations G1 puis candidate S20 sur PostgreSQL vide, sans écart de schéma
+      ---
+      duration_ms: 4239.395625
+      type: 'test'
+      ...
+    # Subtest: Deux marchés : BE/fr/EUR taxes incluses à 21 %, US/en/USD hors taxes à 7 %
+    ok 2 - Deux marchés : BE/fr/EUR taxes incluses à 21 %, US/en/USD hors taxes à 7 %
+      ---
+      duration_ms: 1114.463833
+      type: 'test'
+      ...
+# (node:22699) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Devis BE identique au calcul manuel : 2 × 24,20 + 6,05 = 54,45 EUR dont 9,45 de TVA
+    ok 3 - Devis BE identique au calcul manuel : 2 × 24,20 + 6,05 = 54,45 EUR dont 9,45 de TVA
+      ---
+      duration_ms: 592.631125
+      type: 'test'
+      ...
+    # Subtest: Devis US identique au calcul manuel : 3 × 15,00 + 7,00 = 52,00 USD hors taxes, 55,64 avec 7 %
+    ok 4 - Devis US identique au calcul manuel : 3 × 15,00 + 7,00 = 52,00 USD hors taxes, 55,64 avec 7 %
+      ---
+      duration_ms: 502.039833
+      type: 'test'
+      ...
+# warn 11/29/26, 8:04 PM - [Vendure Server] USER_INPUT_ERROR: error.currency-not-available-in-channel 
+    # Subtest: Contexte marché/devise incohérent refusé, sans réservation
+    ok 5 - Contexte marché/devise incohérent refusé, sans réservation
+      ---
+      duration_ms: 521.3095
+      type: 'test'
+      ...
+    # Subtest: Réservation : allocation native, appel répété sans doublon, panier figé, devis périmé bloquant le paiement
+    ok 6 - Réservation : allocation native, appel répété sans doublon, panier figé, devis périmé bloquant le paiement
+      ---
+      duration_ms: 665.913542
+      type: 'test'
+      ...
+    # Subtest: SC01, une unité : deux acheteurs concurrents, une seule réservation (API checkout, transition native, mixte)
+    ok 7 - SC01, une unité : deux acheteurs concurrents, une seule réservation (API checkout, transition native, mixte)
+      ---
+      duration_ms: 3327.7305
+      type: 'test'
+      ...
+# warn 11/29/26, 8:04 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:04 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:22808) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: SC01 : retenue relue après redémarrage, paiement gagnant sans seconde allocation, perdant jamais payé
+    ok 8 - SC01 : retenue relue après redémarrage, paiement gagnant sans seconde allocation, perdant jamais payé
+      ---
+      duration_ms: 1774.280292
+      type: 'test'
+      ...
+    # Subtest: SC01, deux unités : deux réservations et deux paiements, sans refus artificiel
+    ok 9 - SC01, deux unités : deux réservations et deux paiements, sans refus artificiel
+      ---
+      duration_ms: 1338.289875
+      type: 'test'
+      ...
+    # Subtest: Retour au panier, changement de quantité, suppression de ligne et annulations : une libération exacte
+    ok 10 - Retour au panier, changement de quantité, suppression de ligne et annulations : une libération exacte
+      ---
+      duration_ms: 1267.933708
+      type: 'test'
+      ...
+    # Subtest: Commande brouillon de l'administration : même réservation, concurrent refusé
+    ok 11 - Commande brouillon de l'administration : même réservation, concurrent refusé
+      ---
+      duration_ms: 874.129375
+      type: 'test'
+      ...
+    # Subtest: Ajustement de stock simultané à l'achat : jamais deux retenues, allocation = retenue
+    ok 12 - Ajustement de stock simultané à l'achat : jamais deux retenues, allocation = retenue
+      ---
+      duration_ms: 3156.557541
+      type: 'test'
+      ...
+# warn 11/29/26, 8:04 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:04 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:22944) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:05 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:05 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:22952) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:05 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:05 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+    # Subtest: API tuée pendant deux réservations concurrentes : allocation et retenue validées ensemble ou pas du tout
+    ok 13 - API tuée pendant deux réservations concurrentes : allocation et retenue validées ensemble ou pas du tout
+      ---
+      duration_ms: 6074.222625
+      type: 'test'
+      ...
+# warn 11/29/26, 8:05 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:05 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:22970) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Expiration : retenue libérée une seule fois, commande ramenée au panier, unité revendable
+    ok 14 - Expiration : retenue libérée une seule fois, commande ramenée au panier, unité revendable
+      ---
+      duration_ms: 10152.954292
+      type: 'test'
+      ...
+# warn 11/29/26, 8:05 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:05 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:23000) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:05 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:05 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:23017) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Expiration pendant un arrêt brutal : libération automatique au redémarrage, sans appel explicite
+    ok 15 - Expiration pendant un arrêt brutal : libération automatique au redémarrage, sans appel explicite
+      ---
+      duration_ms: 6715.280417
+      type: 'test'
+      ...
+    # Subtest: Bilan : chaque niveau de stock égale la somme des retenues tenues ou confirmées
+    ok 16 - Bilan : chaque niveau de stock égale la somme des retenues tenues ou confirmées
+      ---
+      duration_ms: 19.529625
+      type: 'test'
+      ...
+    1..16
+ok 1 - S20a : devis, réservation durable et expiration
+  ---
+  duration_ms: 42473.16375
+  type: 'test'
+  ...
+1..1
+# tests 17
+# suites 0
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 42588.727875
