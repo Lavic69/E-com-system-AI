@@ -213,6 +213,26 @@ try {
   await page.locator('select[name="currency"]').selectOption('');
   passed('Canal transversal : EUR et USD en deux cartes, jamais additionnés ; filtre de devise');
 
+  // 5b. Une devise filtrée sur un marché ne masque pas les chiffres d'un marché qui ne l'a pas.
+  await market('us');
+  await page.locator('select[name="currency"]').selectOption('USD');
+  await expectSales('USD', calc.expected.final.projection.us);
+  await market('be');
+  await expectSales('EUR', calc.expected.final.projection.be);
+  assert.equal(await page.locator('select[name="currency"]').inputValue(), '', 'le filtre affiche la devise appliquée');
+  assert.equal(await page.locator('.msr-currencies .msr-notice').count(), 0, 'pas de message « aucune devise »');
+  await page.locator('.msr-filters').evaluate((el) => el.scrollIntoView({ block: 'start' }));
+  await capture('filtre-usd-vers-be-1440', page, false);
+  await market('us');
+  await page.locator('select[name="currency"]').selectOption('USD');
+  await open('funnel');
+  await market('be');
+  await open('sales');
+  await expectSales('EUR', calc.expected.final.projection.be);
+  assert.equal(await page.locator('select[name="currency"]').inputValue(), '');
+  await page.locator('select[name="currency"]').selectOption('');
+  passed('Filtre USD choisi sur us puis passage à be (direct ou via le tunnel) : cartes EUR du jeu visibles, filtre sans devise');
+
   // 6. Zéro observé : période close couverte par la collecte (SIMULATION d'horloge).
   await market('be');
   await stages.coverPast();

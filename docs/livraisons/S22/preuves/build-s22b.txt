@@ -18,16 +18,16 @@ npm warn Unknown env config "cache-dir". This will stop working in the next majo
 
 vite v7.3.1 building client environment for production...
 [plugin vendure:config-loader] Loading Vendure config. This can take a short while depending on the size of your project...
-[plugin vendure:config-loader] Could not read directory /Users/lavic/.timon/worktrees: EPERM: operation not permitted, scandir '/Users/lavic/.timon/worktrees'
-[plugin vendure:config-loader] Could not read directory /Users/lavic/.timon: EPERM: operation not permitted, scandir '/Users/lavic/.timon'
-[plugin vendure:config-loader] TypeScript compilation completed in 343ms
-[plugin vendure:config-loader] Found 72 potential plugin files in 56ms (scanned 2828 files)
-[plugin vendure:config-loader] Analyzed plugins and found 4 dashboard extensions in 227ms
+[plugin vendure:config-loader] Could not read directory ~/.timon/worktrees: EPERM: operation not permitted, scandir '~/.timon/worktrees'
+[plugin vendure:config-loader] Could not read directory ~/.timon: EPERM: operation not permitted, scandir '~/.timon'
+[plugin vendure:config-loader] TypeScript compilation completed in 480ms
+[plugin vendure:config-loader] Found 72 potential plugin files in 82ms (scanned 2828 files)
+[plugin vendure:config-loader] Analyzed plugins and found 4 dashboard extensions in 323ms
 [plugin vendure:config-loader] Found 4 plugins (4 active in runtime config): CataloguePlugin (local), ContentPlugin (local), FoundationPlugin (local), OperationsPlugin (local)
-[plugin vendure:config-loader] Vendure config loaded (using export "config") in 895ms
+[plugin vendure:config-loader] Vendure config loaded (using export "config") in 1371ms
 ✓ Introspection output was generated successfully
 
-[plugin vendure:gql-tada] graphql introspection files output to /Users/lavic/.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/.cache/gql/v2-s22-c
+[plugin vendure:gql-tada] graphql introspection files output to <worktree>/.cache/gql/v2-s22-c
 transforming...
 [plugin vendure:dashboard-extensions-metadata] Found 4 Dashboard extensions in 0ms
 ✓ 8164 modules transformed.
@@ -287,4 +287,4 @@ rendering chunks...
 - Using dynamic import() to code-split the application
 - Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
-✓ built in 8.04s
+✓ built in 11.56s

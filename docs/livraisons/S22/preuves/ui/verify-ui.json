@@ -65,6 +65,9 @@
       "name": "Canal transversal : EUR et USD en deux cartes, jamais additionnés ; filtre de devise"
     },
     {
+      "name": "Filtre USD choisi sur us puis passage à be (direct ou via le tunnel) : cartes EUR du jeu visibles, filtre sans devise"
+    },
+    {
       "name": "Zéro observé : période close couverte, distinct de la collecte absente"
     },
     {
@@ -107,6 +110,7 @@
     "docs/livraisons/S22/preuves/ui/final-funnel-be-360-page.png",
     "docs/livraisons/S22/preuves/ui/definition-encaissements-1440.png",
     "docs/livraisons/S22/preuves/ui/transversal-deux-devises-1440.png",
+    "docs/livraisons/S22/preuves/ui/filtre-usd-vers-be-1440.png",
     "docs/livraisons/S22/preuves/ui/etat-zero-observe-ventes-1440.png",
     "docs/livraisons/S22/preuves/ui/etat-zero-observe-tunnel-1440.png",
     "docs/livraisons/S22/preuves/ui/etat-retard-tunnel-1440.png",

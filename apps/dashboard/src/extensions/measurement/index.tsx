@@ -193,7 +193,9 @@ function SalesPage() {
   const currencies = sales?.totals ? sales.totals.map((t) => t.currency) : channelCurrencies;
   // Collecte absente : une carte sans valeur par devise du marché, jamais des zéros.
   const totals: SalesTotal[] = sales?.totals ?? channelCurrencies.map((currency) => ({ currency, state: 'absent' }));
-  const shown = totals.filter((t) => !filters.currency || t.currency === filters.currency);
+  // Une devise enregistrée sur un autre marché ne s'applique pas ici : sans correspondance, toutes les devises du marché restent visibles.
+  const currency = currencies.includes(filters.currency) ? filters.currency : '';
+  const shown = totals.filter((t) => !currency || t.currency === currency);
   return (
     <Page pageId="measurement-sales">
       <PageTitle>Ventes</PageTitle>
@@ -204,7 +206,7 @@ function SalesPage() {
               Commandes et encaissements bruts du marché, confirmés par Vendure. Une ligne par devise : EUR et USD ne sont jamais additionnés.
             </Intro>
             <FixtureNotice reading={sales} report={report.data} />
-            <FilterBar filters={filters} onChange={setFilters} currencies={currencies} />
+            <FilterBar filters={{ ...filters, currency }} onChange={setFilters} currencies={currencies} />
             <ReadStatus loading={query.isPending} error={query.isError ? readError(query.error) : null} onRetry={() => void query.refetch()} />
             {sales && !query.isError && (
               <>
@@ -214,7 +216,7 @@ function SalesPage() {
                   {shown.map((total) => (
                     <CurrencySales key={total.currency} total={total} sales={sales} definitions={definitions} collectionState={sales.collection.state} />
                   ))}
-                  {!shown.length && <p className="msr-notice">Ce marché n’a pas de devise EUR ou USD à mesurer.</p>}
+                  {!totals.length && <p className="msr-notice">Ce marché n’a pas de devise EUR ou USD à mesurer.</p>}
                 </div>
                 <p className="msr-muted">Marge, revenu net, remboursements, ROAS et attribution ne sont pas mesurés ici.</p>
                 <Definitions ids={SALES_METRICS} definitions={definitions} versions={sales.metricVersions} />

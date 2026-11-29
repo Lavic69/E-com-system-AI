@@ -168,7 +168,7 @@ Aucun fichier partagé n'est modifié par ce lot. Aucune nouvelle dépendance.
 | lot | S22b, session C |
 | branche | `timon/task/8745c65e-377f-4356-afa2-908ba1e5d69f` (branche de tâche) |
 | base_sha | `935f47dfa7a68ca9bd492adb5c49321fa904ea13` (`feat/integration/g2` avec S20a et S22a) |
-| commits | commit S22b unique sur la branche de tâche (code, recette, preuves et ce compte rendu) |
+| commits | `6df480a` (S22b : code, recette, preuves et ce compte rendu), puis le commit de correction de l'itération 2 (filtre de devise par marché) |
 | push | Non effectué |
 | destination_integration | Intégration G2, par l'intégrateur |
 | état | Livré. Validation Responsively en attente ; données de remplacement tant que S20 n'est pas raccordé |
@@ -228,6 +228,7 @@ Dans [preuves/ui/](preuves/ui/), produites par `verify-ui.mjs` sur le marché be
 | État final, quatre dimensions | `final-sales-be-{1440,1024,390,360}.png` (fenêtre) et `…-page.png` (contenu complet), idem `final-funnel-be-…` |
 | Définition datée ouverte | `definition-encaissements-1440.png` |
 | Deux devises séparées | `transversal-deux-devises-1440.png` |
+| Filtre USD choisi sur us, puis passage à be : cartes EUR du jeu visibles | `filtre-usd-vers-be-1440.png` |
 | Refus serveur | `refus-serveur-ventes-1440.png`, `refus-serveur-tunnel-1440.png` |
 
 ## Vérifications S22b
@@ -238,11 +239,19 @@ Dans [preuves/ui/](preuves/ui/), produites par `verify-ui.mjs` sur le marché be
 | `npm run build` | Réussi avec `ECOM_SESSION_FILE` pointant sur une session de test (pas de session `v0-s00-a` dans le worktree) : [build-s22b.txt](preuves/build-s22b.txt). Ce build lit `vendure-config.ts`, où le plugin n'est pas encore inscrit : l'extension n'y est pas incluse |
 | `vite build --config infra/tests/s22/vite.config.mts` | Réussi ; le bundle contient l'extension de mesure : [build-dashboard-s22b.txt](preuves/build-dashboard-s22b.txt). Avertissement habituel sur la taille du bundle Vendure |
 | `node --test infra/tests/s22/measurement.test.mjs` (`npm run test:s22`) | **18/18**, API 4103 et PostgreSQL 5543, dont le nouveau refus `FORBIDDEN` et la neuvième définition datée : [tests-s22b.tap](preuves/tests-s22b.tap) |
-| `S22_PLAYWRIGHT_MODULE=<playwright> node infra/tests/s22/verify-ui.mjs` | **13 contrôles réussis, 32 captures**, aucune erreur de page. API 4103, Dashboard 5103 (serveur Vite), PostgreSQL 5543 |
+| `S22_PLAYWRIGHT_MODULE=<playwright> node infra/tests/s22/verify-ui.mjs` | **14 contrôles réussis, 33 captures**, aucune erreur de page. API 4103, Dashboard 5103 (serveur Vite), PostgreSQL 5543. Le contrôle ajouté à l'itération 2 échoue sans le correctif (cartes EUR introuvables après le passage à be) : [verify-ui-sans-correctif.txt](preuves/verify-ui-sans-correctif.txt) |
 
 `verify-ui.mjs` demande `npm run build --workspace @ecom/commerce` au préalable et un Playwright déjà installé (ici celui du compte utilisateur, version 1.58.2), qui ne fait pas partie des dépendances du produit. Il lance la recette (`recipe.mjs`), la parcourt dans un Chromium isolé, puis arrête tout ce qu'il a lancé.
 
 Recette manuelle pour Responsively : `node infra/tests/s22/dev.mjs --stage=final --ttl=1800` (ou `--stage=empty`, `--stage=phase1`), puis `http://127.0.0.1:5103/dashboard/measurement/sales`. Les identifiants locaux sont dans le `session.json` indiqué au démarrage ; le lanceur s'arrête seul à l'échéance, sur `SIGTERM` ou `Ctrl+C`.
+
+### Itération 2 : filtre de devise et changement de marché
+
+La revue a montré qu'une devise choisie sur un marché (USD sur us) restait enregistrée au passage à un marché qui ne l'a pas (be) : les cartes EUR disparaissaient, le sélecteur affichait une valeur absente de ses options et l'écran annonçait à tort « Ce marché n'a pas de devise EUR ou USD à mesurer ».
+
+- `index.tsx` : la devise appliquée est celle du filtre seulement si le marché la possède ; sinon toutes les devises du marché sont affichées. Le sélecteur reçoit la devise réellement appliquée (« Chaque devise séparément » dans ce cas). Le choix enregistré n'est pas effacé : il reprend effet en revenant sur un marché qui a cette devise.
+- Le message « pas de devise à mesurer » est réservé au cas où le marché n'a vraiment aucune devise mesurée.
+- `verify-ui.mjs`, contrôle 5b : USD choisi sur us, passage à be directement puis via le tunnel ; les cartes EUR montrent les chiffres finaux du jeu de calcul, le sélecteur est vide et le message est absent.
 
 ## Simulations S22b
 
