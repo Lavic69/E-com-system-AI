@@ -266,7 +266,7 @@ export class ReleaseService {
       selection.push({ kind: 'navigation', id: String(navigation.entry.id), version: navigation.version.version, contentDigest: navigation.version.contentDigest });
       links = { entryId: String(navigation.entry.id), version: navigation.version.version, items };
     }
-    const code = candidate ?? await this.themeCode.active(ctx);
+    const code = candidate ?? await this.themeCode.active(ctx, lock);
     if (code) selection.push({ kind: 'theme-code', id: code.proposalId, version: code.version, contentDigest: code.bundleDigest });
     if (!manifestPages.length && !manifestArticles.length) block('EMPTY_SELECTION', 'selection', 'Aucune page sélectionnée ni article validé : rien à publier.');
     selection.sort((a, b) => kindOrder.indexOf(a.kind) - kindOrder.indexOf(b.kind) || numeric(a.id, b.id));

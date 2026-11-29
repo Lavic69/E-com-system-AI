@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:09:01.512Z",
+  "startedAt": "2026-11-29T22:26:50.054Z",
   "status": "passed",
   "cases": [
     {
@@ -126,35 +126,35 @@
       "evidence": {
         "boucle sans fin": {
           "status": "timeout",
-          "ms": 1534
+          "ms": 1580
         },
         "attente sans fin": {
           "status": "timeout",
-          "ms": 1539
+          "ms": 1552
         },
         "mémoire hors tas": {
           "status": "memory",
-          "ms": 80
+          "ms": 74
         },
         "mémoire du tas": {
           "status": "memory",
-          "ms": 174
+          "ms": 227
         },
         "mémoire WebAssembly": {
           "status": "memory",
-          "ms": 60
+          "ms": 82
         },
         "disque": {
           "status": "output-limit",
-          "ms": 136
+          "ms": 138
         },
         "workers": {
           "status": "memory",
-          "ms": 193
+          "ms": 209
         },
         "résultat énorme": {
           "status": "invalid-output",
-          "ms": 39
+          "ms": 40
         },
         "sober": "built",
         "limits": {
@@ -167,6 +167,27 @@
           "resultBytes": 131072,
           "logBytes": 16384
         }
+      }
+    },
+    {
+      "name": "Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt",
+      "status": "passed",
+      "evidence": {
+        "burstOf8": {
+          "built": 3,
+          "busy": 5,
+          "slowestRefusalMs": 0
+        },
+        "loopsOf20": {
+          "timeout": 3,
+          "busy": 17,
+          "heldMs": 4625
+        },
+        "sameOwner": [
+          "built",
+          "busy",
+          "built"
+        ]
       }
     },
     {
@@ -205,22 +226,23 @@
       }
     },
     {
-      "name": "Désactivé par défaut : sans le réglage explicite de l’installation, aucun code n’est accepté",
+      "name": "Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés",
       "status": "passed",
       "evidence": {
-        "default": "Le code libre est désactivé sur cette installation (réglage themeCode.acceptUnprovenSystemIsolation absent).",
+        "application": "Isolation système non éprouvée : le code libre est désactivé. Les propositions restent versionnées et consultables ; construction, aperçu, approbation et publication de code libre sont refusés.",
         "withoutDeno": "Le code libre reste désactivé : Deno 2.9.5 est requis (trouvé : aucun).",
-        "warning": "Isolation applicative éprouvée (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable. N’approuvez que du code relu."
+        "warning": "Bac à sable applicatif éprouvé (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable.",
+        "keptVersions": 2
       }
     },
     {
-      "name": "Activation explicite : sonde réussie, première publication sans code de thème",
+      "name": "RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème",
       "status": "passed",
       "evidence": {
         "capability": {
           "enabled": true,
           "reason": null,
-          "warning": "Isolation applicative éprouvée (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable. N’approuvez que du code relu.",
+          "warning": "Bac à sable applicatif éprouvé (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable.",
           "runtime": "deno 2.9.5",
           "requiredRuntime": "deno 2.9.5"
         },
@@ -228,18 +250,18 @@
       }
     },
     {
-      "name": "Proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte",
+      "name": "Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte",
       "status": "passed",
       "evidence": {
-        "proposal": "1",
+        "proposal": "2",
         "version": 1,
         "sourceDigest": "sha256:e1c145415e547b90e7e3e6c6808c5ccac96dd99fd0688d41a48a5b03ec0c3885",
         "bundleDigest": "sha256:9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b",
-        "durationMs": 43
+        "durationMs": 37
       }
     },
     {
-      "name": "Code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé",
+      "name": "Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé",
       "status": "passed",
       "evidence": {
         "attempts": [
@@ -249,11 +271,16 @@
           "refuse:NotCapable"
         ],
         "loop": "timeout",
+        "concurrentBurstOf6": {
+          "served": 1,
+          "refused": "THEME_CODE_BUSY",
+          "ms": 1548
+        },
         "script": "Sortie refusée : layout[1] : balise « script » non permise."
       }
     },
     {
-      "name": "Aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable",
+      "name": "Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable",
       "status": "passed",
       "evidence": {
         "artifact": "2",
@@ -262,11 +289,11 @@
       }
     },
     {
-      "name": "Approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée",
+      "name": "Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée",
       "status": "passed",
       "evidence": {
         "buildId": "1",
-        "proposalId": "1",
+        "proposalId": "2",
         "version": 1,
         "sourceDigest": "sha256:e1c145415e547b90e7e3e6c6808c5ccac96dd99fd0688d41a48a5b03ec0c3885",
         "bundleDigest": "sha256:9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b",
@@ -274,7 +301,7 @@
       }
     },
     {
-      "name": "Publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable",
+      "name": "Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable",
       "status": "passed",
       "evidence": {
         "publication": "pub-2-2",
@@ -283,7 +310,7 @@
       }
     },
     {
-      "name": "Retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit",
+      "name": "Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit",
       "status": "passed",
       "evidence": {
         "history": [
@@ -301,12 +328,23 @@
           {
             "kind": "approved",
             "buildId": 6
-          },
-          {
-            "kind": "withdrawn",
-            "buildId": null
           }
         ]
+      }
+    },
+    {
+      "name": "Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication",
+      "status": "passed",
+      "evidence": {
+        "refused": [
+          "buildThemeCode",
+          "previewThemeCode",
+          "approveThemeCode",
+          "buildSiteArtifact",
+          "publishSiteArtifact"
+        ],
+        "withdrawn": true,
+        "publication": "pub-2-6"
       }
     }
   ],
@@ -320,6 +358,6 @@
     "SiteRelease1795986493729",
     "ThemeCode1795989360855"
   ],
-  "finishedAt": "2026-11-29T22:09:20.898Z",
+  "finishedAt": "2026-11-29T22:27:24.539Z",
   "servicesStopped": true
 }

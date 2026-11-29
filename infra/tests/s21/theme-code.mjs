@@ -1,6 +1,8 @@
-// S21e — code de thème isolé. Tentatives d'évasion avec contrôle positif, limites, sortie inerte, puis parcours
-// proposition → construction → aperçu → approbation → publication → retour arrière, contre l'API Vendure,
-// PostgreSQL et le storefront réels. Session jetable sous .data/s21-test-*, ports libres.
+// S21e — code de thème isolé. Jalon 6 NON CLOS : le bac à sable applicatif (Deno) est éprouvé ici, l'isolation système
+// ne l'est pas, et le code libre est désactivé dans l'application. Tentatives d'évasion avec contrôle positif, limites,
+// capacité bornée, sortie inerte, refus de l'application, puis — EN RECETTE SEULEMENT, constructeur branché par
+// infra/tests/s21/vendure-config.ts — parcours proposition → construction → aperçu → approbation → publication →
+// retour arrière, contre l'API Vendure, PostgreSQL et le storefront réels. Session jetable sous .data/s21-test-*, ports libres.
 // Secrets et bases : uniquement des valeurs factices créées ici. Rapport : docs/livraisons/S21/preuves/theme-code.json.
 // Prérequis : `npm run build --workspace @ecom/commerce` et Deno 2.9.5 (S21_DENO_PATH, sinon le `deno` du PATH).
 import assert from 'node:assert/strict';
@@ -272,6 +274,30 @@ exec "${denoPath}" run --allow-all "$@"
     return { ...evidence, sober: sober.status, limits: sober.limits };
   });
 
+  await check('Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt', async () => {
+    const slow = { 'theme.js': 'export default async () => { await new Promise(resolve => setTimeout(resolve, 400)); return { css: "", layout: [{ slot: "content" }] }; }' };
+    assert.deepEqual(sandbox.buildCapacity, { waiting: 2 });
+    const started = Date.now();
+    const timed = promise => promise.then(result => ({ status: result.status, ms: Date.now() - started, bundle: result.bundle }));
+    const burst = await Promise.all(Array.from({ length: 8 }, () => timed(sandbox.runBuild(config, slow))));
+    const built = burst.filter(item => item.status === 'built'), busy = burst.filter(item => item.status === 'busy');
+    assert.equal(built.length, 1 + sandbox.buildCapacity.waiting, JSON.stringify(burst)); assert.equal(busy.length, 8 - built.length);
+    for (const item of busy) { assert.ok(item.ms < 300, `refus immédiat : ${item.ms} ms`); assert.equal(item.bundle, undefined); }
+    // Hostile burst: the builder is held for a bounded time, whatever the number of requests.
+    const loopStarted = Date.now();
+    const loops = await Promise.all(Array.from({ length: 20 }, () => sandbox.runBuild(config, { 'theme.js': 'for (;;) {}' })));
+    const held = Date.now() - loopStarted;
+    assert.equal(loops.filter(item => item.status === 'timeout').length, 3); assert.equal(loops.filter(item => item.status === 'busy').length, 17);
+    assert.ok(held < 3 * (1500 + 2000) + 1500, `constructeur immobilisé ${held} ms pour 20 demandes`);
+    // One place per owner (a channel): a second request of the same owner is refused, another owner is served.
+    const owners = await Promise.all([sandbox.runBuild(config, slow, 'canal-1'), sandbox.runBuild(config, slow, 'canal-1'), sandbox.runBuild(config, slow, 'canal-2')]);
+    assert.deepEqual(owners.map(item => item.status), ['built', 'busy', 'built']);
+    // Places are given back: after the burst, the same owner is served again.
+    assert.equal((await sandbox.runBuild(config, slow, 'canal-1')).status, 'built');
+    assert.deepEqual((await readdir(config.workDir)).filter(name => name.startsWith('build-')), []);
+    return { burstOf8: { built: built.length, busy: busy.length, slowestRefusalMs: Math.max(...busy.map(item => item.ms)) }, loopsOf20: { timeout: 3, busy: 17, heldMs: held }, sameOwner: owners.map(item => item.status) };
+  });
+
   await check('Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé', async () => {
     const slot = '{ slot: "content" }';
     const outputs = {
@@ -317,30 +343,46 @@ exec "${denoPath}" run --allow-all "$@"
     return { refused: evidence, sourceNamesRefused: Object.keys(sources) };
   });
 
-  await check('Désactivé par défaut : sans le réglage explicite de l’installation, aucun code n’est accepté', async () => {
+  await check('Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés', async () => {
     api = await startApi(session);
     fixtures = await seed(session); secrets.push(fixtures.password);
     admin = apiClient(session); await admin.login();
     be = apiClient(session, { channel: fixtures.channels.be.token }); await be.login();
     const st = await themeCode(be);
-    assert.equal(st.capability.enabled, false); assert.match(st.capability.reason, /acceptUnprovenSystemIsolation/);
+    assert.equal(st.capability.enabled, false); assert.match(st.capability.reason, /^Isolation système non éprouvée : le code libre est désactivé\./);
     assert.match(st.capability.warning, /isolation système non éprouvée/); assert.match(st.capability.warning, /ne suffit pas/);
-    await assert.rejects(() => createProposal(be, 'Refusé', validTheme('x', '#000')), codes('THEME_CODE_DISABLED'));
-    assert.equal((await sql(session, 'SELECT count(*)::int AS n FROM theme_code_proposal')).rows[0].n, 0);
+    // The proposal is stored text: versioned and readable, never run.
+    let kept = await createProposal(be, 'Conservée sans exécution', validTheme('x', '#000'));
+    kept = await saveVersion(be, kept.id, kept.revision, validTheme('y', '#111'));
+    assert.equal(kept.headVersion, 2); assert.deepEqual(kept.versions.map(item => item.builds.length), [0, 0]);
+    assert.equal((await themeCode(be)).proposals.length, 1);
+    const refusal = error => { codes('THEME_CODE_DISABLED')(error); assert.match(error.message, /Isolation système non éprouvée/); return true; };
+    await assert.rejects(() => buildCode(be, kept.id, 2), refusal);
+    await assert.rejects(() => previewCode(be, '1'), refusal);
+    await assert.rejects(() => approve(be, { id: '1', sourceDigest: 'sha256:x', bundleDigest: 'sha256:x' }), refusal);
+    assert.equal((await sql(session, 'SELECT count(*)::int AS n FROM theme_code_build')).rows[0].n, 0);
+    assert.equal((await sql(session, 'SELECT count(*)::int AS n FROM theme_code_decision')).rows[0].n, 0);
+    // No option of the plugin, no setting of the installation and no environment variable of the server opens it.
+    const source = await readFile(path.join(root, 'apps/commerce/src/plugins/publication/publication.service.ts'), 'utf8');
+    assert.doesNotMatch(source, /themeCode|acceptUnproven/);
     await stopService(api);
-    // Setting present but Deno absent: still closed, with the reason.
+    api = await startApi(session, { env: { S21E_FAKE_SECRET: fakeSecret, THEME_CODE: '1', THEME_CODE_ENABLED: 'true', DENO_PATH: denoPath } });
+    await be.login();
+    assert.equal((await themeCode(be)).capability.enabled, false);
+    await stopService(api);
+    // Recipe builder named but Deno absent: still closed, with the reason.
     api = await startApi(session, { env: { S21_THEME_CODE_DENO: path.join(base, 'absent/deno') } });
     await be.login();
     const missing = await themeCode(be);
     assert.equal(missing.capability.enabled, false); assert.match(missing.capability.reason, /Deno 2\.9\.5 est requis \(trouvé : aucun\)/);
-    await assert.rejects(() => createProposal(be, 'Refusé', validTheme('x', '#000')), codes('THEME_CODE_DISABLED'));
+    await assert.rejects(() => buildCode(be, kept.id, 2), codes('THEME_CODE_DISABLED'));
     await stopService(api);
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(row => row.name);
     assert.equal(report.migrations.at(-1), 'ThemeCode1795989360855');
-    return { default: st.capability.reason, withoutDeno: missing.capability.reason, warning: st.capability.warning };
+    return { application: st.capability.reason, withoutDeno: missing.capability.reason, warning: st.capability.warning, keptVersions: kept.headVersion };
   });
 
-  await check('Activation explicite : sonde réussie, première publication sans code de thème', async () => {
+  await check('RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème', async () => {
     api = await startApi(session, { env: { S21_THEME_CODE_DENO: denoPath } });
     await admin.login(); await be.login();
     editor = apiClient(session, { channel: fixtures.channels.be.token });
@@ -361,7 +403,7 @@ exec "${denoPath}" run --allow-all "$@"
     return { capability, publication: published.current.publicId };
   });
 
-  await check('Proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte', async () => {
+  await check('Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte', async () => {
     proposal = await createProposal(editor, 'Bandeau de saison', validTheme('Bandeau été', '#1f5f4a'));
     assert.equal(proposal.headVersion, 1); assert.match(proposal.versions[0].sourceDigest, /^sha256:[0-9a-f]{64}$/);
     builds.v1 = await buildCode(editor, proposal.id, 1);
@@ -381,7 +423,7 @@ exec "${denoPath}" run --allow-all "$@"
     return { proposal: proposal.id, version: 1, sourceDigest: builds.v1.sourceDigest, bundleDigest: builds.v1.bundleDigest, durationMs: builds.v1.durationMs };
   });
 
-  await check('Code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé', async () => {
+  await check('Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé', async () => {
     const sessionFile = session.file;
     const hostile = await createProposal(editor, 'Hostile', { 'theme.js': `export default async () => {
   const found = [];
@@ -397,7 +439,16 @@ exec "${denoPath}" run --allow-all "$@"
     assert.equal(reported.status, 'built', reported.message);
     assert.deepEqual(reported.bundle.layout.slice(1).map(value => value.split(':')[0]), ['refuse', 'refuse', 'refuse', 'refuse']);
     const loop = await saveVersion(editor, hostile.id, hostile.revision, { 'theme.js': 'for (;;) {}' });
-    const stopped = await buildCode(editor, hostile.id, 2);
+    // Six concurrent requests for the endless loop: one runs and is stopped, the others are refused, nothing queues.
+    const burstStarted = Date.now();
+    const burst = await Promise.allSettled(Array.from({ length: 6 }, () => buildCode(editor, hostile.id, 2)));
+    const burstMs = Date.now() - burstStarted;
+    const served = burst.filter(item => item.status === 'fulfilled');
+    assert.equal(served.length, 1, 'une seule construction par canal à la fois');
+    for (const item of burst.filter(entry => entry.status === 'rejected')) codes('THEME_CODE_BUSY')(item.reason);
+    assert.ok(burstMs < 1500 + 2000 + 2000, `six demandes concurrentes traitées en ${burstMs} ms`);
+    assert.equal((await sql(session, 'SELECT count(*)::int AS n FROM theme_code_build WHERE "proposalId" = $1 AND version = 2', [hostile.id])).rows[0].n, 1);
+    const stopped = served[0].value;
     assert.equal(stopped.status, 'timeout'); assert.equal(stopped.bundleDigest, null);
     await assert.rejects(() => previewCode(be, stopped.id), codes('THEME_CODE_NOT_BUILT'));
     await assert.rejects(() => approve(be, { ...stopped, bundleDigest: 'sha256:x' }), codes('THEME_CODE_NOT_BUILT'));
@@ -407,10 +458,10 @@ exec "${denoPath}" run --allow-all "$@"
     const stored = JSON.stringify((await sql(session, 'SELECT * FROM theme_code_build')).rows);
     for (const secret of [session.databasePassword, session.cookieSecret, session.adminPassword]) assert.ok(!stored.includes(secret), 'aucun secret de la session dans les constructions');
     assert.equal((await themeCode(be)).approved, null);
-    return { attempts: reported.bundle.layout.slice(1), loop: stopped.status, script: script.message };
+    return { attempts: reported.bundle.layout.slice(1), loop: stopped.status, concurrentBurstOf6: { served: 1, refused: 'THEME_CODE_BUSY', ms: burstMs }, script: script.message };
   });
 
-  await check('Aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable', async () => {
+  await check('Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable', async () => {
     const preview = await previewCode(be, builds.v1.id);
     artifacts.candidate = preview;
     const opened = await openPreview(session, preview.grant.url, browser);
@@ -435,7 +486,7 @@ exec "${denoPath}" run --allow-all "$@"
     return { artifact: preview.artifactId, cssPath, publishRefused: 'TARGET_VERSION_CHANGED' };
   });
 
-  await check('Approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée', async () => {
+  await check('Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée', async () => {
     await assert.rejects(() => approve(editor, builds.v1), codes('FORBIDDEN'));
     await assert.rejects(() => approve(be, builds.v1, { bundleDigest: `sha256:${'0'.repeat(64)}` }), codes('TARGET_VERSION_CHANGED'));
     await assert.rejects(() => approve(be, builds.v1, { sourceDigest: `sha256:${'0'.repeat(64)}` }), codes('TARGET_VERSION_CHANGED'));
@@ -448,7 +499,7 @@ exec "${denoPath}" run --allow-all "$@"
     return approved;
   });
 
-  await check('Publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable', async () => {
+  await check('Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable', async () => {
     let st = await held(be);
     artifacts.code = await buildSite(be, st);
     assert.equal(artifacts.code.id, artifacts.candidate.artifactId, 'l’artefact publié est celui qui a été prévisualisé, pas une reconstruction différente');
@@ -471,7 +522,7 @@ exec "${denoPath}" run --allow-all "$@"
     return { publication: st.current.publicId, artifact: artifacts.code.id, themeCode: manifest.themeCode.bundleDigest };
   });
 
-  await check('Retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit', async () => {
+  await check('Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit', async () => {
     let st = await held(be);
     const first = st.publications.find(item => String(item.artifactId) === String(artifacts.plain.id));
     st = await rollback(be, st, first.id);
@@ -496,12 +547,37 @@ exec "${denoPath}" run --allow-all "$@"
     st = await rollback(be, st, withCode.id);
     page = await publicPage('/belgique/fr/accueil');
     assert.match(page.text, /Bandeau été · 2 langues/); assert.doesNotMatch(page.text, /Bandeau hiver/);
-    // Withdrawal: the next artifact carries no theme code any more.
-    assert.equal((await be.query(`mutation{withdrawThemeCode{${C}}}`)).withdrawThemeCode.approved, null);
-    st = await held(be);
-    assert.equal((await buildSite(be, st)).id, artifacts.plain.id, 'sans code approuvé, la même sélection redonne l’artefact d’origine');
     const history = (await sql(session, 'SELECT revision, kind, "artifactId" FROM site_publication ORDER BY revision')).rows.map(row => `${row.revision}:${row.kind}:artifact-${row.artifactId}`);
     return { history, decisions: (await sql(session, 'SELECT kind, "buildId" FROM theme_code_decision ORDER BY id')).rows };
+  });
+
+  await check('Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication', async () => {
+    await stopService(api);
+    api = await startApi(session);
+    await be.login(); await editor.login('s21e-editeur@local.test', fixtures.password);
+    const st = await themeCode(be);
+    assert.equal(st.capability.enabled, false); assert.equal(st.approved.buildId, builds.v2.id);
+    // Still versioned and readable, and a new version can be kept.
+    const detail = (await be.query(`query($id:ID!){themeCodeProposal(id:$id){${P}}}`, { id: proposal.id })).themeCodeProposal;
+    assert.equal(detail.versions.length, 2); assert.ok(detail.versions.every(item => item.builds.length >= 1));
+    assert.equal((await saveVersion(editor, proposal.id, detail.revision, validTheme('Bandeau printemps', '#2d5a6b'))).headVersion, 3);
+    const refusal = error => { codes('THEME_CODE_DISABLED')(error); assert.match(error.message, /Isolation système non éprouvée/); return true; };
+    await assert.rejects(() => buildCode(editor, proposal.id, 3), refusal);
+    await assert.rejects(() => previewCode(be, builds.v1.id), refusal);
+    await assert.rejects(() => approve(be, builds.v1), refusal);
+    // The publication screen stays readable; building or publishing an artifact with the approved code is refused.
+    let site = await held(be);
+    await assert.rejects(() => buildSite(be, site), error => refusal(error) && /retirez cette approbation/.test(error.message));
+    await assert.rejects(() => publish(be, site, artifacts.code2.id), refusal);
+    assert.equal(String((await state(be)).current.artifactId), String(artifacts.code.id), 'le pointeur n’a pas bougé');
+    // Withdrawal stays allowed: the next artifact carries no theme code any more.
+    assert.equal((await be.query(`mutation{withdrawThemeCode{${C}}}`)).withdrawThemeCode.approved, null);
+    site = await held(be);
+    assert.equal((await buildSite(be, site)).id, artifacts.plain.id, 'sans code approuvé, la même sélection redonne l’artefact d’origine');
+    site = await publish(be, site, artifacts.plain.id);
+    const page = await publicPage('/belgique/fr/accueil');
+    assert.equal(page.status, 200); assert.doesNotMatch(page.text, /vitrine|theme-code/); assert.match(page.text, /Texte de la page d’accueil/);
+    return { refused: ['buildThemeCode', 'previewThemeCode', 'approveThemeCode', 'buildSiteArtifact', 'publishSiteArtifact'], withdrawn: true, publication: site.current.publicId };
   });
 
   report.status = 'passed';

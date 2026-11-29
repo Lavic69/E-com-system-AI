@@ -1,6 +1,8 @@
 # S21 jalon 6 — modèle de menace et choix d'isolation du code de thème
 
-Statut : **livré, isolation applicative éprouvée, isolation système non éprouvée.** Le code libre est désactivé par défaut. La couche décrite ici ne doit pas être présentée seule comme une garantie suffisante contre du code non fiable ([ARCHITECTURE.md](../../produit/ARCHITECTURE.md), section 8).
+Statut : **Jalon 6 non clos : bac à sable applicatif éprouvé, code libre désactivé, en attente d'une frontière système éprouvée (worker dédié sans secrets ni accès base, confinement réseau, limites mémoire du système).**
+
+Aucune installation ne peut activer l'exécution de code libre : il n'existe ni réglage, ni option du plugin, ni variable d'environnement, ni appel d'API pour cela. Le bac à sable décrit ici n'est exercé que par la recette (`infra/tests/s21/`). Il ne doit pas être présenté comme une garantie suffisante contre du code non fiable ([ARCHITECTURE.md](../../produit/ARCHITECTURE.md), section 8).
 
 ## 1. Ce qui est protégé, et contre qui
 
@@ -23,7 +25,7 @@ Le code de thème est écrit par un marchand, par un membre de son équipe ou pa
 3. **La sortie est une donnée inerte** : une feuille de style et un arbre de mise en page. Elle est validée par le serveur avant d'être enregistrée, puis de nouveau par le storefront avant tout rendu. Tout le reste est refusé.
 4. **La sortie suit le circuit existant** : version immuable, construction identifiée par empreinte, aperçu privé, approbation liée aux deux empreintes (source et sortie), artefact S21c, publication, retour arrière.
 
-## 3. Environnement d'exécution
+## 3. Environnement d'exécution (éprouvé en recette seulement)
 
 Un processus Deno jetable par construction, lancé par `sandbox.ts` (module sans dépendance Vendure) :
 
@@ -43,7 +45,7 @@ Un processus Deno jetable par construction, lancé par `sandbox.ts` (module sans
 
 Le code proposé s'exécute dans un *worker* du processus. Le fil principal (superviseur, code de l'hôte) mesure la mémoire et le temps ; le worker ne peut pas l'atteindre. Le worker garde les permissions du processus : il peut écrire dans le dossier de sortie. Ce dossier est donc lu par l'hôte comme une entrée hostile (fichier ordinaire exigé, liens refusés, taille bornée, validation stricte).
 
-Une seule construction à la fois par serveur.
+**Capacité bornée.** Une seule construction s'exécute à la fois. Deux au plus attendent derrière elle, et un canal n'occupe qu'une place (en cours ou en attente). Toute demande au-delà est refusée aussitôt (`busy`, `THEME_CODE_BUSY` par l'API), sans être mise en file ni conservée. Avec la limite de 5 s et l'arrêt forcé 2 s plus tard, le constructeur ne peut pas être immobilisé plus de 3 × 7 s par les demandes déjà admises, quel que soit le nombre de demandes reçues.
 
 ## 4. Sortie inerte
 
@@ -70,26 +72,37 @@ Une seule construction à la fois par serveur.
 | `isolated-vm`, QuickJS WebAssembly | nouvelles dépendances npm, non installables dans ce lot |
 | Service d'exécution hébergé | service payant et envoi externe, hors autorisation |
 
-**Version épinglée.** `2.9.5`, celle des tests. Au premier usage, le serveur lit `deno --version` et refuse (`THEME_CODE_DISABLED`) si le binaire est absent ou d'une autre version. Il exécute ensuite une sonde : un code témoin tente de lire une variable, de lire et d'écrire hors de son espace, de joindre un port local ouvert pour l'occasion et de lancer un processus. Si une seule tentative aboutit, le code libre reste désactivé.
+**Version épinglée.** `2.9.5`, celle des tests. Un constructeur fondé sur ce bac à sable lit `deno --version` et refuse (`THEME_CODE_DISABLED`) si le binaire est absent ou d'une autre version. Il exécute ensuite une sonde : un code témoin tente de lire une variable, de lire et d'écrire hors de son espace, de joindre un port local ouvert pour l'occasion et de lancer un processus. Si une seule tentative aboutit, le constructeur reste fermé.
 
-**S'il est absent.** Proposer, enregistrer, construire et approuver du code sont refusés avec un message qui dit quoi installer. Le reste de la publication fonctionne. Un code déjà approuvé et publié reste servi : c'est une donnée inerte.
+**Ce que la décision engage aujourd'hui.** Rien dans une installation : Deno n'est requis que sur la machine qui lance la recette. La question posée à Victor est de savoir si Deno doit rester la couche applicative du futur worker de construction.
 
 Deno n'est pas une dépendance npm : aucun manifeste ni verrouillage n'est modifié.
 
-## 6. Activation
+## 6. Dans l'application : code libre désactivé
 
-Fermé par défaut. Le code libre ne s'active que si l'installation passe au plugin :
+- **Propositions** : créer une proposition et enregistrer une version restent possibles. Ce sont des textes versionnés, immuables et consultables ; ils ne sont jamais exécutés.
+- **Construction, aperçu, approbation** : refus `THEME_CODE_DISABLED`, message « Isolation système non éprouvée : le code libre est désactivé… ».
+- **Publication** : sans approbation possible, aucun code libre n'entre dans un artefact. Si une approbation existe malgré tout dans la base (données écrites par une recette), construire ou publier un artefact est refusé avec le même message, qui demande de retirer l'approbation. Le retrait reste toujours permis, et l'écran Publication reste lisible.
+- **Aucun interrupteur.** Le seul point par lequel une construction peut s'exécuter est le champ statique `ThemeCodeService.builder`, que l'application n'affecte jamais et qu'aucune option, aucun réglage ni aucune API n'atteint. C'est le point de raccordement du futur constructeur placé derrière une frontière système éprouvée.
+- **Recette.** `infra/tests/s21/vendure-config.ts`, code de test absent d'une installation, y branche le bac à sable Deno seul quand la recette nomme le binaire (`S21_THEME_CODE_DENO`). Cela sert à éprouver le circuit ; ce n'est pas une frontière système.
 
-```ts
-themeCode: { acceptUnprovenSystemIsolation: true, denoPath: '/chemin/vers/deno', workDir: '/dossier/jetable' }
-```
+### Ce qui manque pour clore le jalon
 
-Le nom du réglage dit ce qu'il engage. L'écran d'administration affiche en permanence l'avertissement correspondant.
+Une seconde frontière, construite et éprouvée par des tests d'évasion qui réussissent même si les permissions de Deno sont retirées :
+
+1. un worker de construction dédié, sur un compte ou une machine sans secrets ni accès aux bases ;
+2. un confinement réseau imposé par le système (espace réseau vide ou équivalent) ;
+3. des limites mémoire, processeur et disque imposées par le système (cgroup, micro-VM) ;
+4. la même batterie de tentatives rejouée sur la plateforme de déploiement (Linux).
+
+Depuis une mission, rien de cela n'a pu être construit : `sandbox-exec` y est refusé (« sandbox_apply: Operation not permitted », revérifié le 29 novembre 2026), Docker et tout autre moteur de conteneur sont absents.
 
 ## 7. Limites connues
 
-- **Une seule couche.** L'isolation repose sur les permissions de Deno. Une faille de Deno ou de V8 donne au code proposé les droits du compte qui lance le serveur. La seconde couche (compte système sans droits, espace réseau vide, limite mémoire par cgroup, ou micro-VM) est une **exigence de déploiement non éprouvée** : elle n'a pu être ni construite ni testée depuis une mission.
-- **La construction est lancée par le serveur commerce**, sur la même machine. L'architecture prévoit un worker dans un environnement jetable sans secrets ; `sandbox.ts` n'a aucune dépendance Vendure pour pouvoir y être déplacé.
+- **Une seule couche, donc code libre désactivé.** Le bac à sable repose sur les permissions de Deno. Une faille de Deno ou de V8 donnerait au code proposé les droits du compte qui lance la construction. La seconde couche n'a pu être ni construite ni testée depuis une mission : c'est ce qui laisse le jalon ouvert.
+- **En recette, la construction est lancée par le serveur commerce de test**, sur la même machine. L'architecture prévoit un worker dans un environnement jetable sans secrets ; `sandbox.ts` n'a aucune dépendance Vendure pour pouvoir y être déplacé.
+- **Un point de raccordement en code subsiste** (`ThemeCodeService.builder`). Un développeur qui modifie la composition du serveur peut y brancher un constructeur, comme il peut écrire n'importe quel plugin : la revue de l'intégration doit refuser tout branchement qui n'apporte pas la frontière système éprouvée.
+- **Un artefact déjà publié avec du code** (recette) reste servi et reste une cible de retour arrière : c'est une donnée inerte validée, aucun code n'est exécuté pour le servir.
 - **Liens symboliques.** Deno contrôle le chemin demandé, pas sa cible : un lien placé dans le dossier source donnerait accès à sa cible. La parade est côté hôte (contrôle du dossier avant exécution, aucune écriture permise dans ce dossier). Un processus tiers capable d'écrire dans le dossier de travail entre ce contrôle et le lancement contournerait la parade : le dossier de travail doit rester privé (créé en mode 0700).
 - **Mémoire.** La limite est mesurée toutes les 10 ms : une allocation très rapide peut la dépasser de quelques centaines de Mo avant l'arrêt. Seul un cgroup donne une limite dure.
 - **Disque.** Même réserve pour le dossier de sortie (mesure toutes les 100 ms). Le cache interne de Deno (`DENO_DIR`) est placé dans l'espace jetable.

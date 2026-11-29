@@ -150,21 +150,16 @@ Aucun fichier partagé n'a été modifié. Modèle de menace et choix : [ISOLATI
 
 ## 20. Décision à confirmer par Victor : Deno
 
-Deno `2.9.5` devient un prérequis hôte du serveur qui construit le code de thème. Ce n'est pas un paquet npm : ni `package.json` ni `package-lock.json` ne changent. Accepté à titre provisoire par `dev.lead` ; la décision définitive revient à Victor à la validation de la vague. Raisons, alternatives écartées et comportement en son absence : ISOLATION.md, section 5. Tant que la décision n'est pas prise, ne pas renseigner le réglage ci-dessous : le code libre reste fermé.
+Deno `2.9.5` est la couche applicative retenue pour construire le code de thème. Ce n'est pas un paquet npm : ni `package.json` ni `package-lock.json` ne changent. Il n'est requis aujourd'hui que sur la machine qui lance la recette. La décision de le garder pour le futur worker de construction revient à Victor à la validation de la vague. Raisons et alternatives écartées : ISOLATION.md, section 5.
 
-## 21. Composition Vendure et activation
+## 21. Composition Vendure : code libre désactivé, aucun réglage
 
-```ts
-PublicationPlugin.init({
-  previewSecret, storefrontUrl,
-  // Fermé si absent. Le nom dit ce que l'installation accepte : la couche système n'est pas éprouvée.
-  themeCode: { acceptUnprovenSystemIsolation: true, denoPath: '/chemin/absolu/vers/deno', workDir: '/dossier/jetable/privé' },
-})
-```
+Jalon 6 non clos. `PublicationPlugin.init({ previewSecret, storefrontUrl })` : il n'existe **aucun** réglage de code libre. Le réglage `themeCode.acceptUnprovenSystemIsolation` de l'itération 1 est supprimé.
 
-- `workDir` : dossier absolu, propre à l'installation, sans virgule dans son chemin, accessible au seul compte du serveur. Il ne contient que des espaces de construction supprimés après chaque exécution.
-- Nouvelle permission `ApproveThemeCode` (approuver ou retirer le code qui sera publié), à attribuer aux rôles concernés. Proposer et construire demandent `EditContent` ; consulter, `ReadContent`.
-- Avant d'activer en dehors d'une recette locale : exécuter la construction sous un compte système sans droits, sans accès réseau, avec une limite mémoire du système (cgroup) ou dans une micro-VM. Cette seconde couche n'existe pas dans ce lot. `theme-code/sandbox.ts` et `bundle.ts` n'ont aucune dépendance Vendure, pour pouvoir être déplacés dans un worker de construction jetable.
+- **À ne pas faire à l'intégration** : affecter `ThemeCodeService.builder` dans la composition du serveur. Seule `infra/tests/s21/vendure-config.ts` (recette) le fait, avec le bac à sable Deno seul.
+- **Raccordement futur** (hors de ce lot) : un constructeur placé derrière une frontière système éprouvée implémente `ThemeCodeBuilder` (`theme-code/sandbox.ts` : `runtime`, `limits`, `probe()`, `build(files, owner)`) et s'affecte à `ThemeCodeService.builder`. Conditions : worker dédié sans secrets ni accès base, confinement réseau et limites mémoire imposés par le système, tentatives d'évasion de `theme-code.mjs` rejouées contre cette frontière. `sandbox.ts` et `bundle.ts` n'ont aucune dépendance Vendure, pour pouvoir être déplacés dans ce worker.
+- Nouvelle permission `ApproveThemeCode` (approuver ou retirer le code qui sera publié). Dans l'application, elle ne sert aujourd'hui qu'au retrait. Proposer demande `EditContent` ; consulter, `ReadContent`.
+- Nouveau code d'erreur `THEME_CODE_BUSY` (constructeur à capacité), en plus de `THEME_CODE_DISABLED`.
 
 ## 22. Migration candidate et ordre
 

@@ -1,17 +1,17 @@
-import { Inject, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { ID, PermissionDefinition, RequestContext, TransactionalConnection } from '@vendure/core';
-import path from 'node:path';
 import { fail } from '../../content/document';
 import { editContent, readContent } from '../../content/permissions';
-import { PUBLICATION_OPTIONS, PublicationOptions } from '../publication.service';
 import { ThemeBundle, validateBundle } from './bundle';
-import { defaultLimits, IsolationProbe, probeIsolation, provenDenoVersion, runBuild, SandboxConfig, sourceDigest, SourceFiles, validateSources } from './sandbox';
+import { defaultLimits, IsolationProbe, provenDenoVersion, sourceDigest, SourceFiles, ThemeCodeBuilder, validateSources } from './sandbox';
 import { ThemeCodeBuild, ThemeCodeDecision, ThemeCodeProposal, ThemeCodeVersion } from './theme-code.entity';
 
 export const approveThemeCode = new PermissionDefinition({ name: 'ApproveThemeCode', description: 'Approuver ou retirer le code de thème qui sera publié avec la boutique.' });
 
 /** Shown wherever free code appears: the application layer alone is not a sufficient guarantee. */
-export const isolationWarning = 'Isolation applicative éprouvée (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable. N’approuvez que du code relu.';
+export const isolationWarning = 'Bac à sable applicatif éprouvé (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable.';
+/** The refusal of every action that would run, preview, approve or publish free code. */
+export const isolationRefusal = 'Isolation système non éprouvée : le code libre est désactivé. Les propositions restent versionnées et consultables ; construction, aperçu, approbation et publication de code libre sont refusés.';
 
 /** The build a site artifact carries: approved for the channel, or a candidate shown in a private preview. */
 export interface ThemeCodeRef { buildId: string; proposalId: string; version: number; sourceDigest: string; bundleDigest: string; bundle: ThemeBundle }
@@ -20,36 +20,35 @@ const idPattern = /^[1-9][0-9]{0,9}$/;
 
 @Injectable()
 export class ThemeCodeService {
+  /**
+   * The only way a build can run. No setting, option or API reaches it and the application never assigns it: free
+   * code is therefore disabled on every installation. It is the connection point of a builder behind a proven system
+   * boundary (dedicated worker without secrets or database access, network confinement, system memory limits).
+   * Only the recipe (infra/tests/s21) assigns the Deno sandbox here, to exercise the circuit; that is not a system boundary.
+   */
+  static builder: ThemeCodeBuilder | null = null;
   private probe: Promise<IsolationProbe> | undefined;
 
-  constructor(private connection: TransactionalConnection, @Inject(PUBLICATION_OPTIONS) private options: PublicationOptions) {}
+  constructor(private connection: TransactionalConnection) {}
 
   private authorize(ctx: RequestContext, permission: PermissionDefinition) {
     if (!ctx.activeUserId || !ctx.userHasPermissions([permission.Permission])) fail('FORBIDDEN', 'Votre rôle ne permet pas cette action sur le code du thème de ce canal.');
   }
 
-  private sandbox(): SandboxConfig | null {
-    const settings = this.options.themeCode;
-    if (!settings || settings.acceptUnprovenSystemIsolation !== true || !path.isAbsolute(settings.denoPath ?? '') ||
-      !path.isAbsolute(settings.workDir ?? '') || settings.workDir.includes(',')) return null;
-    return { denoPath: settings.denoPath, workDir: settings.workDir, limits: settings.limits };
-  }
-
-  /** Closed by default. Enabled only by the explicit installation setting, with the pinned Deno and a successful isolation probe. */
   async capability() {
-    const config = this.sandbox();
-    const base = { warning: isolationWarning, requiredRuntime: `deno ${provenDenoVersion}`, limits: { ...defaultLimits, ...config?.limits } };
-    if (!config) return { ...base, enabled: false, runtime: null, reason: 'Le code libre est désactivé sur cette installation (réglage themeCode.acceptUnprovenSystemIsolation absent).' };
-    this.probe ??= probeIsolation(config).catch(error => ({ ok: false, version: null, failures: [`Sonde d’isolation impossible : ${error instanceof Error ? error.message : 'erreur'}`] }));
+    const builder = ThemeCodeService.builder;
+    const base = { warning: isolationWarning, requiredRuntime: `deno ${provenDenoVersion}`, limits: builder?.limits ?? defaultLimits };
+    if (!builder) return { ...base, enabled: false, runtime: null, reason: isolationRefusal };
+    this.probe ??= builder.probe().catch(error => ({ ok: false, version: null, failures: [`Sonde d’isolation impossible : ${error instanceof Error ? error.message : 'erreur'}`] }));
     const probe = await this.probe;
     return { ...base, enabled: probe.ok, runtime: probe.version ? `deno ${probe.version}` : null,
       reason: probe.ok ? null : `Le code libre reste désactivé : ${probe.failures.join(' ')}` };
   }
 
-  private async requireSandbox(): Promise<SandboxConfig> {
+  private async requireBuilder(): Promise<ThemeCodeBuilder> {
     const capability = await this.capability();
-    if (!capability.enabled) fail('THEME_CODE_DISABLED', capability.reason ?? 'Le code libre est désactivé.');
-    return this.sandbox()!;
+    if (!capability.enabled) fail('THEME_CODE_DISABLED', capability.reason ?? isolationRefusal);
+    return ThemeCodeService.builder!;
   }
 
   private async proposal(ctx: RequestContext, id: ID): Promise<ThemeCodeProposal> {
@@ -58,8 +57,8 @@ export class ThemeCodeService {
     return proposal;
   }
 
-  private files(input: unknown, limits = defaultLimits): SourceFiles {
-    const refused = validateSources(input, limits);
+  private files(input: unknown): SourceFiles {
+    const refused = validateSources(input);
     if (refused) fail('THEME_CODE_INVALID', refused);
     return input as SourceFiles;
   }
@@ -72,8 +71,7 @@ export class ThemeCodeService {
 
   async create(ctx: RequestContext, input: { title: string; files: unknown }) {
     this.authorize(ctx, editContent);
-    const config = await this.requireSandbox();
-    const files = this.files(input.files, { ...defaultLimits, ...config.limits });
+    const files = this.files(input.files);
     const title = this.title(input.title);
     const id = await this.connection.withTransaction(ctx, async tx => {
       const proposal = await this.connection.getRepository(tx, ThemeCodeProposal).save(new ThemeCodeProposal({ channelId: tx.channelId, title, createdBy: String(tx.activeUserId) }));
@@ -86,8 +84,7 @@ export class ThemeCodeService {
   /** A new immutable version; the revision the author read must still be the current one. */
   async save(ctx: RequestContext, input: { proposalId: ID; expectedRevision: number; files: unknown }) {
     this.authorize(ctx, editContent);
-    const config = await this.requireSandbox();
-    const files = this.files(input.files, { ...defaultLimits, ...config.limits });
+    const files = this.files(input.files);
     await this.connection.withTransaction(ctx, async tx => {
       await this.proposal(tx, input.proposalId);
       const repository = this.connection.getRepository(tx, ThemeCodeProposal);
@@ -106,11 +103,12 @@ export class ThemeCodeService {
   /** Runs one version in the sandbox and keeps what happened, success or not. Nothing of the shop is given to the code. */
   async build(ctx: RequestContext, input: { proposalId: ID; version: number }) {
     this.authorize(ctx, editContent);
-    const config = await this.requireSandbox();
+    const builder = await this.requireBuilder();
     const proposal = await this.proposal(ctx, input.proposalId);
     const version = await this.connection.getRepository(ctx, ThemeCodeVersion).findOne({ where: { proposalId: proposal.id, version: input.version } });
     if (!version) fail('THEME_CODE_NOT_FOUND', 'Version de code introuvable.');
-    const report = await runBuild(config, version.files);
+    const report = await builder.build(version.files, String(ctx.channelId));
+    if (report.status === 'busy') fail('THEME_CODE_BUSY', report.message);
     const build = await this.connection.getRepository(ctx, ThemeCodeBuild).save(new ThemeCodeBuild({
       channelId: ctx.channelId, proposalId: proposal.id, version: version.version, sourceDigest: version.sourceDigest, status: report.status,
       message: report.message, bundle: report.bundle ?? null, bundleDigest: report.bundleDigest ?? null, builtBy: String(ctx.activeUserId),
@@ -140,6 +138,7 @@ export class ThemeCodeService {
 
   /** A successful build of this channel, as a candidate for a private preview. */
   async candidate(ctx: RequestContext, buildId: ID): Promise<ThemeCodeRef> {
+    await this.requireBuilder();
     const build = await this.findBuild(ctx, buildId);
     if (build.status !== 'built') fail('THEME_CODE_NOT_BUILT', 'Cette construction a échoué : rien à prévisualiser.');
     return this.reference(build);
@@ -149,16 +148,24 @@ export class ThemeCodeService {
     return this.connection.getRepository(ctx, ThemeCodeDecision).findOne({ where: { channelId: ctx.channelId }, order: { id: 'DESC' }, relations: ['build'] });
   }
 
-  /** The code the channel would publish now: the latest decision, if it is an approval. */
-  async active(ctx: RequestContext): Promise<ThemeCodeRef | null> {
+  /**
+   * The code the channel would publish now: the latest decision, if it is an approval. Without a builder nothing can
+   * be approved; an approval found anyway (data written under another setup) is never published: `strict` (building or
+   * publishing an artifact) refuses, a plain read ignores it. Withdrawing it is always allowed.
+   */
+  async active(ctx: RequestContext, strict = true): Promise<ThemeCodeRef | null> {
     const decision = await this.decision(ctx);
+    if (decision?.kind === 'approved' && !(await this.capability()).enabled) {
+      if (strict) fail('THEME_CODE_DISABLED', `${isolationRefusal} Un code de thème est approuvé pour ce canal : retirez cette approbation pour publier sans lui.`);
+      return null;
+    }
     return decision?.kind === 'approved' && decision.build ? this.reference(decision.build) : null;
   }
 
   /** Approval of one exact content: the digests the approver saw must be those of the build. */
   async approve(ctx: RequestContext, input: { buildId: ID; sourceDigest: string; bundleDigest: string }) {
     this.authorize(ctx, approveThemeCode);
-    await this.requireSandbox();
+    await this.requireBuilder();
     await this.connection.withTransaction(ctx, async tx => {
       const build = await this.findBuild(tx, input.buildId);
       if (build.status !== 'built') fail('THEME_CODE_NOT_BUILT', 'Cette construction a échoué : elle ne peut pas être approuvée.');

@@ -9,7 +9,8 @@ import { sha256, validateBundle } from './bundle';
  * Isolated build of proposed theme code (docs/livraisons/S21/ISOLATION.md). No Vendure dependency, so that it can
  * move to a disposable build worker. The proposed code runs in a throwaway Deno process that can read its source
  * folder, write its output folder, and nothing else: no environment, no network, no subprocess, no FFI.
- * This is application-level isolation only; it is not a sufficient guarantee on its own against hostile code.
+ * This is application-level isolation only; it is not a sufficient guarantee on its own against hostile code:
+ * no installation runs it. Only the recipe (infra/tests/s21) does, until a proven system boundary exists.
  */
 export const provenDenoVersion = '2.9.5';
 
@@ -22,7 +23,8 @@ export const defaultLimits: SandboxLimits = {
   outputFiles: 16, outputBytes: 1024 * 1024, resultBytes: 128 * 1024, logBytes: 16 * 1024,
 };
 export interface SandboxConfig { denoPath: string; workDir: string; limits?: Partial<SandboxLimits> }
-export type BuildStatus = 'built' | 'invalid-source' | 'theme-error' | 'invalid-output' | 'timeout' | 'memory' | 'output-limit' | 'crashed';
+/** `busy` is a refusal before anything runs: the builder is at capacity. It is never stored. */
+export type BuildStatus = 'busy' | 'built' | 'invalid-source' | 'theme-error' | 'invalid-output' | 'timeout' | 'memory' | 'output-limit' | 'crashed';
 export interface BuildReport {
   status: BuildStatus; message: string; durationMs: number; log: string; runtime: string; limits: SandboxLimits;
   /** Canonical text of the validated bundle and its digest, only when `status` is `built`. */
@@ -218,17 +220,32 @@ export async function executeRun(run: PreparedRun): Promise<BuildReport> {
   }
 }
 
+/** One build runs at a time; at most this many wait behind it, and one owner (a channel) holds one place at most. */
+export const buildCapacity = { waiting: 2 };
 let queue: Promise<unknown> = Promise.resolve();
-/** Builds proposed theme code in the sandbox. One build at a time per server. */
-export function runBuild(config: SandboxConfig, files: SourceFiles): Promise<BuildReport> {
-  const next = queue.then(async () => {
-    const limits = limitsOf(config);
-    const refused = validateSources(files, limits);
-    if (refused) return { status: 'invalid-source', message: refused, durationMs: 0, log: '', runtime: 'aucun', limits } satisfies BuildReport;
-    return executeRun(await prepareRun(config, files));
-  });
+let admitted = 0;
+const owners = new Set<string>();
+
+function enqueue(config: SandboxConfig, files: SourceFiles): Promise<BuildReport> {
+  const next = queue.then(async () => executeRun(await prepareRun(config, files)));
   queue = next.catch(() => undefined);
   return next;
+}
+
+/**
+ * Builds proposed theme code in the sandbox. Bounded: beyond one running build and `buildCapacity.waiting` waiting
+ * ones, or when `owner` already holds a place, the request is refused at once (`busy`) and its sources are not kept.
+ */
+export async function runBuild(config: SandboxConfig, files: SourceFiles, owner?: string): Promise<BuildReport> {
+  const limits = limitsOf(config);
+  const refuse = (status: BuildStatus, message: string): BuildReport => ({ status, message, durationMs: 0, log: '', runtime: 'aucun', limits });
+  const refused = validateSources(files, limits);
+  if (refused) return refuse('invalid-source', refused);
+  if (owner !== undefined && owners.has(owner)) return refuse('busy', 'Une construction de ce canal est déjà en cours ou en attente. Réessayez quand elle sera terminée.');
+  if (admitted > buildCapacity.waiting) return refuse('busy', 'Le constructeur est occupé : trop de constructions en attente. Réessayez dans un instant.');
+  admitted++; if (owner !== undefined) owners.add(owner);
+  try { return await enqueue(config, files); }
+  finally { admitted--; if (owner !== undefined) owners.delete(owner); }
 }
 
 export interface IsolationProbe { ok: boolean; version: string | null; failures: string[] }
@@ -265,7 +282,8 @@ export default async () => {
 `;
   const failures: string[] = [];
   try {
-    const report = await runBuild(config, { [entryFile]: source });
+    // Not counted against the capacity: a busy builder must not turn the probe into a refusal.
+    const report = await enqueue(config, { [entryFile]: source });
     if (report.status !== 'built' || !report.bundle) failures.push(`La sonde n’a pas pu s’exécuter (${report.status}).`);
     else {
       const results = JSON.parse((JSON.parse(report.bundle) as { layout: unknown[] }).layout[1] as string) as Record<string, string>;
@@ -278,4 +296,21 @@ export default async () => {
     await fs.rm(witness, { force: true }); await fs.rm(outside, { force: true });
   }
   return { ok: !failures.length, version, failures };
+}
+
+/**
+ * What the theme code service needs to run a build. The application provides none (ThemeCodeService.builder):
+ * it is the connection point of a future builder behind a proven system boundary.
+ */
+export interface ThemeCodeBuilder {
+  runtime: string;
+  limits: SandboxLimits;
+  probe(): Promise<IsolationProbe>;
+  build(files: SourceFiles, owner: string): Promise<BuildReport>;
+}
+
+/** The Deno sandbox alone as a builder. Application-level isolation only: for the recipe, never for an installation. */
+export function denoSandboxBuilder(config: SandboxConfig): ThemeCodeBuilder {
+  if (!path.isAbsolute(config.denoPath) || !path.isAbsolute(config.workDir) || config.workDir.includes(',')) throw new Error('Chemins absolus attendus pour Deno et le dossier de travail.');
+  return { runtime: `deno ${provenDenoVersion}`, limits: limitsOf(config), probe: () => probeIsolation(config), build: (files, owner) => runBuild(config, files, owner) };
 }

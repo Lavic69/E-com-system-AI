@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:07:06.373Z",
+  "startedAt": "2026-11-29T22:27:33.828Z",
   "browser": "Chromium isolé (Playwright)",
   "status": "passed",
   "captures": [
@@ -7,21 +7,21 @@
       "name": "01-desactive-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 950,
+      "capturedHeight": 1091,
       "overflow": 0
     },
     {
       "name": "01-desactive-390x844.png",
       "width": 390,
       "height": 844,
-      "capturedHeight": 1157,
+      "capturedHeight": 1298,
       "overflow": 0
     },
     {
       "name": "02-liste-vide-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 996,
+      "capturedHeight": 974,
       "overflow": 0
     },
     {
@@ -42,14 +42,14 @@
       "name": "02-liste-vide-360x800.png",
       "width": 360,
       "height": 800,
-      "capturedHeight": 1141,
+      "capturedHeight": 1120,
       "overflow": 0
     },
     {
       "name": "03-proposition-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 1745,
+      "capturedHeight": 1724,
       "overflow": 0
     },
     {
@@ -70,14 +70,14 @@
       "name": "03-proposition-360x800.png",
       "width": 360,
       "height": 800,
-      "capturedHeight": 2096,
+      "capturedHeight": 2075,
       "overflow": 0
     },
     {
       "name": "04-construit-apercu-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 2557,
+      "capturedHeight": 2535,
       "overflow": 0
     },
     {
@@ -98,14 +98,14 @@
       "name": "04-construit-apercu-360x800.png",
       "width": 360,
       "height": 800,
-      "capturedHeight": 2952,
+      "capturedHeight": 2930,
       "overflow": 0
     },
     {
       "name": "05-approuve-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 2583,
+      "capturedHeight": 2561,
       "overflow": 0
     },
     {
@@ -119,7 +119,7 @@
       "name": "06-arrete-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 2092,
+      "capturedHeight": 2070,
       "overflow": 0
     },
     {
@@ -133,7 +133,7 @@
       "name": "07-lecture-seule-1440x900.png",
       "width": 1440,
       "height": 900,
-      "capturedHeight": 1855,
+      "capturedHeight": 1833,
       "overflow": 0
     },
     {
@@ -169,8 +169,8 @@
     }
   ],
   "cases": [
-    "Désactivé par défaut : avertissement permanent, raison affichée, aucune action proposée",
-    "Activé : liste vide, création d’une proposition depuis le modèle",
+    "Application : code libre désactivé, avertissement permanent, raison affichée, propositions conservées sans exécution",
+    "RECETTE SEULEMENT, constructeur branché : liste vide, création d’une proposition depuis le modèle",
     "Construction dans le bac à sable, puis aperçu privé rendu dans la boutique",
     "Approbation de la construction exacte ; rien n’est mis en ligne par l’approbation",
     "Code qui ne s’arrête pas : nouvelle version, construction arrêtée, ni aperçu ni approbation",
@@ -179,12 +179,12 @@
   ],
   "resources": {
     "session": "v1-s11-b",
-    "api": 60104,
-    "dashboard": 60105,
-    "storefront": 60107,
-    "postgres": 60106
+    "api": 50196,
+    "dashboard": 50197,
+    "storefront": 50199,
+    "postgres": 50198
   },
   "pageErrors": [],
   "portsFreed": true,
-  "finishedAt": "2026-11-29T22:07:46.420Z"
+  "finishedAt": "2026-11-29T22:28:20.209Z"
 }

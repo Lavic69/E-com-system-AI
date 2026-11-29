@@ -90,20 +90,20 @@ try {
   const narrow = [[1440, 900], [390, 844]];
   let page = await signIn(session.adminUsername, session.adminPassword); globalThis.lastPage = page;
 
-  await check('Désactivé par défaut : avertissement permanent, raison affichée, aucune action proposée', async () => {
+  await check('Application : code libre désactivé, avertissement permanent, raison affichée, propositions conservées sans exécution', async () => {
     await page.goto(`${base}/site/code`);
     await page.getByRole('button', { name: /Default channel/ }).click();
     await page.getByRole('menuitem', { name: /Belgique/ }).click();
     await page.getByText(/Canal Belgique/).waitFor();
-    await page.getByText('Le code libre est désactivé sur cette installation').waitFor();
-    await page.getByText('isolation système non éprouvée').waitFor();
-    assert.equal(await page.getByRole('button', { name: 'Créer une proposition' }).count(), 0);
+    await page.getByText('Code libre désactivé.').waitFor();
+    await page.getByText(/Isolation système non éprouvée : le code libre est désactivé/).waitFor();
+    assert.equal(await page.getByRole('button', { name: 'Créer une proposition' }).count(), 1);
     await atSizes('01-desactive', page, narrow);
   });
 
   await stopService(api); api = await startApi(session, { env: enabled });
 
-  await check('Activé : liste vide, création d’une proposition depuis le modèle', async () => {
+  await check('RECETTE SEULEMENT, constructeur branché : liste vide, création d’une proposition depuis le modèle', async () => {
     await page.goto(`${base}/site/code`);
     await page.getByText('Aucune proposition de code pour ce canal.').waitFor();
     await page.getByText('isolation système non éprouvée').waitFor();

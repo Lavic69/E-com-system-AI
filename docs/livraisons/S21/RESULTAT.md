@@ -1,13 +1,22 @@
 # Résultat S21 — jalon 6 : édition de code isolée (jalons 1 à 4 livrés précédemment)
 
-29 novembre 2026. Jalon 6 (S21e). **Statut : livré, isolation applicative éprouvée, isolation système non éprouvée.** Du code de thème proposé par un marchand ou un agent est construit dans un bac à sable, prévisualisé en privé, approuvé pour son contenu exact, puis publié et retiré par le circuit S21c. Le code libre est **désactivé par défaut**. La protection livrée (permissions de Deno) ne doit pas être présentée seule comme une garantie suffisante contre du code non fiable. Le jalon 5 (édition par conversation) reste à réaliser.
+29 novembre 2026. Jalon 6 (S21e), itération 2 après revue. Statut : **Jalon 6 non clos : bac à sable applicatif éprouvé, code libre désactivé, en attente d'une frontière système éprouvée (worker dédié sans secrets ni accès base, confinement réseau, limites mémoire du système).**
+
+Ce que cela veut dire :
+
+- **Réalisé et vérifié** : le bac à sable applicatif (Deno) et ses tests d'évasion ; la capacité de construction bornée ; dans l'application, des propositions de code versionnées et consultables, et un refus explicite « isolation système non éprouvée » pour la construction, l'aperçu, l'approbation et la publication de code libre.
+- **Prouvé en recette seulement** : le parcours positif (construire, prévisualiser, approuver, publier, retour arrière). Il passe par un constructeur que seule la configuration de test branche. Aucune installation ne peut le faire : il n'y a ni réglage, ni option, ni API.
+- **Échoué au sens de la fiche** : l'isolation suffisante n'est pas prouvée. La frontière système n'a pu être ni construite ni testée depuis une mission.
+- **Arbitrage** : à l'itération 1, `dev.lead` avait accepté une activation par réglage explicite (`acceptUnprovenSystemIsolation`). La revue l'a refusée, la fiche fait foi, et `dev.lead` a retiré cette consigne : le réglage est supprimé.
+
+Le jalon 5 (édition par conversation) reste à réaliser.
 
 | Traçabilité | Valeur |
 |---|---|
 | branche | `timon/task/8a2baabc-c524-43cf-bd17-a12b82f31a87` |
 | base_sha | `eff93d7b49fc29e7ad1f9592856d867a83d55335` (`feat/integration/g2`, jalons 1 à 4 de S21 intégrés) |
 | répertoire | worktree Timon de la tâche |
-| commits | un commit de livraison S21e sur la base (`git log eff93d7..HEAD`) |
+| commits | deux commits S21e sur la base : livraison initiale, puis correction après revue (`git log eff93d7..HEAD`) |
 | push | non effectué |
 | destination_integration | intégrateur de la vague V2 (`feat/integration/g2`), puis `main` |
 | tests | voir « Jalon 6 — vérifications » |
@@ -16,12 +25,12 @@
 
 ## Jalon 6 — décision à confirmer : Deno
 
-Deno `2.9.5` devient un prérequis hôte du serveur qui construit le code. Accepté à titre provisoire par `dev.lead` ; **Victor tranche à la validation de la vague.**
+Deno `2.9.5` est la couche applicative retenue pour construire le code de thème. Aujourd'hui il n'est requis que sur la machine qui lance la recette : aucune installation n'exécute de code libre. **Victor tranche à la validation de la vague** s'il reste la couche applicative du futur worker de construction.
 
 - **Pourquoi** : il refuse par défaut fichiers, réseau, environnement et sous-processus, et c'est un binaire unique déjà présent sur la machine de recette.
 - **Alternatives écartées** : Node 24 `--permission` (ne bloque pas le réseau, et n'est pas conçu contre du code malveillant) ; `node:vm` (pas une frontière) ; Docker (absent, et insuffisant seul selon l'architecture) ; `sandbox-exec` (propre à macOS, refusé depuis une mission) ; `isolated-vm` ou QuickJS (dépendances npm à installer) ; service hébergé (payant, envoi externe).
-- **Version épinglée** : le serveur lit `deno --version` et refuse toute autre version que `2.9.5`.
-- **S'il est absent** : proposer, construire et approuver du code sont refusés (`THEME_CODE_DISABLED`, raison affichée). La publication du reste fonctionne ; un code déjà publié reste servi, c'est une donnée inerte.
+- **Version épinglée** : le constructeur lit `deno --version` et refuse toute autre version que `2.9.5`.
+- **S'il est absent** : la recette échoue (elle ne passe jamais à vide) ; l'application n'en dépend pas.
 
 Aucun manifeste ni verrouillage de dépendances n'est modifié.
 
@@ -33,11 +42,13 @@ Détail dans [ISOLATION.md](ISOLATION.md). En bref :
 - Ce processus lit le dossier source de la proposition, écrit dans son dossier de sortie, et rien d'autre : environnement vide, aucun réseau, aucun import distant, aucun sous-processus, aucune FFI.
 - Limites : 5 s, 256 Mo, sources 256 Ko et 32 fichiers, dossier de sortie 1 Mo, résultat 128 Ko. Un superviseur dans le processus arrête sur le temps et la mémoire ; l'hôte tue le groupe de processus en second rempart et surveille le disque.
 - **La sortie est une donnée inerte** : une feuille de style et un arbre de mise en page (treize balises, attribut `class` seul, trois emplacements). Ni lien, ni image, ni script, ni style en ligne ne sont exprimables. `@import`, `url()`, les échappements CSS et `@font-face` sont refusés. Le serveur valide avant d'enregistrer, le storefront valide de nouveau avant de rendre.
-- **Activation** : seulement si l'installation passe `themeCode: { acceptUnprovenSystemIsolation: true, … }`, si Deno 2.9.5 est présent et si une sonde d'évasion lancée par le serveur échoue sur ses cinq tentatives.
+- **Capacité bornée** : une construction à la fois, deux en attente au plus, une place par canal ; le surplus est refusé aussitôt.
+- **Aucune activation possible dans l'application.** Le seul point par lequel une construction s'exécute est `ThemeCodeService.builder`, jamais affecté par l'application. La configuration de test (`infra/tests/s21/vendure-config.ts`) y branche le bac à sable Deno pour la recette.
+- **Ce qui manque pour clore** : un worker dédié sans secrets ni accès base, un confinement réseau et des limites mémoire imposés par le système, éprouvés par les mêmes tentatives d'évasion, sur la plateforme de déploiement.
 
 ## Jalon 6 — réalisation
 
-**Bac à sable (`apps/commerce/src/plugins/publication/theme-code/sandbox.ts`, `bundle.ts`).** Sans dépendance Vendure. `runBuild` écrit les sources dans un espace jetable, lance Deno avec la ligne de commande consignée dans `preuves/theme-code.json`, lit le résultat comme une entrée hostile (fichier ordinaire, sans suivre de lien, taille bornée), le valide, puis supprime l'espace. Une construction à la fois par serveur.
+**Bac à sable (`apps/commerce/src/plugins/publication/theme-code/sandbox.ts`, `bundle.ts`).** Sans dépendance Vendure. `runBuild` écrit les sources dans un espace jetable, lance Deno avec la ligne de commande consignée dans `preuves/theme-code.json`, lit le résultat comme une entrée hostile (fichier ordinaire, sans suivre de lien, taille bornée), le valide, puis supprime l'espace. Une construction à la fois, deux en attente au plus, une place par canal : au-delà, refus immédiat `busy` sans mise en file. `denoSandboxBuilder` emballe le tout pour la recette.
 
 **Modèle (`theme-code.entity.ts`, migration candidate `1795989360855-ThemeCode.ts`).**
 
@@ -48,9 +59,11 @@ Détail dans [ISOLATION.md](ISOLATION.md). En bref :
 | `theme_code_build` | une exécution : état, message, sortie validée et son empreinte, durée, journal, limites | déclencheur |
 | `theme_code_decision` | approbation d'une construction (avec les deux empreintes) ou retrait ; la dernière ligne du canal décide | déclencheur |
 
-**Circuit (`theme-code.service.ts`, `release.service.ts`).**
+**Dans l'application (`theme-code.service.ts`).** Seule l'étape 1 ci-dessous fonctionne. Les étapes 2 à 4 répondent `THEME_CODE_DISABLED` (« Isolation système non éprouvée… »). L'étape 5 ne peut pas porter de code libre ; si une approbation existe malgré tout en base, la construction et la publication d'un artefact sont refusées jusqu'à son retrait, et l'écran Publication reste lisible.
+
+**Circuit éprouvé en recette seulement (`theme-code.service.ts`, `release.service.ts`).**
 1. *Proposition versionnée* : `createThemeCodeProposal`, `saveThemeCodeVersion` (révision attendue, sinon `TARGET_VERSION_CHANGED`).
-2. *Construction* : `buildThemeCode` exécute la version dans le bac à sable et conserve ce qui s'est passé, réussite ou arrêt.
+2. *Construction* : `buildThemeCode` exécute la version dans le bac à sable et conserve ce qui s'est passé, réussite ou arrêt. Constructeur occupé : `THEME_CODE_BUSY`, rien n'est conservé.
 3. *Aperçu* : `previewThemeCode` construit un artefact de la sélection actuelle avec cette construction et délivre un aperçu privé lié à la session (mécanisme des jalons 1 à 3). Cet artefact n'est pas publiable tant qu'un autre code est approuvé : la publication compare la sélection, code compris.
 4. *Approbation* : `approveThemeCode` exige la permission `ApproveThemeCode` et les deux empreintes (sources et sortie) que l'approbateur a vues ; elles sont comparées à la construction. Approuver ne publie rien.
 5. *Publication S21c* : le code approuvé entre dans le prochain artefact (`themeCode` dans le manifeste, `theme-code` dans la sélection, `theme-code:<empreinte>` dans les références de vérification). Mêmes contenus, même empreinte : l'artefact publié est celui qui a été prévisualisé. Bail, révision du pointeur, preuve et événement durable sont ceux de S21c.
@@ -58,11 +71,11 @@ Détail dans [ISOLATION.md](ISOLATION.md). En bref :
 
 **Storefront.** Thème `boutique@1.3.0`. Quand l'artefact porte un code de thème, `code.ts` le valide (empreinte, schéma, arbre, CSS) et refuse l'artefact au moindre écart ; `render.ts` place l'en-tête, le contenu et le pied rendus par le thème intégré dans les emplacements de l'arbre. Prix, stock, liens et images ne passent jamais par le code proposé. La feuille de style est servie à `/theme-code/<sha256>.css` ; la politique de sécurité de contenu ne change pas.
 
-**Administration (`theme-code.tsx`).** Entrée « Code du thème » : avertissement permanent « Protection partielle », raison affichée quand le code libre est fermé, code approuvé du canal et retrait, propositions, édition des fichiers, versions, comparaison avec la version précédente, construction avec son état et son journal, sortie produite, aperçu dans un cadre, approbation avec rappel des deux empreintes. Un simple éditeur de texte ne ferait rien de tout cela : aucune version n'est utilisable sans construction réussie dans le bac à sable.
+**Administration (`theme-code.tsx`).** Entrée « Code du thème ». Dans l'application : avertissement permanent « Protection partielle », encadré « Code libre désactivé » avec la raison, propositions et versions créées et consultées, boutons de construction, d'aperçu et d'approbation inactifs. En recette, avec le constructeur branché : code approuvé du canal et retrait, propositions, édition des fichiers, versions, comparaison avec la version précédente, construction avec son état et son journal, sortie produite, aperçu dans un cadre, approbation avec rappel des deux empreintes. Un simple éditeur de texte ne ferait rien de tout cela : aucune version n'est utilisable sans construction réussie dans le bac à sable.
 
 ## Jalon 6 — critères de réussite
 
-Preuve : `preuves/theme-code.json` (14 cas). Chaque tentative a son **contrôle positif** : le même fichier, lancé par `deno run --allow-all`, réussit. Dans le bac à sable, le code s'exécute jusqu'au bout et rapporte lui-même ses refus : un bac à sable qui ne démarre pas ne fait pas passer le test.
+Preuve : `preuves/theme-code.json` (16 cas). **Le critère de la fiche n'est pas atteint** : les tentatives d'évasion échouent toutes contre le bac à sable applicatif, mais l'isolation système n'est pas éprouvée, et le parcours positif n'est prouvé qu'en recette. Chaque tentative a son **contrôle positif** : le même fichier, lancé par `deno run --allow-all`, réussit. Dans le bac à sable, le code s'exécute jusqu'au bout et rapporte lui-même ses refus : un bac à sable qui ne démarre pas ne fait pas passer le test.
 
 | Critère | Résultat |
 |---|---|
@@ -79,50 +92,52 @@ Preuve : `preuves/theme-code.json` (14 cas). Chaque tentative a son **contrôle 
 | Dépasser la taille | arrêté : dossier de sortie rempli, résultat de 800 Ko |
 | Sortie inerte | 19 sorties refusées : `url()` externe, `@import`, `url()` échappé, `image-set()`, `@font-face`, balises `script`, `a`, `img`, attribut d'événement, style en ligne, classe piégée, HTML brut, emplacement inconnu, contenu absent ou en double, trop de nœuds, trop profond |
 | Pas de faux vert | Deno absent, autre version, ou enveloppe qui retire les restrictions : la sonde garde le code libre fermé (sept échecs relevés dans le dernier cas) |
-| Désactivé par défaut | sans le réglage : `THEME_CODE_DISABLED`, aucune ligne écrite ; avec le réglage mais sans Deno : fermé, raison affichée |
-| Parcours positif | thème valide construit (reproductible : même empreinte à la seconde construction), prévisualisé en privé (refus `401` sans session, boutique publique inchangée), publication du candidat non approuvé refusée, approbation refusée sans droit ou avec une autre empreinte, puis approuvé, publié (même artefact que l'aperçu, événement `site.published`), retour arrière au thème précédent, deuxième version publiée, retour à la première, retrait |
-| Code hostile soumis par l'API | lecture du fichier de session, des variables, connexion à PostgreSQL et à l'API : quatre refus ; aucun secret de la session dans les constructions conservées ; une construction arrêtée ne peut être ni prévisualisée ni approuvée |
+| Capacité bornée (demande de la revue) | 8 demandes simultanées : 3 servies, 5 refusées en moins de 0,3 s ; 20 boucles sans fin simultanées : 3 arrêtées, 17 refusées, constructeur immobilisé un temps borné ; même canal deux fois : la seconde refusée, un autre canal servi ; places rendues ensuite. Par l'API de recette : 6 `buildThemeCode` simultanés sur une boucle sans fin, 1 servi et arrêté, 5 `THEME_CODE_BUSY`, une seule ligne conservée |
+| Application : code libre désactivé | capacité `enabled: false`, raison « Isolation système non éprouvée… » ; proposition créée et deuxième version enregistrée, aucune construction ; `buildThemeCode`, `previewThemeCode`, `approveThemeCode` refusés (`THEME_CODE_DISABLED`) ; aucune option du plugin ; variables d'environnement évocatrices sans effet |
+| Application après la recette | base contenant un code approuvé et publié en recette, serveur relancé sans constructeur : construction, aperçu, approbation refusés ; `buildSiteArtifact` et `publishSiteArtifact` refusés avec demande de retrait ; pointeur inchangé ; retrait permis, puis publication sans code |
+| Parcours positif, **en recette seulement** | thème valide construit (reproductible : même empreinte à la seconde construction), prévisualisé en privé (refus `401` sans session, boutique publique inchangée), publication du candidat non approuvé refusée, approbation refusée sans droit ou avec une autre empreinte, puis approuvé, publié (même artefact que l'aperçu, événement `site.published`), retour arrière au thème précédent, deuxième version publiée, retour à la première, retrait |
+| Code hostile soumis par l'API de recette | lecture du fichier de session, des variables, connexion à PostgreSQL et à l'API : quatre refus ; aucun secret de la session dans les constructions conservées ; une construction arrêtée ne peut être ni prévisualisée ni approuvée |
 
 ## Jalon 6 — vérifications
 
-Exécutées après la dernière modification du code, depuis chaque paquet (les liens `node_modules` du worktree pointent vers le dépôt principal : les scripts racine `--workspace` vérifieraient ce dépôt, pas ce worktree).
+Exécutées le 29 novembre 2026 après la dernière modification du code, depuis la racine du worktree.
 
 | Commande | Résultat | Preuve |
 |---|---|---|
-| `npm run typecheck` dans `apps/commerce`, `apps/dashboard`, `apps/storefront` ; `npx tsc -p infra/tests/s21/tsconfig.json` | réussis | `preuves/typecheck.txt` |
-| `npm run build` dans `apps/commerce` | réussi | `preuves/build.txt` |
-| Build Dashboard composé S21 (`npx vite build --config infra/tests/s21/vite.config.mts`, session jetable) | réussi | `preuves/dashboard-build-s21.txt` |
-| `npm test` dans `apps/storefront` | **21/21** (20 précédents, 1 nouveau sur la sortie inerte) | `preuves/storefront-tests.txt` |
-| `node infra/tests/s21/verify.mjs` (`npm run test:s21`) : jalons 1-2, puis `publication.mjs`, puis `theme-code.mjs` | **18/18**, **13/13**, **14/14** ; huit migrations, aucune requête de schéma restante | `preuves/verify.txt`, `integration.json`, `publication.json`, `theme-code.json` |
-| `node infra/tests/s11/verify.mjs` (non-régression) | **19/19** | `preuves/test-s11.txt`, `s11-integration.json` |
-| `node --test infra/tests/s12/operations.test.mjs` (non-régression) | **17/17** | `preuves/test-s12.txt` |
-| `infra/tests/s21/browser-theme-code.mjs`, Chromium isolé, base neuve | **7 parcours, 24 captures**, débordement horizontal nul, aucune erreur de page | `preuves/ui-s21e/browser.json`, `preuves/ui-s21e/*.png` |
+| `npm run typecheck` (commerce, Dashboard, storefront) | réussi | sortie de la commande |
+| `npm run build --workspace @ecom/commerce` | réussi | sortie de la commande |
+| `npm run build --workspace @ecom/dashboard` | **échec attendu, non lié au lot** : `.data/v0-s00-a/session.json` absent du worktree ; aucun fichier de session fabriqué | sortie de la commande |
+| `npm run test:storefront` | **21/21** | sortie de la commande |
+| `node infra/tests/s21/verify.mjs` (`npm run test:s21`) : jalons 1-2, puis `publication.mjs`, puis `theme-code.mjs` | **18/18**, **13/13**, **16/16** | `preuves/verify.txt`, `integration.json`, `publication.json`, `theme-code.json` |
+| `infra/tests/s21/browser-theme-code.mjs`, Chromium isolé, base neuve, `S21_FREE_PORTS=1` (Dashboard composé servi par Vite) | **7 parcours, 24 captures** ; le premier montre l'application : code libre désactivé, proposition possible | `preuves/ui-s21e/browser.json`, `preuves/ui-s21e/*.png` |
+| `sandbox-exec -p '(version 1)(allow default)' /bin/echo ok` | refusé : « sandbox_apply: Operation not permitted » ; aucune frontière système éprouvable ici | — |
 
-Non rejoués : `npm run build` racine complet (Dashboard de production, session `v0-s00-a` absente du worktree), `test:s10`, `test:g1`, `test:s20`, `test:s22`, et les recettes graphiques des jalons 1 à 4.
-
-La recette graphique passe par l'administration : état désactivé, liste vide, création depuis le modèle, construction, aperçu dans le cadre (bandeau du thème vérifié dans le cadre), approbation (boutique publique vérifiée inchangée), version qui boucle arrêtée sans bouton d'aperçu ni d'approbation, lecture seule, puis boutique publiée aux quatre dimensions (couleur de fond du bandeau lue dans le navigateur : la feuille de style est appliquée ; aucun élément `script`). Un défaut vu sur les captures a été corrigé puis rejoué : le message d'échec de l'aperçu s'affichait dans le panneau d'édition, loin du bouton.
+Non rejoués à cette itération : `test-s11`, `test-s12` (preuves de l'itération 1 conservées, code S11 et S12 non touché), build Dashboard composé en mode production (`preuves/dashboard-build-s21.txt` date de l'itération 1), `test:s10`, `test:g1`, `test:s20`, `test:s22`, recettes graphiques des jalons 1 à 4. `preuves/typecheck.txt`, `build.txt` et `storefront-tests.txt` datent de l'itération 1.
 
 ## Jalon 6 — chemins
 
-- `apps/commerce/src/plugins/publication/` : `theme-code/` (`sandbox.ts`, `bundle.ts`, `theme-code.entity.ts`, `theme-code.service.ts`), `migrations/1795989360855-ThemeCode.ts` (candidate) ; `publication.plugin.ts`, `publication.service.ts` (réglage), `release.service.ts`, `artifact.ts` modifiés.
+- `apps/commerce/src/plugins/publication/` : `theme-code/` (`sandbox.ts`, `bundle.ts`, `theme-code.entity.ts`, `theme-code.service.ts`), `migrations/1795989360855-ThemeCode.ts` (candidate) ; `publication.plugin.ts`, `release.service.ts`, `artifact.ts` modifiés. `publication.service.ts` ne porte plus aucun réglage de code libre.
 - `apps/dashboard/src/extensions/publication/` : `theme-code.tsx` ; `index.tsx` (routes), `style.css` modifiés.
 - `apps/storefront/` : `src/theme/code.ts` ; `render.ts`, `published.ts`, `server.ts`, `types.ts`, manifeste et CSS du thème (1.3.0), tests modifiés.
 - `infra/tests/s21/` : `theme-code.mjs`, `browser-theme-code.mjs` ; `verify.mjs`, `publication.mjs` (huit migrations), `harness.mjs`, `vendure-config.ts`, README modifiés.
 - `docs/livraisons/S21/` : `ISOLATION.md`, ce compte rendu, raccordements, preuves.
 
-Contrats S02 : aucun fichier modifié. Migration : une candidate, quatre tables. Dépendances npm : aucune. Prérequis hôte : Deno 2.9.5 (à confirmer). Checkout et mesure non modifiés.
+Contrats S02 : aucun fichier modifié. Migration : une candidate, quatre tables. Dépendances npm : aucune. Prérequis de la recette : Deno 2.9.5 (à confirmer comme couche applicative). Checkout et mesure non modifiés.
 
 ## Jalon 6 — simulations et accès
 
 - Secrets et cibles des tests d'évasion : valeur aléatoire créée par le test, PostgreSQL jetable du test, serveur témoin sur `127.0.0.1`. Aucun appel externe : les imports `npm:` et `jsr:` du contrôle positif sont dirigés vers le témoin.
-- La configuration de recette active le code libre seulement quand `S21_THEME_CODE_DENO` est renseigné, avec une durée maximale de 1,5 s au lieu de 5 s.
+- **Constructeur de recette** : `infra/tests/s21/vendure-config.ts` branche le bac à sable Deno sur `ThemeCodeService.builder` quand `S21_THEME_CODE_DENO` est renseigné, avec une durée maximale de 1,5 s au lieu de 5 s. Ce fichier est du code de test ; la variable n'est lue nulle part dans l'application.
 - Playwright vient du cache npx local, hors dépôt. `node_modules` racine et Dashboard du worktree sont des liens symboliques vers le dépôt principal, non versionnés ; aucune installation.
 - `node infra/tests/s11/verify.mjs` réécrit la preuve suivie de S11 : restaurée, copie dans `preuves/s11-integration.json`. `verify.txt`, `test-s11.txt`, `test-s12.txt` et `storefront-tests.txt` sont les lignes de résultat extraites des sorties.
 
 ## Jalon 6 — limites
 
-- **Isolation système non éprouvée.** Une seule couche protège : les permissions de Deno. Une faille de Deno ou de V8 donnerait au code proposé les droits du compte du serveur. Compte dédié, réseau coupé au niveau du système, cgroup ou micro-VM n'ont pu être ni construits ni testés depuis une mission (`sandbox-exec` y est refusé, Docker est absent).
-- **La construction est lancée par le serveur commerce**, sur sa machine, et non par un worker jetable comme le prévoit l'architecture.
+- **Jalon non clos : isolation système non éprouvée, code libre désactivé.** Une seule couche existe : les permissions de Deno. Une faille de Deno ou de V8 donnerait au code proposé les droits du compte qui construit. Compte dédié, réseau coupé au niveau du système, cgroup ou micro-VM n'ont pu être ni construits ni testés depuis une mission (`sandbox-exec` y est refusé, Docker est absent).
+- **Le parcours positif n'existe qu'en recette.** Un marchand ne peut ni construire, ni prévisualiser, ni approuver, ni publier de code libre.
+- **En recette, la construction est lancée par le serveur commerce de test**, sur sa machine, et non par un worker jetable comme le prévoit l'architecture.
+- **Point de raccordement en code** : `ThemeCodeService.builder`. Y brancher un constructeur demande de modifier la composition du serveur ; l'intégration doit refuser tout branchement sans frontière système éprouvée.
+- **Capacité** : la borne est par processus serveur. Plusieurs instances du serveur auraient chacune leur file.
 - **Lien symbolique** : Deno suit un lien présent dans le dossier lisible. La parade est un contrôle de l'hôte avant exécution ; elle suppose que le dossier de travail n'est accessible qu'au compte du serveur.
 - **Mémoire et disque** mesurés par échantillonnage (10 ms et 100 ms) : un dépassement bref de quelques centaines de Mo reste possible avant l'arrêt. Processeur non limité pendant la durée permise.
 - **Éprouvé sur macOS arm64 seulement**, avec Deno 2.9.5. Linux non testé ; la tentative FFI du test vise une bibliothèque macOS.
@@ -132,8 +147,8 @@ Contrats S02 : aucun fichier modifié. Migration : une candidate, quatre tables.
 - **Pas de bail d'édition** sur une proposition : deux auteurs sont départagés par la révision, le second doit recharger.
 - **Feuille de style du code** servie depuis la mémoire du processus storefront qui a ouvert l'artefact (voir raccordement 24).
 - **Défauts d'affichage relevés, non corrigés** : tailles de texte inégales entre le panneau « Code approuvé » et les autres ; ligne d'état d'une construction arrêtée trop appuyée et redondante avec son message.
-- **Validation UI en attente** dans Responsively App : aucun créneau graphique pour cette tâche autonome. Écrans : `/dashboard/site/code` (désactivé, liste vide, liste), `/dashboard/site/code/<id>` (édition, construction réussie, aperçu, approuvé, construction arrêtée, comparaison de versions, lecture seule) ; storefront `/belgique/fr/notre-table` avec code de thème. Dimensions : 1440×900, 1024×768, 390×844, 360×800. Les captures Chromium ne remplacent pas cette recette.
-- Non testés : Safari, appareils réels, lecteur d'écran, audit d'accessibilité, charge, constructions simultanées par plusieurs membres.
+- **Validation UI en attente** dans Responsively App : aucun créneau graphique pour cette tâche autonome. Écrans : `/dashboard/site/code` (code libre désactivé avec création de proposition, liste vide, liste), `/dashboard/site/code/<id>` (édition, construction réussie, aperçu, approuvé, construction arrêtée, comparaison de versions, lecture seule) ; storefront `/belgique/fr/notre-table` avec code de thème. Dimensions : 1440×900, 1024×768, 390×844, 360×800. Les captures Chromium ne remplacent pas cette recette.
+- Non testés : Safari, appareils réels, lecteur d'écran, audit d'accessibilité, charge au-delà de 20 demandes simultanées.
 - Hors périmètre : édition par conversation (jalon 5), exécution de code côté serveur de production, place de marché d'extensions (S72).
 
 ## Jalon 6 — ressources

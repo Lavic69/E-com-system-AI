@@ -93,7 +93,7 @@ function ThemeCode({ channelId, id, canEdit, canApprove }: { channelId: string; 
       <div><h2>Code du thème</h2><p>Proposez du code, construisez-le dans un bac à sable, prévisualisez le résultat, puis approuvez la construction exacte qui sera publiée avec la boutique.</p></div>
     </div>
     <p className="sfp-warning" role="note"><strong>Protection partielle.</strong> {state.capability.warning}</p>
-    {!enabled && <p className="sfp-error" role="status">{state.capability.reason} Environnement requis : {state.capability.requiredRuntime}. Aucun code ne peut être proposé, construit ni approuvé.</p>}
+    {!enabled && <p className="sfp-error" role="status"><strong>Code libre désactivé.</strong> {state.capability.reason}</p>}
     <section className="sfp-panel" aria-labelledby="code-approved">
       <h3 id="code-approved">Code approuvé pour ce canal</h3>
       {state.approved
@@ -109,7 +109,7 @@ function ThemeCode({ channelId, id, canEdit, canApprove }: { channelId: string; 
         {state.proposals.length ? <ul className="sfp-list">{state.proposals.map(item => <li key={item.id}>
           <a href={`/dashboard/site/code/${item.id}`}>{item.title}</a><span className="sfp-ref">version {item.headVersion} · {date(item.updatedAt)}</span></li>)}</ul>
           : <p className="sfp-empty">Aucune proposition de code pour ce canal.</p>}
-        {canEdit && enabled && <form className="site-create" onSubmit={event => void create(event)}>
+        {canEdit && <form className="site-create" onSubmit={event => void create(event)}>
           <label>Titre de la proposition<Input required maxLength={120} value={title} onChange={event => setTitle(event.target.value)} /></label>
           <Button type="submit" disabled={busy || !title.trim()}>Créer une proposition</Button>
         </form>}
@@ -173,7 +173,7 @@ function ProposalDetail({ id, channelId, approved, enabled, canEdit, canApprove,
     if (!/^(?:[a-z0-9][a-z0-9_-]{0,39}\/){0,3}[a-z0-9][a-z0-9_-]{0,39}\.(?:js|json|css)$/.test(name) || name in files) { setMessage('Nom de fichier refusé : minuscules, chiffres et tirets, extension .js, .json ou .css, sans doublon.'); return; }
     setFiles({ ...files, [name]: '' }); setFile(name); setNewFile(''); setMessage('');
   }
-  const editable = canEdit && enabled && head && !busy;
+  const editable = canEdit && head && !busy;
   const isApproved = !!build && approved?.buildId === build.id;
 
   return <>
@@ -198,6 +198,7 @@ function ProposalDetail({ id, channelId, approved, enabled, canEdit, canApprove,
           {canEdit && <Button variant="outline" disabled={!enabled || !!busy || dirty} onClick={() => void runBuild()}>{busy === 'build' ? 'Construction dans le bac à sable…' : 'Construire dans le bac à sable'}</Button>}
         </div>
         {dirty && <p className="site-note">Modifications non enregistrées : enregistrez une version avant de construire.</p>}
+        {!enabled && <p className="site-note">Construction refusée : isolation système non éprouvée. Les versions restent enregistrées et consultables.</p>}
         {place === 'edit' && message && <p role="alert" className="sfp-error">{message}</p>}
         {place === 'edit' && success && <p role="status" className="site-success">{success}</p>}
       </section>
@@ -221,7 +222,7 @@ function ProposalDetail({ id, channelId, approved, enabled, canEdit, canApprove,
         {build.log && <details><summary>Journal de la construction</summary><pre className="code-source">{build.log}</pre></details>}
         {build.bundle && <details><summary>Sortie produite (feuille de style et mise en page)</summary><pre className="code-source">{build.bundle.css}{'\n\n'}{JSON.stringify(build.bundle.layout, null, 2)}</pre></details>}
         {build.status === 'built' && <div className="site-actions">
-          <Button variant="outline" disabled={!!busy} onClick={() => void preview()}>{busy === 'preview' ? 'Préparation…' : 'Prévisualiser dans la boutique'}</Button>
+          <Button variant="outline" disabled={!!busy || !enabled} onClick={() => void preview()}>{busy === 'preview' ? 'Préparation…' : 'Prévisualiser dans la boutique'}</Button>
           {canApprove && <Button disabled={!!busy || !enabled || isApproved} onClick={() => void approve()}>{isApproved ? 'Construction approuvée' : 'Approuver cette construction'}</Button>}
           {!canApprove && <span className="site-note">L’approbation demande le droit « ApproveThemeCode ».</span>}
         </div>}

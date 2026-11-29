@@ -1,5 +1,5 @@
 {
-  "startedAt": "2026-11-29T22:08:45.015Z",
+  "startedAt": "2026-11-29T22:26:25.275Z",
   "status": "passed",
   "cases": [
     {
@@ -15,7 +15,7 @@
       "status": "passed",
       "evidence": {
         "market": "belgique",
-        "publicUrl": "http://127.0.0.1:61028/belgique",
+        "publicUrl": "http://127.0.0.1:49671/belgique",
         "selection": 6
       }
     },
@@ -59,12 +59,12 @@
           "page": {
             "id": "channel-2",
             "kind": "SiteSelection",
-            "shopId": "local:2184fd12-c19d-4de9-b6e2-ede8206c62a0",
+            "shopId": "local:4e19a118-77d9-4b4c-9aac-ead5be88a51c",
             "version": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50"
           },
           "cache": {
             "scope": {
-              "shopId": "local:2184fd12-c19d-4de9-b6e2-ede8206c62a0",
+              "shopId": "local:4e19a118-77d9-4b4c-9aac-ead5be88a51c",
               "marketId": "vendure-channel:2",
               "channelId": "2",
               "currencyCode": "EUR",
@@ -76,12 +76,12 @@
             "pageVersion": "sha256:f78b40854e33f0ca5d3c5ca14f640b4102639eac3ab934d044fa2c922348fa50",
             "experimentId": "none",
             "publicationId": "pub-2-1",
-            "catalogRevision": "catalog-b80226658cdb9464b11dfe4fe1e7f9ef",
+            "catalogRevision": "catalog-2259c7bab5a23267ef3aa0052188a45a",
             "audiencePartition": "public",
             "experimentVersion": "none"
           },
           "scope": {
-            "shopId": "local:2184fd12-c19d-4de9-b6e2-ede8206c62a0",
+            "shopId": "local:4e19a118-77d9-4b4c-9aac-ead5be88a51c",
             "marketId": "vendure-channel:2",
             "channelId": "2",
             "currencyCode": "EUR",
@@ -98,12 +98,12 @@
             ]
           },
           "revision": 1,
-          "publishedAt": "2026-11-29T22:08:51.895Z",
+          "publishedAt": "2026-11-29T22:26:34.531Z",
           "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc",
           "previousPublicationId": null
         },
         "evidence": {
-          "verifiedAt": "2026-11-29T22:08:51.895Z",
+          "verifiedAt": "2026-11-29T22:26:34.531Z",
           "fencingToken": 3,
           "artifactDigest": "sha256:5a6d17c85d7ec17155bc0550136b5e3b7d3811e5a9bd9e1b8773af653a79e377",
           "digestVerified": true,
@@ -148,28 +148,28 @@
         "published": "pub-2-2",
         "rolledBack": "pub-2-3",
         "commerce": {
-          "order": "1 ligne(s) · md5 30a8fabba862c3979f24f92d2253e12f",
-          "order_line": "1 ligne(s) · md5 018484de9ab2ddeeafaf2cffb38449a6",
-          "payment": "1 ligne(s) · md5 3cc858806668fddfb16a8aafbd793700",
+          "order": "1 ligne(s) · md5 281b2483bc960b49f15e57cc9957a7d2",
+          "order_line": "1 ligne(s) · md5 625123edf624e8800e9df3f2ca00c938",
+          "payment": "1 ligne(s) · md5 f95a48699a511105b0e08cacb04cf2ae",
           "refund": "0 ligne(s) · md5 ",
-          "shipping_line": "1 ligne(s) · md5 29746b165fe1d31a2a680a7ed703491f",
+          "shipping_line": "1 ligne(s) · md5 67ab4af47a03ae3470d798cc71c400db",
           "surcharge": "0 ligne(s) · md5 ",
           "order_modification": "0 ligne(s) · md5 ",
           "fulfillment": "0 ligne(s) · md5 ",
-          "stock_movement": "3 ligne(s) · md5 476aa699b0cdef07fc995b0ab5ad4acc",
-          "customer": "1 ligne(s) · md5 c167c2b3056b6c6fa178b9618375be36",
-          "address": "1 ligne(s) · md5 6b4a4078832abb97e425046fda7522fa"
+          "stock_movement": "3 ligne(s) · md5 9a05caf81296fd6a2b418650ef7a24fb",
+          "customer": "1 ligne(s) · md5 200bc5bfb6541e9cbda2ecc8b7a4156e",
+          "address": "1 ligne(s) · md5 06bd0299e4915cc345de973ace0f25a9"
         },
         "content": {
-          "content_page": "4 ligne(s) · md5 6fc97259f9ff7fe7b5fc304944d2682d",
-          "content_revision": "9 ligne(s) · md5 acb5da11e76d5ec452f79330c9348436",
-          "content_lease_event": "10 ligne(s) · md5 633ef433f51ebe027a68ff190e134e64",
-          "site_entry": "5 ligne(s) · md5 921dce397c9d8bf19635424744fc83e6",
-          "site_entry_version": "10 ligne(s) · md5 ae5aa3a2ce862a00cc78e530399719dc",
-          "site_lease_event": "10 ligne(s) · md5 0584719446180b4ea5760b8770fa9db3"
+          "content_page": "4 ligne(s) · md5 dc407422811bd9a77ee917b9630cc1c5",
+          "content_revision": "9 ligne(s) · md5 236a578423950e85b806f10c2351a46d",
+          "content_lease_event": "10 ligne(s) · md5 d204434e8c5a68de148fd9cdcebcdbc5",
+          "site_entry": "5 ligne(s) · md5 fef44cf6247a8e89aa91caae64e76ce4",
+          "site_entry_version": "10 ligne(s) · md5 6003134e139340bbe9ba2ef9bccf671b",
+          "site_lease_event": "10 ligne(s) · md5 85385b3ca9d9367727d50a1f1729fa99"
         },
         "order": {
-          "code": "UALM5BNTN36PL4MB",
+          "code": "6348GPUSDHSF7HJ5",
           "state": "PaymentSettled",
           "payment": "Settled"
         }
@@ -415,6 +415,6 @@
       "file": "artefacts/artifact-8.json"
     }
   ],
-  "finishedAt": "2026-11-29T22:09:01.420Z",
+  "finishedAt": "2026-11-29T22:26:49.871Z",
   "servicesStopped": true
 }

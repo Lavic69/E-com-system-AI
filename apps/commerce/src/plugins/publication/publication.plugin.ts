@@ -73,7 +73,9 @@ export class ReleaseAdminResolver {
 
 /**
  * Free theme code: proposed versions are built in the sandbox, previewed privately, then one exact build is approved.
- * The approved build enters the next site artifact and follows the publication circuit. Closed by default.
+ * The approved build enters the next site artifact and follows the publication circuit.
+ * Disabled in the application: versions are kept and readable, while building, previewing, approving and publishing
+ * free code are refused until a proven system boundary provides a builder (ThemeCodeService.builder).
  */
 @Resolver()
 export class ThemeCodeAdminResolver {

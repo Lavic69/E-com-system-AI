@@ -48,7 +48,7 @@ function waitReady(child, label, timeout = 90000) {
 }
 
 /** `killAt`: `before-commit` or `after-commit`, the API kills itself at that step of the next pointer switch. */
-/** `env`: extra settings of the recipe configuration, e.g. `S21_THEME_CODE_DENO` to enable free theme code. */
+/** `env`: extra settings of the recipe configuration, e.g. `S21_THEME_CODE_DENO`: the recipe-only Deno builder of free theme code. */
 export async function startApi(session, { killAt = '', env = {} } = {}) {
   const child = fork('infra/tests/s21/server.cjs', [], { cwd: root, env: { ...childEnvironment(session), S21_STOREFRONT_URL: `http://127.0.0.1:${session.storefrontPort}`, S21_KILL_AT: killAt, ...env }, stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
   try { await waitReady(child, 'API S21'); return child; } catch (error) { await stopService(child); throw error; }
