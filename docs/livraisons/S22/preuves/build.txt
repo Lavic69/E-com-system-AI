@@ -1,0 +1,12 @@
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/fa-EbtiXtxy.js                                                          90.79 kB
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/uk-zYY-1WZh.js                                                         100.11 kB
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/ru-Bg7tc0G-.js                                                         100.47 kB
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/bg-BVIi9T3C.js                                                         104.54 kB
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/ne-B9bbn2bO.js                                                         129.14 kB
+../../../../../../.timon/worktrees/8934cddd-6670-47d0-890a-b0f424ead7ef/apps/dashboard/dist/v2-s22-c/assets/index-BVTNBwgp.js                                                    2,826.46 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 13.45s
