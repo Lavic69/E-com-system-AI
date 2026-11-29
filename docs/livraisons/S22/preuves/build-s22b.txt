@@ -1,0 +1,290 @@
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+
+> e-com-system-ai@0.0.0 build
+> npm run build --workspace @ecom/commerce && npm run build --workspace @ecom/dashboard
+
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
+
+> @ecom/commerce@0.0.0 build
+> tsc -p tsconfig.json
+
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
+
+> @ecom/dashboard@0.0.0 build
+> vite build
+
+vite v7.3.1 building client environment for production...
+[plugin vendure:config-loader] Loading Vendure config. This can take a short while depending on the size of your project...
+[plugin vendure:config-loader] Could not read directory /Users/lavic/.timon/worktrees: EPERM: operation not permitted, scandir '/Users/lavic/.timon/worktrees'
+[plugin vendure:config-loader] Could not read directory /Users/lavic/.timon: EPERM: operation not permitted, scandir '/Users/lavic/.timon'
+[plugin vendure:config-loader] TypeScript compilation completed in 343ms
+[plugin vendure:config-loader] Found 72 potential plugin files in 56ms (scanned 2828 files)
+[plugin vendure:config-loader] Analyzed plugins and found 4 dashboard extensions in 227ms
+[plugin vendure:config-loader] Found 4 plugins (4 active in runtime config): CataloguePlugin (local), ContentPlugin (local), FoundationPlugin (local), OperationsPlugin (local)
+[plugin vendure:config-loader] Vendure config loaded (using export "config") in 895ms
+✓ Introspection output was generated successfully
+
+[plugin vendure:gql-tada] graphql introspection files output to /Users/lavic/.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/.cache/gql/v2-s22-c
+transforming...
+[plugin vendure:dashboard-extensions-metadata] Found 4 Dashboard extensions in 0ms
+✓ 8164 modules transformed.
+rendering chunks...
+[plugin vendure:compile-translations] Found 0 translation files from plugins
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/index.html                                                                      0.55 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-symbols2-wght-normal-CO5SzqOn.woff2                           5.81 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-cyrillic-ext-wght-normal-X_5orZeX.woff2                       6.18 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-vietnamese-wght-normal-DadHysG0.woff2                         7.70 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/public-sans-vietnamese-wght-normal-CtlIRbEm.woff2                        7.72 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-vietnamese-wght-normal-CBcvBZtf.woff2                             10.25 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-greek-ext-wght-normal-DlzME5K_.woff2                              11.23 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-cyrillic-wght-normal-DiZS0aHC.woff2                          12.94 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-latin-ext-wght-normal-Bwz-egvJ.woff2                         14.70 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/public-sans-latin-ext-wght-normal-MQgHevqp.woff2                        18.47 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-cyrillic-wght-normal-DqGufNeO.woff2                               18.75 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-greek-wght-normal-CkhJZR-_.woff2                                  19.00 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/geist-mono-latin-wght-normal-XN7g48iV.woff2                             23.13 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-cyrillic-ext-wght-normal-BOeWTOD4.woff2                           25.96 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/public-sans-latin-wght-normal-DdeTHZLK.woff2                            26.83 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-latin-wght-normal-Dx4kXJAl.woff2                                  48.26 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/zh_Hans.js                                                         67.32 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/zh_Hant.js                                                         67.79 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/en.js                                                              71.70 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/nb.js                                                              73.52 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/sv.js                                                              75.02 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ko.js                                                              75.68 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/tr.js                                                              75.93 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/nl.js                                                              76.68 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/hr.js                                                              76.96 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/uz.js                                                              77.03 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/pt_BR.js                                                           77.55 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/pt_PT.js                                                           78.23 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/it.js                                                              78.46 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/cs.js                                                              78.86 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/es.js                                                              78.97 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/de.js                                                              79.52 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ro.js                                                              79.57 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/pl.js                                                              80.14 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/hu.js                                                              82.23 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/fr.js                                                              82.30 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/inter-latin-ext-wght-normal-DO1Apj_S.woff2                              85.07 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ja.js                                                              86.00 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/he.js                                                              86.44 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ar.js                                                              95.13 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/fa.js                                                              98.27 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/uk.js                                                             107.72 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ru.js                                                             108.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/bg.js                                                             112.07 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/i18n/ne.js                                                             136.58 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-DbAOGI3t.css                                                       4.30 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-BDuIcxaY.css                                                       5.32 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-BW3wmFBZ.css                                                     227.29 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/_virtual_plugin-translations-FmFgRqLi.js                                 0.03 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sidebar-context-E-S285ln.js                                              0.06 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/global-settings-DlenAuih.js                                              0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/profile-BmLbFQ0T.js                                                      0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/administrators_._id-BoSV3PG8.js                                          0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/api-keys_._id-DQ6JmAuP.js                                                0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assets_._id-DYg_SLeI.js                                                  0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/channels_._id-CUB1CBO4.js                                                0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/collections_._id-CEdSR1oT.js                                             0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/countries_._id-CcVVNWCQ.js                                               0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-groups_._id-DE5jheVi.js                                         0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customers_._id-Bc6TJmdd.js                                               0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facets_._id-DXv9kc6e.js                                                  0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups_._id-CuYxsMd_.js                                           0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._id-wZPwlnxI.js                                                  0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/payment-methods_._id-DHLJWFj6.js                                         0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/product-variants_._id-DXd20hal.js                                        0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/products_._id-IYlz5r5M.js                                                0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/promotions_._id-DWYlQU7j.js                                              0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/roles_._id-Cd8i330s.js                                                   0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sellers_._id-D2QvhQ33.js                                                 0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/shipping-methods_._id-Te_qoDI3.js                                        0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/stock-locations_._id-9oQgSXCP.js                                         0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-categories_._id-DXiNefDw.js                                          0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-rates_._id-CZDgDrqp.js                                               0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zones_._id-Dml8IlXK.js                                                   0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._id_.modify-DPIWPLvG.js                                          0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_.draft._id-10vzdEtE.js                                            0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facets_._facetId.values_._id-CSYXMmVs.js                                 0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups_._groupId.options_._id-tdJ1Nm6R.js                         0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._aggregateOrderId_.seller-orders._sellerOrderId-Bw_XLkcm.js      0.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/history-entry-extensions-Jv2gp2xv.js                                     0.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/refund-destination-extensions-CvVkSSIF.js                                0.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/role-code-label-BZgxQCkp.js                                              0.17 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/chevrons-up-down-C6A8PFGj.js                                             0.18 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/products_._id_.variants-fDQ-w27F.js                                      0.18 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/user-BQV0Hdkv.js                                                         0.20 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/panel-left-open-DcsuhJPF.js                                              0.24 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/map-pin-Zvg2em-V.js                                                      0.26 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/triangle-alert-Ce3j23rF.js                                               0.27 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/shared-option-group-warning-eXovN8Wq.js                                  0.30 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/separator-DWmWbZkW.js                                                    0.32 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/rotate-ccw-B3q33Fn0.js                                                   0.34 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/detail-page-button-CVs7Q6CA.js                                           0.36 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/layers-Ti3Pq4qq.js                                                       0.42 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-available-countries-BL9VxqLo.js                                      0.42 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/forgot-password-CMSCxNJA.js                                              0.43 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/payload-dialog-CQU7VK_K.js                                               0.49 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sparkles-B_fMHe9c.js                                                     0.50 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/reset-password-D1n86aSe.js                                               0.56 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/seller-selector-BVbawAoM.js                                              0.56 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assigned-facet-values-CV6PNw5v.js                                        0.57 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/form-field-wrapper-DExelLkI.js                                           0.59 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/address-country-select-WFHtaHwU.js                                       0.62 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/channel-selector-Dl9qAjU_.js                                             0.63 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/variant-combinations-CNs9vOPy.js                                         0.65 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/role-selector-2LzNay68.js                                                0.68 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-grouped-permissions-CGQvyM6L.js                                      0.75 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/login-_veMI2B7.js                                                        0.77 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/language-selector-CPt60GOV.js                                            0.79 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zone-selector-kf5Y1KU_.js                                                0.86 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-category-selector-BH4HgPrZ.js                                        0.94 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sellers-Atz5jVpI.js                                                      1.02 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/delete-bulk-action-DVwx9R71.js                                           1.08 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/countries-DvH1fjVi.js                                                    1.09 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/common-operations-BD2IBSUc.js                                            1.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/data-table-bulk-action-item--whZO7Km.js                                  1.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-categories-Wc5sUfMp.js                                               1.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/configurable-operation-selector-DJiHpT6S.js                              1.16 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/confirmation-dialog-CqwQfVOI.js                                          1.16 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/collection-contents-table-BFkWDwst.js                                    1.17 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-status-badge-B8nc7Nq1.js                                        1.24 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/channels-BCwsChqE.js                                                     1.36 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assets-LMJFa_Jm.js                                                       1.37 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._aggregateOrderId_.seller-orders._sellerOrderId-DkNuFHZk.js      1.45 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sellers_._id-Dk6YgkEC.js                                                 1.51 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups.graphql-CvIQeYab.js                                        1.53 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/remove-from-channel-bulk-action-Chyw01tt.js                              1.55 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/stock-locations_._id-CGcnCJ4Q.js                                         1.59 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-categories_._id-Brt2pIf6.js                                          1.60 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zones-xL8XI9PJ.js                                                        1.66 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/country-selector-CLUDO0ch.js                                             1.69 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-groups_._id-Bq-fCHuc.js                                         1.73 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zones_._id-BEIWEeso.js                                                   1.73 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facets_._facetId.values_._id-tn9irBlP.js                                 1.86 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zone-countries-table-9_mJ0VBR.js                                         1.87 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facet-values-table-B5A7lyqj.js                                           1.90 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-rates-BzR2ujJT.js                                                    1.91 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/countries_._id-CDl3y0Mx.js                                               1.92 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/product-variants-BMij-4yV.js                                             1.92 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assigned-channels-CNhrOJyW.js                                            1.94 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/payment-methods-D1TI7xeg.js                                              1.98 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/product-variant-bulk-actions-CiNr6Dh0.js                                 2.01 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-groups-C-m30Trm.js                                              2.10 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/combobox-free-text-B5QnTMWE.js                                           2.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/product-variant-selector-C2womXCI.js                                     2.13 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups_._groupId.options_._id-CKNI8nF8.js                         2.13 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._id-6PwiLqcb.js                                                  2.15 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/global-settings-gUT0IKwB.js                                              2.22 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/list-page-CnC9qSKb.js                                                    2.25 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tax-rates_._id-CX0v6yeh.js                                               2.26 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-job-queue-polling-QPXkl-j-.js                                        2.28 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/roles-bYVI2d4w.js                                                        2.32 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/collapsible-CZQ6S5oH.js                                                  2.35 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/login-form-ySqGvJeQ.js                                                   2.37 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/powered-by-vendure-DOA1Yvrs.js                                           2.38 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facets_._id-CuxpIT7T.js                                                  2.39 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups-FTKMz4Aj.js                                                2.57 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/api-keys-Y94akOQi.js                                                     2.58 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assign-to-channel-dialog-B9vNaPDC.js                                     2.65 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-group-members-table-CxzUVBQl.js                                 2.70 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/forgot-password-form-D8DidLrV.js                                         2.80 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/administrators-B0nirU6O.js                                               2.83 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders-BU3017FN.js                                                       2.84 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/configurable-operation-multi-selector-LX8ybfVS.js                        2.93 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/duplicate-bulk-action-4ENEFC90.js                                        3.04 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customers-CgYX91g1.js                                                    3.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/asset-properties-Bels33fz.js                                             3.13 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/foundation-BpgFb2ib.js                                                   3.16 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/asset-preview-5gG-_34d.js                                                3.22 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/data-table-facet-value-faceted-filter-Ct1r21hA.js                        3.37 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/channel-color-picker-DSI3BTvy.js                                         3.39 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/administrator-avatar-Cct6_LbU.js                                         3.50 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/reset-password-form-Brn5WCoR.js                                          3.60 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/order-table-totals-CiJHRU0X.js                                           3.61 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/promotions-DdgTahlx.js                                                   3.61 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-address-form-CN9ZyWD1.js                                        3.77 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/payment-methods_._id-BoURKZ6U.js                                         3.87 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/profile-BQ1YN3Wm.js                                                      3.91 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assign-facet-values-dialog-CnZLF7bf.js                                   3.95 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/facets-D7Mt_e8C.js                                                       3.99 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/administrators_._id-BSb6rN2I.js                                          4.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/stock-locations-5PhGReOi.js                                              4.23 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/scheduled-tasks-3WvHSVQ3.js                                              4.30 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customer-selector-Debc-hvI.js                                            4.37 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/useCollapsiblePanel-B6wCOGPv.js                                          4.64 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/shipping-methods-Bra1jsiD.js                                             4.86 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/promotions_._id-BsW8HkuD.js                                              4.93 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/products-CGzOEJPI.js                                                     5.12 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/channels_._id-D_wjNG2N.js                                                5.35 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/entity-assets-BVfr1ITD.js                                                5.43 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/settings-store-DPOSn7yY.js                                               5.61 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/configurable-operation-arg-summary-BSn4-m_E.js                           5.75 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/logo-mark-BZEBAQtl.js                                                    5.95 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/job-queue-CPASWpDB.js                                                    6.22 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/option-groups_._id-Dvz27a83.js                                           6.27 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/roles_._id-CvU90BY6.js                                                   6.39 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/configurable-operation-utils-dyaY2G_-.js                                 6.75 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-history-note-editor-B3F94F0u.js                                      6.77 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/collections_._id-_IVuMky6.js                                             6.78 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/api-keys_._id--cd-Ls5F.js                                                7.02 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/manage-languages-dialog-cyuaECmU.js                                      7.07 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/shipping-methods_._id-C9g2HQax.js                                        7.65 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-transition-order-to-state-3Ws6IY0f.js                                8.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-OuTzZa7g.js                                                        8.72 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/force-remove-option-group-dialog-igNKkJ7f.js                             8.95 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/assets_._id-Dkkd_TDl.js                                                  9.04 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/edit-order-table-B_uMlvY5.js                                             9.21 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_.draft._id-C_2jM0TY.js                                            9.71 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-raSwCn8G.js                                                       10.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/scroll-area-DR0-YsNf.js                                                 12.34 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/products_._id-DuIgkT6_.js                                               13.88 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/use-shipping-method-test-state-JJ1jGiLl.js                              14.47 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/product-variants_._id-7VoPJJJk.js                                       14.98 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/products_._id_.variants-ClregGKm.js                                     16.19 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/collections-ves9wTvU.js                                                 17.59 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-TtDU7bT_.js                                                       19.88 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/orders_._id_.modify-CIAg9Ccw.js                                         21.01 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/customers_._id-oz2iowMo.js                                              21.35 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-Di1eTAtg.js                                                       34.58 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/_authenticated-Bs1PNR9S.js                                              51.49 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/order-detail-shared-D-aWVdxx.js                                         52.60 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zh_Hans-dGHv9bdf.js                                                     59.86 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/zh_Hant-DoQLc2UT.js                                                     60.36 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/en-DoSuq6ez.js                                                          64.18 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/nb-CQvE3iQt.js                                                          66.03 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/sv-BKVFMeBk.js                                                          67.53 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ko-DaNrLiw6.js                                                          68.32 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/tr-D3xWWEc4.js                                                          68.53 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/nl-LpCds_-w.js                                                          69.23 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/hr-BOXDUiD9.js                                                          69.37 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/uz-r7rYr04M.js                                                          69.61 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/pt_BR-Cpde-bHf.js                                                       70.07 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/pt_PT-C5vGjKKh.js                                                       70.75 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/it-BCRlMR6Y.js                                                          70.99 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/cs-Bm6et4af.js                                                          71.28 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/es-CTjrF_R4.js                                                          71.46 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ro-DhU5NohH.js                                                          72.00 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/de-D225N6ND.js                                                          72.07 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/pl-Jl1pV3jd.js                                                          72.48 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/hu-D5FhY3Yr.js                                                          74.78 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/fr-DoZixHL_.js                                                          74.84 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ja-DyL6OKHi.js                                                          78.70 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/he-DdQmYGG3.js                                                          78.89 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ar-CSrdxmGZ.js                                                          87.40 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/fa-EbtiXtxy.js                                                          90.79 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/uk-zYY-1WZh.js                                                         100.11 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ru-Bg7tc0G-.js                                                         100.47 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/bg-BVIi9T3C.js                                                         104.54 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/ne-B9bbn2bO.js                                                         129.14 kB
+../../../../../../.timon/worktrees/8745c65e-377f-4356-afa2-908ba1e5d69f/apps/dashboard/dist/v2-s22-c/assets/index-frLkdDGm.js                                                    2,826.46 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.04s

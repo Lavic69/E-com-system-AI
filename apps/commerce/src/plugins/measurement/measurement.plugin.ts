@@ -99,6 +99,8 @@ export class MeasurementShopResolver {
     `,
     resolvers: [MeasurementShopResolver],
   },
+  // Vues tunnel et ventes (S22b). Elles n'apparaissent qu'une fois le plugin inscrit au registre.
+  dashboard: '../../../../dashboard/src/extensions/measurement/index.tsx',
   compatibility: '3.8.0',
 })
 export class MeasurementPlugin {
