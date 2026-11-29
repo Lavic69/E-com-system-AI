@@ -1,3 +1,5 @@
-✓ built in 12.00s
-rc=0
-extension présente dans index-DmaGx8er.js
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.60s
+exit=0
+extension S21b présente dans index-UjOq7cxg.js

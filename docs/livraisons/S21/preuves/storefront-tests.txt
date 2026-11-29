@@ -1,4 +1,23 @@
-storefront typecheck rc=0
-ℹ tests 9
-ℹ pass 9
+✔ identité de thème stable et rattachée aux fichiers de rendu (1.458333ms)
+✔ prix et stock viennent du produit lu, le texte est échappé (9.9895ms)
+✔ référence supprimée : avertissement, aucun prix (0.208ms)
+✔ produit non vendable sur ce marché : état distinct de la suppression (0.117833ms)
+✔ révision changée : aucun contenu rendu (0.1205ms)
+✔ bail expiré : rendu exact accompagné de son état (0.132584ms)
+✔ schéma de contenu inconnu : refus de rendu (0.085959ms)
+✔ formats monétaires par langue et devise (0.2405ms)
+✔ le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé à l’API, refus sans liaison (38.208083ms)
+✔ cadre : navigation, réglages du thème et logo lus de leurs propres versions (0.465625ms)
+✔ réglage inconnu du thème : présentation par défaut et avertissement (0.138666ms)
+✔ article : traduction de la langue demandée, couverture, média non traduit signalé, prix lus au catalogue (0.242959ms)
+✔ article sans traduction dans la langue demandée : aucun texte d’une autre langue (0.11625ms)
+✔ aucun achat simulé : le bloc produit annonce l’achat désactivé, sans panier ni commande (0.148166ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
 ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 167.519583
+exit=0

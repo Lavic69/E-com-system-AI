@@ -26,7 +26,7 @@ const states: Record<string, [number, string, string[]]> = {
   PREVIEW_SESSION_REQUIRED: [401, 'Aperçu privé', ['Cet aperçu n’est pas lié à votre session d’administration. Rouvrez-le depuis l’administration.']],
   PREVIEW_SESSION_ENDED: [401, 'Session terminée', ['La session d’administration qui a ouvert cet aperçu est terminée.', 'Reconnectez-vous puis préparez un nouveau rendu.']],
   FORBIDDEN: [403, 'Accès retiré', ['Le compte qui a préparé cet aperçu ne peut plus consulter cette page dans ce canal.']],
-  CONTENT_NOT_FOUND: [404, 'Page introuvable', ['Cette page ou cette version n’existe plus dans ce canal.']],
+  CONTENT_NOT_FOUND: [404, 'Contenu introuvable', ['Cette page, cet article ou cette version n’existe plus dans ce canal.']],
   PREVIEW_UNAVAILABLE: [503, 'Aperçu indisponible', ['L’aperçu privé n’est pas configuré sur le serveur commerce.']],
   API_UNAVAILABLE: [503, 'Catalogue injoignable', ['Le serveur commerce ne répond pas. Aucun prix ni stock ne peut être affiché.', 'Réessayez dans un instant.']],
 };
@@ -90,7 +90,7 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     }
     if (url.pathname === '/health') {
       response.writeHead(200, { ...security, 'content-type': 'application/json', 'cache-control': 'no-store' });
-      response.end(JSON.stringify({ status: 'ok', theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas } }));
+      response.end(JSON.stringify({ status: 'ok', theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas, settingsSchemas: theme.settingsSchemas } }));
       return;
     }
     if (url.pathname === theme.cssPath) {

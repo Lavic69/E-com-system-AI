@@ -1,6 +1,6 @@
 # Site de vente
 
-S21, jalon 1 : rendu privé d'une version de page dans le premier thème. Rien n'est encore publié ; la publication, le cache, la navigation et le blog arrivent avec les jalons suivants.
+S21, jalons 1 et 2 : rendu privé d'une version de page ou d'article dans le thème `boutique`, avec la navigation, les réglages du thème et les médias du canal. Rien n'est encore publié ; la publication et le cache arrivent avec les jalons suivants.
 
 Le serveur n'a aucune dépendance npm : Node 24 exécute directement les fichiers TypeScript (suppression des types). L'architecture prévoit Next.js ; son ajout est une décision de dépendance laissée à l'intégrateur. Le thème est fait de fonctions pures (`src/theme/render.ts`) réutilisables depuis Next.js.
 
@@ -23,7 +23,7 @@ node apps/storefront/src/server.ts
 | `GET <API>/storefront-preview/authorize` | Étape 2, sur l'origine de l'API où vit le cookie de session de l'administration. Exige une session créée sur l'Admin API, du compte qui a préparé l'aperçu. Redirige vers l'étape 3 avec un code signé lié à ce nonce et à cette session, sinon vers `/apercu/refus?erreur=…` |
 | `GET /apercu/<id>/retour?code=…` | Étape 3. Vérifie code, nonce du cookie et autorisation auprès de l'API, remplace le cookie du nonce par le cookie d'aperçu (autorisation, code, nonce), puis redirige vers `/apercu/<id>`. Sans le cookie du navigateur d'origine : `401` |
 | `GET /apercu/refus?erreur=…` | État lisible du refus : `401` « Connexion requise », `403` « Aperçu d'un autre compte », lien invalide ou expiré. Les codes inconnus ne sont pas repris |
-| `GET /apercu/<id>` | Rend la version. À chaque affichage, l'API vérifie l'autorisation, le code, le nonce, que la session d'administration existe toujours et que le compte garde ses droits ; prix et stocks lus par la Shop API du canal de la page. `401` sans cookie ou session terminée, `403` lien falsifié ou droits retirés, `409` page modifiée depuis la préparation, `410` lien expiré, `503` API injoignable |
+| `GET /apercu/<id>` | Rend la version (page ou article). À chaque affichage, l'API vérifie l'autorisation, le code, le nonce, que la session d'administration existe toujours et que le compte garde ses droits ; prix et stocks lus par la Shop API du canal de la page. `401` sans cookie ou session terminée, `403` lien falsifié ou droits retirés, `409` page modifiée depuis la préparation, `410` lien expiré, `503` API injoignable |
 | `GET /health` | Identité du thème |
 | `GET /theme/<empreinte>.css` | Feuille de style immuable |
 | Toute autre adresse | `404` : aucune version publiée |
@@ -34,7 +34,11 @@ Les réponses d'aperçu portent `Cache-Control: private, no-store`, `X-Robots-Ta
 
 ## Thème et identité de version
 
-`src/theme/manifest.json` nomme le thème, sa version et les schémas de contenu qu'il sait rendre (`local-preview-1`, valeur écrite par S11 dans chaque version). L'identité `boutique@1.0.0+sha256:<16 hex>` est calculée au démarrage sur les fichiers listés dans le manifeste : toute modification du rendu change l'identité. Une version enregistrée pour un autre schéma n'est pas rendue (état « Thème incompatible »).
+`src/theme/manifest.json` nomme le thème, sa version, les schémas de contenu qu'il sait rendre (`local-preview-1` écrit par S11, `site-article-1` pour les articles), les schémas de réglages (`site-theme-1`) et les préréglages d'accent et de typographie. L'identité `boutique@1.0.0+sha256:<16 hex>` est calculée au démarrage sur les fichiers listés dans le manifeste : toute modification du rendu change l'identité. Une version enregistrée pour un autre schéma n'est pas rendue (état « Thème incompatible »).
+
+Navigation, réglages et médias arrivent de l'API dans leur dernière version, résolus dans la langue rendue. Un lien cassé ou non traduit n'est pas affiché et un avertissement le signale ; un article sans la langue demandée répond `422` sans texte d'une autre langue. Le pied de l'aperçu liste les versions rendues.
+
+`src/checkout.ts` prépare les requêtes du parcours d'achat S20 pour la boutique publiée. L'aperçu ne les appelle pas : le bloc produit indique que l'achat est désactivé.
 
 Le contenu ne contient ni prix ni stock. Une référence produit supprimée ou absente du canal est remplacée par un avertissement, sans prix ; un produit désactivé ou sans variante est signalé comme non vendable sur ce marché.
 

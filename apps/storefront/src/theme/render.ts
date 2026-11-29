@@ -1,5 +1,5 @@
 import { escape } from '../html.ts';
-import type { RenderBlock, ShopProduct } from '../types.ts';
+import type { ArticleHeader, Frame, RenderBlock, ShopProduct } from '../types.ts';
 import { labelsFor, type Labels } from './labels.ts';
 
 /** Vendure stores amounts as integers in minor units. */
@@ -30,27 +30,49 @@ function product(block: { id: string; product: ShopProduct }, language: string, 
   }).join('');
   return `<article class="product${image ? '' : ' product--text'}" data-block="${escape(block.id)}" data-product="${escape(product.id)}">
     ${image}
-    <div class="product__body"><h2 class="product__name">${escape(product.name)}</h2><ul class="product__variants">${variants}</ul></div>
+    <div class="product__body"><h2 class="product__name">${escape(product.name)}</h2><ul class="product__variants">${variants}</ul>
+      <p class="product__cart" data-checkout="preview-disabled">${escape(labels.cartPreview)}</p></div>
   </article>`;
 }
 
-/** Shop rendering of a page. Prices and stock only come from `ShopProduct`, read at request time. */
-export function renderContent(title: string, blocks: RenderBlock[], language: string) {
+function media(block: Extract<RenderBlock, { type: 'media' }>, labels: Labels, preset = 'large') {
+  if (!block.src) return `<div class="placeholder" data-block="${escape(block.id)}" data-state="${block.state ?? 'missing'}">${escape(block.state === 'untranslated' ? labels.mediaUntranslated : labels.mediaMissing)}</div>`;
+  const caption = block.caption ? `<figcaption>${escape(block.caption)}</figcaption>` : '';
+  return `<figure class="media" data-block="${escape(block.id)}"><img src="${escape(block.src)}?preset=${preset}" alt="${escape(block.alt)}"${block.width ? ` width="${block.width}" height="${block.height}"` : ''}>${caption}</figure>`;
+}
+
+function header(frame: Frame | undefined, labels: Labels) {
+  const brand = frame?.logo
+    ? `<img class="shop__logo" src="${escape(frame.logo.src)}?preset=small" alt="${escape(frame.logo.alt)}">`
+    : `<span class="shop__brand">${escape(labels.footer)}</span>`;
+  const links = frame?.links.length
+    ? `<nav class="shop__nav" aria-label="${escape(labels.navigation)}"><ul>${frame.links.map(link => `<li><a href="${escape(link.href)}" data-link="${escape(link.id)}">${escape(link.label)}</a></li>`).join('')}</ul></nav>` : '';
+  return `<header class="shop__header">${brand}${links}</header>`;
+}
+
+/** Shop rendering of a page or an article. Prices and stock only come from `ShopProduct`, read at request time;
+ * navigation, presets and footer come from their own versions (`Frame`), never from the content. */
+export function renderContent(title: string, blocks: RenderBlock[], language: string, frame?: Frame, article?: ArticleHeader | null) {
   const labels = labelsFor(language);
   const body = blocks.map(block => {
     switch (block.type) {
       case 'text': return `<section class="text" data-block="${escape(block.id)}">${paragraphs(block.text)}</section>`;
-      case 'media': return block.src
-        ? `<figure class="media" data-block="${escape(block.id)}"><img src="${escape(block.src)}?preset=large" alt="${escape(block.alt)}"${block.width ? ` width="${block.width}" height="${block.height}"` : ''}></figure>`
-        : `<div class="placeholder" data-block="${escape(block.id)}" data-state="missing">${escape(labels.mediaMissing)}</div>`;
+      case 'media': return media(block, labels);
       case 'product': return block.status === 'available'
         ? product(block, language, labels)
         : `<div class="placeholder" data-block="${escape(block.id)}" data-state="${block.status}">${escape(block.status === 'removed' ? labels.removed : labels.unavailable)}</div>`;
     }
   }).join('\n');
-  return `<main class="shop" lang="${escape(language)}">
-  <header class="shop__header"><span class="shop__brand">${escape(labels.footer)}</span></header>
-  <h1 class="shop__title">${escape(title)}</h1>
+  const intro = article ? `<p class="shop__kicker">${escape(labels.blog)}</p>` : '';
+  const summary = article?.summary ? `<p class="shop__summary">${escape(article.summary)}</p>` : '';
+  const cover = article?.cover ? media(article.cover, labels) : '';
+  const classes = `shop shop--accent-${escape(frame?.accent ?? 'encre')} shop--font-${escape(frame?.font ?? 'sans')}`;
+  const footer = frame?.footer ? `<footer class="shop__footer" data-footer>${paragraphs(frame.footer)}</footer>` : '';
+  return `<main class="${classes}" lang="${escape(language)}"${article ? ' data-kind="article"' : ''}>
+  ${header(frame, labels)}
+  ${intro}<h1 class="shop__title">${escape(title)}</h1>
+  ${summary}${cover}
   ${body}
+  ${footer}
 </main>`;
 }

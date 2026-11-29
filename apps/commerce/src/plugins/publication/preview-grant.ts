@@ -6,7 +6,10 @@ import { fail } from '../content/document';
  * administration session (see PreviewBinding) before anything is rendered. */
 export interface PreviewGrant {
   id: string;
+  /** `page`: an S11 page version; `article`: a blog article version, rendered in `languageCode`. */
+  kind: 'page' | 'article';
   pageId: string;
+  languageCode: string;
   version: number;
   channelId: string;
   userId: string;
@@ -59,7 +62,7 @@ function open(secret: string, prefix: string, token: unknown, keys: readonly str
   return record;
 }
 
-const grantKeys = ['id', 'pageId', 'version', 'channelId', 'userId', 'revision', 'expiresAt'] as const;
+const grantKeys = ['id', 'kind', 'pageId', 'languageCode', 'version', 'channelId', 'userId', 'revision', 'expiresAt'] as const;
 const bindingKeys = ['grantId', 'sessionId', 'userId', 'challenge', 'expiresAt'] as const;
 
 export function signGrant(secret: string, input: Omit<PreviewGrant, 'id'>): { token: string; grant: PreviewGrant } {
@@ -72,8 +75,10 @@ export function verifyGrant(secret: string, token: unknown, nowSeconds: number):
   const invalid = () => fail('PREVIEW_INVALID', 'Aperçu privé invalide. Ouvrez-le depuis l’administration.');
   const value = open(secret, 'sfp1', token, grantKeys);
   if (!value) return invalid();
-  const { id, pageId, version, channelId, userId, revision, expiresAt } = value;
-  if (typeof id !== 'string' || !hex32.test(id) || typeof pageId !== 'string' || !integer.test(pageId) ||
+  const { id, kind, pageId, languageCode, version, channelId, userId, revision, expiresAt } = value;
+  if (typeof id !== 'string' || !hex32.test(id) || (kind !== 'page' && kind !== 'article') ||
+    typeof languageCode !== 'string' || !/^[a-z]{2}(?:_[A-Z]{2})?$/.test(languageCode) ||
+    typeof pageId !== 'string' || !integer.test(pageId) ||
     typeof channelId !== 'string' || !integer.test(channelId) || typeof userId !== 'string' || !integer.test(userId) ||
     !Number.isInteger(version) || (version as number) < 1 || !Number.isInteger(revision) || (revision as number) < 1 ||
     !Number.isInteger(expiresAt)) return invalid();

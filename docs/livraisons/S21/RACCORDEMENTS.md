@@ -55,3 +55,41 @@ Aucun changement demandé pour ce jalon. L'autorisation d'aperçu n'est pas une 
 ## 7. Choix du moteur du storefront
 
 L'architecture prévoit Next.js. Il n'est pas installé et l'ajout d'une dépendance revient à l'intégrateur. Le storefront actuel est un serveur Node sans dépendance ; le thème et la vue sont des fonctions pures, réutilisables depuis des route handlers Next.js. Décision à prendre avant le jalon 3 (artefact de publication et cache).
+
+---
+
+# Jalon 2 (S21b) — navigation, blog, médias et thème
+
+Aucun fichier partagé n'a été modifié. Les points déjà raccordés par l'intégrateur pour le jalon 1 (workspace storefront, scripts `test:s21` et `test:storefront`) restent valables ; `test:s21` couvre désormais les deux jalons.
+
+## 8. Migration candidate et ordre
+
+- Fichier : `apps/commerce/src/plugins/publication/migrations/1795982392540-SiteEntries.ts`. Générée par `node infra/tests/s21/generate-migration.mjs` sur une base jetable portant les cinq migrations G1, puis complétée des déclencheurs d'immuabilité (`site_reject_version_change()` sur `site_entry_version` et `site_lease_event`).
+- Tables : `site_entry`, `site_entry_version`, `site_lease_event`. Clés étrangères vers `channel` et entre elles ; aucune table native ni S11 modifiée.
+- À ajouter à `dbConnectionOptions.migrations` dans `apps/commerce/src/vendure-config.ts` : `path.join(__dirname, 'plugins/publication/migrations/*.{js,ts}')`. L'horodatage la place après `CheckoutS201795978715265` (S20) ; aucune dépendance avec S20 ni S22, l'ordre entre elles est libre.
+- Vérifié : application sur la composition G1 (six migrations) et aucune requête de schéma restante (`pendingSchemaQueries: []`, cas « Démarrage » de `verify.mjs`). L'application combinée avec les migrations S20 et S22 n'a pas été testée ici.
+
+## 9. Composition Vendure
+
+Inchangée par rapport au point 2 : `PublicationPlugin` déclare lui-même ses entités (`SiteEntry`, `SiteEntryVersion`, `SiteLeaseEvent`) et son service. Il doit rester après `ContentPlugin`, dont il réutilise les permissions `ReadContent` et `EditContent` et l'entité `ContentPage` (lecture seule, pour contrôler les liens).
+
+## 10. Service S11 (propositions, non bloquantes)
+
+- **Mécanique de bail commune.** `SiteService` reproduit les règles de `ContentService` (verrou de ligne, révision, jeton de clôture, journal). Proposition : extraire ces règles dans un module partagé du plugin de contenu, utilisé par les pages et les entrées de site, pour qu'une évolution (durée, reprise, protection) s'applique aux deux.
+- **Protection S51.** `ContentProtection.assertEditable` ne couvre que `ContentPage`. Proposition : l'étendre aux entrées de site (même appel sous verrou), pour qu'une expérience puisse protéger une navigation ou un article.
+- **Schéma de contenu courant** (rappel du point 5) : les entrées de site écrivent déjà leur schéma (`site-<type>-1`) ; le thème déclare ceux qu'il rend.
+
+## 11. Administration
+
+- Routes `/site/navigation`, `/site/article`, `/site/media`, `/site/theme` et leurs détails, entrées de menu dans la section « Boutique et contenu » déclarée par S11. Ordre des entrées : celui de Vendure (alphabétique) ; un ordre explicite relève de la navigation commune.
+- L'écran Pages S11 pourrait signaler les navigations qui pointent vers une page (non fait : extension S11).
+
+## 12. Storefront et S20
+
+- Thème `boutique@1.1.0` : l'identité de version change avec le manifeste ; aucun autre appelant.
+- `apps/storefront/src/checkout.ts` prépare les requêtes S20 (`addItemToOrder`, `checkoutQuote`, `reserveCheckout`). Le raccordement réel suppose `CheckoutPlugin` dans la composition (point 1 du compte rendu S20), une session de client sur la Shop API (cookie ou jeton) et une page publiée : à faire avec le jalon 3. L'aperçu privé ne doit jamais appeler ces requêtes.
+- Adresses publiques prévues par la navigation : `/<langue>/<adresse de page>`, `/<langue>/blog/<adresse d'article>`, `/<langue>/produits/<adresse de produit>`. Le jalon 3 doit servir ces routes depuis l'artefact publié.
+
+## 13. Langues des canaux
+
+Les traductions attendues sont les `availableLanguageCodes` du canal. Les canaux de recette S10 n'ont qu'une langue ; la recette S21b ajoute `en` au canal Belgique. Si chaque marché doit être bilingue, c'est un réglage de canal à décider (configuration, pas code).

@@ -52,6 +52,13 @@ export async function startApi(session) {
   try { await waitReady(child, 'API S21'); return child; } catch (error) { await stopService(child); throw error; }
 }
 
+/** Applies the migrations, boots once and lists the schema queries TypeORM would still run (expected: none). */
+export async function checkSchema(session) {
+  const child = fork('infra/tests/s21/server.cjs', ['--schema-check'], { cwd: root, env: childEnvironment(session), stdio: ['ignore', 'inherit', 'inherit', 'ipc'] });
+  try { return (await waitReady(child, 'Contrôle du schéma S21', 120000)).pendingSchemaQueries; }
+  finally { await stopService(child); }
+}
+
 export async function startStorefront(session, { apiUrl = `http://127.0.0.1:${session.apiPort}`, port = session.storefrontPort } = {}) {
   const child = fork('apps/storefront/src/server.ts', [], { cwd: root, stdio: ['ignore', 'inherit', 'inherit', 'ipc'], env: {
     ...process.env, STOREFRONT_API_URL: apiUrl, STOREFRONT_PORT: String(port), STOREFRONT_HOST: '127.0.0.1',

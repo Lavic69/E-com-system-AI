@@ -23,13 +23,17 @@ async function shop<T>(apiUrl: string, query: string, variables: Record<string, 
 }
 
 const previewQuery = `query($grant:String!,$code:String!,$nonce:String!){storefrontPreview(grant:$grant,code:$code,nonce:$nonce){
-  state grantId expiresAt issuedRevision
+  state kind grantId expiresAt issuedRevision
   page{id slug languageCode title revision headVersion selectedVersion}
   lease{state expiresAt}
   channel{code token defaultLanguageCode defaultCurrencyCode}
   version{version state contentDigest themeVersion validatedAt document head selected}
   references{blockId kind id state}
   assets{id name preview width height}
+  site{languageCode languages
+    navigation{entryId version state contentDigest items{id label targetType state href}}
+    theme{entryId version state contentDigest schema accent font footer logoMediaId}
+    media{entryId version state alt caption asset{preview width height}}}
 }}`;
 
 /** The binding (code + browser nonce) proves the issuer's administration session opened this grant. */

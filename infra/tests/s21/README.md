@@ -1,4 +1,4 @@
-# Recette S21, jalon 1
+# Recette S21, jalons 1 et 2
 
 Depuis la racine du worktree, dépendances du lockfile présentes, serveur compilé (`npm run build --workspace @ecom/commerce`) :
 
@@ -22,3 +22,15 @@ Le script utilise la session persistante `.data/v2-s21-b/` et ses ressources : A
 Playwright est un outil de vérification local, hors des dépendances du dépôt. Chromium ne remplace pas la recette Responsively demandée par le projet.
 
 `vite.config.mts` compose l'administration avec la configuration de recette ; `npx vite build --config infra/tests/s21/vite.config.mts` avec `ECOM_SESSION_FILE` vérifie la compilation de l'extension.
+
+## Jalon 2 (S21b) : navigation, blog, médias et thème
+
+`verify.mjs` contient aussi les six cas S21b (création et modification versionnées, rendu FR/EN, éditeurs concurrents, liens cassés et traductions manquantes, droits). Au démarrage, `server.cjs --schema-check` applique les migrations, dont la candidate `SiteEntries`, et vérifie qu'aucune requête de schéma ne reste.
+
+```sh
+PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser-site.mjs
+```
+
+Même session et mêmes ressources que `browser.mjs` (`.data/v2-s21-b/`, 4102/5102/3102/5542), données propres (`recipe-state-s21b.json`). Les parcours passent par l'administration : média, article, navigation et thème créés puis modifiés, traduction manquante, lien cassé, conflit, rendus privés. Captures dans `docs/livraisons/S21/preuves/ui-s21b/`. Rejouable : au deuxième passage, navigation et thème existants sont modifiés au lieu d'être créés.
+
+`generate-migration.mjs` régénère la migration candidate sur une base jetable (sortie dans un dossier temporaire, à comparer avec `apps/commerce/src/plugins/publication/migrations/`).

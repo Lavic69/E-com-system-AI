@@ -1,6 +1,6 @@
 {
-  "startedAt": "2026-11-29T19:33:41.732Z",
-  "base_sha": "f861ebe9acc091ef33d3ff4f6a3d1c1ca03a2257",
+  "startedAt": "2026-11-29T20:18:57.934Z",
+  "base_sha": "711511379f32bdca06307f95541f931d1c8ef5b5",
   "status": "passed",
   "cases": [
     {
@@ -12,19 +12,24 @@
           "Operations1792513200000",
           "CatalogueS101794309752560",
           "ContentPages1794355200000",
-          "PlatformActionProjection1794390000000"
+          "PlatformActionProjection1794390000000",
+          "SiteEntries1795982392540"
         ],
-        "theme": "boutique@1.0.0+sha256:35c1e90d45b4e1f1"
+        "theme": "boutique@1.1.0+sha256:72e243d57a0004cb"
       }
     },
     {
       "name": "Identité du thème : stable, exposée par la santé et chaque réponse",
       "status": "passed",
       "evidence": {
-        "id": "boutique@1.0.0+sha256:35c1e90d45b4e1f1",
-        "digest": "sha256:35c1e90d45b4e1f1a0914daf9bd45367048885a8711683dd3aa19d5723798801",
+        "id": "boutique@1.1.0+sha256:72e243d57a0004cb",
+        "digest": "sha256:72e243d57a0004cbdbdf22b82784d153d4be68fa2a539891ed689b7bb7272683",
         "contentSchemas": [
-          "local-preview-1"
+          "local-preview-1",
+          "site-article-1"
+        ],
+        "settingsSchemas": [
+          "site-theme-1"
         ]
       }
     },
@@ -117,48 +122,141 @@
       "evidence": {
         "status": 503
       }
+    },
+    {
+      "name": "S21b — langues du canal Belgique : fr et en, pages S11 dans chaque langue",
+      "status": "passed",
+      "evidence": {
+        "languages": [
+          "fr",
+          "en"
+        ],
+        "pages": [
+          "6",
+          "7"
+        ]
+      }
+    },
+    {
+      "name": "S21b — média, article, navigation et réglages du thème créés puis modifiés, avec leur historique",
+      "status": "passed",
+      "evidence": {
+        "media": [
+          "v2 validated sha256:e4757be133f3",
+          "v1 draft sha256:dce9995d2b0b"
+        ],
+        "article": [
+          "v2 validated sha256:71da495249dd",
+          "v1 draft sha256:a62913f2755f"
+        ],
+        "navigation": [
+          "v2 validated sha256:7c726dd1aee0",
+          "v1 draft sha256:0f2caa396423"
+        ],
+        "theme": [
+          "v2 validated sha256:4e143357a8ce",
+          "v1 draft sha256:eefb6ffb921c"
+        ]
+      }
+    },
+    {
+      "name": "S21b — rendu privé en fr et en : navigation, thème, logo et article, chacun depuis sa version",
+      "status": "passed",
+      "evidence": {
+        "fr": 200,
+        "en": 200,
+        "articleFr": 200,
+        "articleEn": 200,
+        "navigationAfterEdit": "v3"
+      }
+    },
+    {
+      "name": "S21b — deux éditeurs sur la même navigation : le second reçoit un conflit, rien n’est écrasé",
+      "status": "passed",
+      "evidence": {
+        "reserved": "EDIT_RESERVED",
+        "parallelSave": "TARGET_VERSION_CHANGED",
+        "staleRevision": "TARGET_VERSION_CHANGED",
+        "staleLease": "EDIT_LEASE_LOST",
+        "headVersion": 4
+      }
+    },
+    {
+      "name": "S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture",
+      "status": "passed",
+      "evidence": {
+        "checked": 6,
+        "save": "SITE_LINK_BROKEN",
+        "validate": "SITE_TRANSLATION_MISSING",
+        "missingEnglish": 422
+      }
+    },
+    {
+      "name": "S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié",
+      "status": "passed",
+      "evidence": {
+        "reader": "FORBIDDEN",
+        "otherChannel": "CONTENT_NOT_FOUND",
+        "publicRoutes": 404
+      }
     }
   ],
+  "pendingSchemaQueries": [],
   "migrations": [
     "InitialSchema1792513149156",
     "Operations1792513200000",
     "CatalogueS101794309752560",
     "ContentPages1794355200000",
-    "PlatformActionProjection1794390000000"
+    "PlatformActionProjection1794390000000",
+    "SiteEntries1795982392540"
   ],
   "theme": {
-    "id": "boutique@1.0.0+sha256:35c1e90d45b4e1f1",
-    "digest": "sha256:35c1e90d45b4e1f1a0914daf9bd45367048885a8711683dd3aa19d5723798801",
+    "id": "boutique@1.1.0+sha256:72e243d57a0004cb",
+    "digest": "sha256:72e243d57a0004cbdbdf22b82784d153d4be68fa2a539891ed689b7bb7272683",
     "contentSchemas": [
-      "local-preview-1"
+      "local-preview-1",
+      "site-article-1"
+    ],
+    "settingsSchemas": [
+      "site-theme-1"
     ]
   },
-  "finishedAt": "2026-11-29T19:33:48.294Z",
+  "finishedAt": "2026-11-29T20:19:07.388Z",
   "servicesStopped": true,
   "sourceSha256": {
-    "apps/commerce/src/plugins/publication/preview-grant.ts": "a4ebf993bb9cc7198eeb292c3b2a0a81158ae5bc013e92000b6adb6c02c8f7e1",
-    "apps/commerce/src/plugins/publication/publication.plugin.ts": "d3221bb2dbeaa30322a3c2a43d4a53455cb6428fa934f423744e0b50492d8ef7",
-    "apps/commerce/src/plugins/publication/publication.service.ts": "90c641168e97bc4a27bbfe87b7f14b8247ed1f9e43f8f11a3e6bc969c1749342",
-    "apps/dashboard/src/extensions/publication/index.tsx": "b6131003682d94ba72d4d25bc560ba494d16068b83a5b357827e7a0514c1dce2",
-    "apps/dashboard/src/extensions/publication/style.css": "91f42bd262b0f9ffcd014fbf45ee56c1bf5e48b07dfa45dd57593285dfe5b1ac",
-    "apps/storefront/src/api.ts": "add16108d47fc112241ebee0272e9a3c934ee305bd37d039d61025197e0b92aa",
+    "apps/commerce/src/plugins/publication/preview-grant.ts": "ec80f58c12427dd9853abb00921a941be0e358969aad27378352ce90a23e6e5e",
+    "apps/commerce/src/plugins/publication/publication.plugin.ts": "06a0ba050b25ba65e36a53ce14e2ccc6d02893cde0f148deddb0c0b4ff570b29",
+    "apps/commerce/src/plugins/publication/publication.service.ts": "02b8a6bf76a186395143944db4d958e22539cdeafb2118df1f6dab16ee38f5c6",
+    "apps/commerce/src/plugins/publication/site-document.ts": "8127d8364d79081254bc0cb9771514bdd103e9f356cc8bf41d5e92ad6ee1deaa",
+    "apps/commerce/src/plugins/publication/site.entity.ts": "06be1bffc585e787c54d9ce89ea05a943b54a0bb1e8dbb3bd2095ae9caf344b4",
+    "apps/commerce/src/plugins/publication/site.service.ts": "903b6379d56cd53fe691fd03607e15ffee98cbac22147d2de11d46a33375d7fc",
+    "apps/commerce/src/plugins/publication/migrations/1795982392540-SiteEntries.ts": "d5e6b0cd365aae2b223a108520337a13f2e75ffc59c34b3abfe11c5e7b4dce76",
+    "apps/dashboard/src/extensions/publication/index.tsx": "a299a4d4b284d38c8133cb60ec95e959c21643c244a944d5715f297159db996a",
+    "apps/dashboard/src/extensions/publication/site-editors.tsx": "27a30478866dade1b5983402af79a16df5a141d40480e877a9aa5dc21766af4f",
+    "apps/dashboard/src/extensions/publication/site-types.ts": "6b21b1a2b3ffd22823cf71cbebc7c1a9ec88083ff5d344f7f92f842bce57b46c",
+    "apps/dashboard/src/extensions/publication/site.tsx": "12bc61b70cb8570f59cdfc318c45bb91eb9cc91ddd10ed77696d0216b5ee6ff4",
+    "apps/dashboard/src/extensions/publication/style.css": "53c6fb74f4be000aa762e29d6e4990eaa68a42c1ce34cd9207d6d5990a07907c",
+    "apps/storefront/src/api.ts": "8e199669c59fed1436e8c7fc9031ed17fa3139b492e81ac4aadf0b8da97af22f",
+    "apps/storefront/src/checkout.ts": "a17f6f67a2048e87d394a91e54539a4bc7b21bbf6f050dc0c55782b496a1102a",
     "apps/storefront/src/html.ts": "45843c8e4d5cf3f3f655c79d07e97ad210f54b9ae0b9b90ff604f9676baf0b63",
-    "apps/storefront/src/preview.ts": "86e029c4a8d18fef6461c00f1374fcb634c15ac2b7f186c54fa85a2f3c8524b0",
-    "apps/storefront/src/server.ts": "66262f3f8ca8e8021acdce4505b7c85e039e06049f0b0769c3244c177eb7004c",
-    "apps/storefront/src/types.ts": "af00a268bae1ca914b9d56979829dfa2021bfc4781df65941eac4489626f9294",
-    "apps/storefront/src/view.ts": "b5564b8cc45b575238969d617a57665871d9318f7750d6b06f182a7f053a1df5",
-    "apps/storefront/src/theme/identity.ts": "fd837f1e4127eb2186b482fdd4fe8e480b1cbe4b2971a8d798fbc2984b52c2a8",
-    "apps/storefront/src/theme/labels.ts": "50e18ae6d0db717dcbb1b14cf53af719a6e5c1acf9d48f13707bac107869da93",
-    "apps/storefront/src/theme/manifest.json": "56259de0b25a82cd1b394ba7a816d5927086768474ca8971719f9238be24ad15",
-    "apps/storefront/src/theme/render.ts": "5542138e4a847be7895744c6a59c5827dd62ca43b4ab5e3fd195536a0164e9ad",
-    "apps/storefront/src/theme/theme.css": "c099771902193bf9d7fd58b30dbb4708732abd10f90361130768c5531a1ea7a8",
-    "infra/tests/s21/README.md": "bfffed1c32d917b3f83c63fd4afff79d39e94144033ce3377bb66fdbe6ed3fef",
+    "apps/storefront/src/preview.ts": "dee7830a537df67e0a49bcdf62559f683474cad892c29cd019e6e126c30085fb",
+    "apps/storefront/src/server.ts": "c730b5c6efcd6e2a7deeeacf5d76081ad9902bd40f2d940890400f9471f92095",
+    "apps/storefront/src/types.ts": "2853aeff3f86470f10c7af0050f0c6893c61fe6476c2a46379ceeb0930b38b36",
+    "apps/storefront/src/view.ts": "dabb73f74ab38a7058ba5e033c7a4197a5e1dd06172ac124085a34cfa4906b92",
+    "apps/storefront/src/theme/identity.ts": "eb1e34d869fdd8656b679bf2f0ed632801a151d5a45ee2be96dd76936929b52c",
+    "apps/storefront/src/theme/labels.ts": "e6c1b2a2cbe9637dc31c555243b3a65cee1607fd23c2923591f28404f1a8c249",
+    "apps/storefront/src/theme/manifest.json": "42013b9258f7482e888b776d552fe41ff8403d5bd10ccbb8f8bec0a14f0f0430",
+    "apps/storefront/src/theme/render.ts": "25a701257709c677adfccabd6861760d4c36c287ae60d5bce26c2813deeaf8e9",
+    "apps/storefront/src/theme/theme.css": "5cc064ccd204ffe8819414426b448e255fac678b7c14b441ee78880b5f8b46eb",
+    "infra/tests/s21/README.md": "2ee8ed397b19a29ba068bb3b231bdebae683559bf258909b824af3764ed64aa9",
+    "infra/tests/s21/browser-site.mjs": "3964bb1b1c40b119e5ab0f85ef05606bbe82f4c2dbaeefe026a9754daa3af1b7",
     "infra/tests/s21/browser.mjs": "04ab47055c2ac7f314722b97c758263b7ecca493cd185bd596541963a5fa5c1d",
-    "infra/tests/s21/harness.mjs": "0f513aa79fc994c5777672cfbe07e8facb21bb76163abfa5781f5a2a0154f85f",
-    "infra/tests/s21/server.cjs": "3d06f9a0a889cc55a268debc4a3763a57e8a7459e7042d4bde9b008c4c5f7dd0",
+    "infra/tests/s21/generate-migration.mjs": "30e4572becd4b611597f973c3aa0cf468acd115ebcb90dcdf37d61abdcb44e44",
+    "infra/tests/s21/harness.mjs": "fb0580c94a3b898407429f5e7b54b42649834fdd46938e98d3eb3b539afc9327",
+    "infra/tests/s21/server.cjs": "68a8b83e5cbbd91589b3fe2db7a6402fadef1752d9881602cbdb20fe196a7c58",
     "infra/tests/s21/tsconfig.json": "08bd3eb980e71a7c625c8d1e1232da883215b23f2d9d9a2b19a0c56448dac9ee",
-    "infra/tests/s21/vendure-config.ts": "af28a48a363ada694911a5333b8e92da20292dd90a4d2c2296f2ff72aa522050",
-    "infra/tests/s21/verify.mjs": "5d5f8448895b7b1f6c372dca62c1732557a008f55729fda3c77c987a91084560",
+    "infra/tests/s21/vendure-config.ts": "c2c0459dfa5ac5e55d5c837345779569e902f0f27a1c6ffd3418a43ee839e774",
+    "infra/tests/s21/verify.mjs": "2c3b2ce047d24b028731f70cbe1dfe4e5fa73e62207d99560011a115fc4a630a",
     "infra/tests/s21/vite.config.mts": "b5c4bb5b187d651807a75d88c5fb386af98ab0482de40e2893ea5a638bef4676"
   }
 }

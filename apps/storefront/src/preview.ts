@@ -1,14 +1,14 @@
 import { escape } from './html.ts';
 import type { ThemeIdentity } from './theme/identity.ts';
 import { renderContent } from './theme/render.ts';
-import type { PreviewPayload, View } from './types.ts';
+import type { Frame, PreviewPayload, View } from './types.ts';
 
 const time = (value: string) => new Intl.DateTimeFormat('fr-BE', { hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Brussels' }).format(new Date(value));
 
-function documentShell(theme: ThemeIdentity, title: string, body: string, attributes: Record<string, string>) {
+function documentShell(theme: ThemeIdentity, title: string, body: string, attributes: Record<string, string>, language = 'fr') {
   const data = Object.entries(attributes).map(([key, value]) => ` data-${key}="${escape(value)}"`).join('');
   return `<!doctype html>
-<html lang="fr">
+<html lang="${escape(language)}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,19 +35,22 @@ function chrome(payload: PreviewPayload, theme: ThemeIdentity, notices: string) 
   <div class="preview__line">
     <span class="preview__badge">Aperçu privé · non publié</span>
     <span>${escape(payload.channel.code)} · ${escape(payload.page.languageCode)} · ${escape(payload.channel.defaultCurrencyCode)}</span>
-    <span>/${escape(payload.page.slug)} · ${escape(versionLabel(payload))}</span>
+    <span>${payload.kind === 'article' ? 'Article' : 'Page'} /${escape(payload.page.slug)} · ${escape(versionLabel(payload))}</span>
     <span>Expire à ${escape(time(payload.expiresAt))}</span>
   </div>
   ${notices}
 </header>`;
 }
 
-function footer(payload: PreviewPayload, theme: ThemeIdentity) {
+function footer(payload: PreviewPayload, theme: ThemeIdentity, frame?: Frame) {
   const version = payload.version;
+  const sources = (frame?.sources ?? []).map(source => `<span class="preview__ref" data-source="${escape(source.label)}" data-source-version="${source.version}">${escape(source.label)} v${source.version} · ${source.state === 'draft' ? 'brouillon' : 'validée'} · ${escape(source.digest.slice(0, 19))}</span>`);
+  const media = payload.site.media.filter(item => item.version).map(item => `<span class="preview__ref" data-source="Média ${escape(item.entryId)}" data-source-version="${item.version}">Média #${escape(item.entryId)} v${item.version}</span>`);
   return `<footer class="footer">
   <span class="preview__ref">Thème ${escape(theme.id)}</span>
   ${version ? ` · <span class="preview__ref">Contenu ${escape(version.contentDigest.slice(0, 19))} · schéma ${escape(version.themeVersion)}</span>` : ''}
-  · Prix et stocks lus au catalogue à l’instant du rendu.
+  ${[...sources, ...media].map(item => ` · ${item}`).join('\n  ')}
+  · Prix et stocks lus au catalogue à l’instant du rendu. Les liens mènent aux adresses de la boutique publiée, inactives tant que rien n’est publié.
 </footer>`;
 }
 
@@ -67,9 +70,17 @@ export function renderView(view: View, theme: ThemeIdentity) {
 <p>Aucun rendu approximatif n’est produit.</p></section>`;
     return documentShell(theme, 'Thème incompatible', body, attributes);
   }
+  if (view.kind === 'untranslated') {
+    const language = payload.page.languageCode.toUpperCase();
+    const body = `${chrome(payload, theme, '')}<section class="state" role="alert"><h1>Traduction ${escape(language)} manquante</h1>
+<p>La version v${payload.version?.version ?? ''} de cet article n’a pas de texte en ${escape(language)}${view.available.length ? ` (langues présentes : ${escape(view.available.map(code => code.toUpperCase()).join(', '))})` : ''}.</p>
+<p>Aucun texte d’une autre langue n’est affiché à sa place. Ajoutez la traduction dans l’administration.</p></section>`;
+    return documentShell(theme, 'Traduction manquante', body, { ...attributes, state: 'untranslated' }, payload.page.languageCode);
+  }
   const notices = view.notices.map(notice => `<p class="notice notice--${notice.tone}" role="${notice.tone === 'info' ? 'status' : 'alert'}" data-notice="${notice.code}">${escape(notice.text)}</p>`).join('\n');
-  const title = payload.version!.document.title;
-  return documentShell(theme, `${title} · aperçu privé`, `${chrome(payload, theme, notices)}\n${renderContent(title, view.blocks, view.language)}\n${footer(payload, theme)}`, attributes);
+  return documentShell(theme, `${view.title} · aperçu privé`,
+    `${chrome(payload, theme, notices)}\n${renderContent(view.title, view.blocks, view.language, view.frame, view.article)}\n${footer(payload, theme, view.frame)}`,
+    { ...attributes, kind: payload.kind, language: view.language }, view.language);
 }
 
 export function renderState(theme: ThemeIdentity, state: string, title: string, lines: string[]) {
