@@ -4,6 +4,9 @@ import { Allow, Ctx, ID, Permission, PluginCommonModule, RequestContext, Vendure
 import gql from 'graphql-tag';
 import { ContentPlugin } from '../content/content.plugin';
 import { editContent, readContent } from '../content/permissions';
+import { OperationsPlugin } from '../operations/operations.plugin';
+import { PageEditProposal } from './edit.entity';
+import { EditService } from './edit.service';
 import { PUBLICATION_OPTIONS, PublicationOptions, PublicationService } from './publication.service';
 import { SiteArtifact, SitePublication, SitePublicationLeaseEvent, SitePublicationPointer } from './release.entity';
 import { publishSite, ReleaseService, ReleaseTarget } from './release.service';
@@ -69,6 +72,22 @@ export class ReleaseAdminResolver {
   rollbackSitePublication(@Ctx() ctx: RequestContext, @Args('input') input: ReleaseTarget & { publicationId: ID }) { return this.release.rollback(ctx, input); }
 }
 
+/** Conversational editing: requests need EditContent; approving and applying also need the S12 action rights. */
+@Resolver()
+export class EditAdminResolver {
+  constructor(private edits: EditService) {}
+  @Query() @Allow(readContent.Permission)
+  pageEditAssistant(@Ctx() ctx: RequestContext) { return this.edits.assistant(ctx); }
+  @Query() @Allow(readContent.Permission)
+  pageEditProposals(@Ctx() ctx: RequestContext, @Args('pageId') pageId: ID) { return this.edits.proposals(ctx, pageId); }
+  @Mutation() @Allow(editContent.Permission)
+  requestPageEdit(@Ctx() ctx: RequestContext, @Args('input') input: { pageId: ID; expectedRevision: number; instruction: string }) { return this.edits.request(ctx, input); }
+  @Mutation() @Allow(editContent.Permission)
+  declinePageEdit(@Ctx() ctx: RequestContext, @Args('proposalId') proposalId: ID) { return this.edits.decline(ctx, proposalId); }
+  @Mutation() @Allow(editContent.Permission)
+  approvePageEdit(@Ctx() ctx: RequestContext, @Args('input') input: { proposalId: ID; proposalDigest: string }) { return this.edits.approve(ctx, input); }
+}
+
 @Resolver()
 export class PublicationShopResolver {
   constructor(private service: PublicationService, private release: ReleaseService) {}
@@ -105,10 +124,10 @@ export class PublicationAuthorizeController {
 }
 
 @VendurePlugin({
-  imports: [PluginCommonModule, ContentPlugin],
-  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent, SiteArtifact, SitePublication, SitePublicationPointer, SitePublicationLeaseEvent],
+  imports: [PluginCommonModule, ContentPlugin, OperationsPlugin],
+  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent, SiteArtifact, SitePublication, SitePublicationPointer, SitePublicationLeaseEvent, PageEditProposal],
   controllers: [PublicationAuthorizeController],
-  providers: [PublicationService, SiteService, ReleaseService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
+  providers: [PublicationService, SiteService, ReleaseService, EditService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
   configuration: config => {
     config.authOptions.customPermissions.push(publishSite);
     return config;
@@ -155,7 +174,20 @@ export class PublicationAuthorizeController {
       input BuildSiteArtifactInput { expectedRevision: Int! fencingToken: Int! }
       input PublishSiteArtifactInput { artifactId: ID! expectedRevision: Int! fencingToken: Int! }
       input RollbackSitePublicationInput { publicationId: ID! expectedRevision: Int! fencingToken: Int! }
+      type PageEditProviderInfo { id: String! label: String! kind: String! billing: String! }
+      type PageEditAssistant { state: String! simulated: Boolean! message: String! provider: PageEditProviderInfo examples: [String!]! }
+      type PageEditProposal {
+        id: ID! createdAt: DateTime! updatedAt: DateTime! pageId: ID! sequence: Int! languageCode: String! instruction: String! authorId: String!
+        baseRevision: Int! baseHeadVersion: Int! baseDigest: String! document: JSON! proposedDigest: String! diff: JSON!
+        explanation: [String!]! unrecognized: [String!]! provider: PageEditProviderInfo! digest: String!
+        state: String! current: Boolean! actionId: String actionState: String approvalRef: String approvedBy: String approvedAt: DateTime
+        appliedVersion: Int evidenceRef: String errorCode: String settledAt: DateTime
+      }
+      input RequestPageEditInput { pageId: ID! expectedRevision: Int! instruction: String! }
+      input ApprovePageEditInput { proposalId: ID! proposalDigest: String! }
       extend type Query {
+        pageEditAssistant: PageEditAssistant!
+        pageEditProposals(pageId: ID!): [PageEditProposal!]!
         sitePublication: SitePublicationState!
         compareSiteArtifacts(toArtifactId: ID!, fromArtifactId: ID): SiteArtifactComparison!
         siteEntries(kind: String!, skip: Int, take: Int): SiteEntryList!
@@ -163,6 +195,9 @@ export class PublicationAuthorizeController {
         checkSiteDocument(kind: String!, document: JSON!, entryId: ID): SiteCheck!
       }
       extend type Mutation {
+        requestPageEdit(input: RequestPageEditInput!): PageEditProposal!
+        declinePageEdit(proposalId: ID!): PageEditProposal!
+        approvePageEdit(input: ApprovePageEditInput!): PageEditProposal!
         issueStorefrontPreview(pageId: ID!, version: Int!, expectedRevision: Int!): StorefrontPreviewGrant!
         issueArticlePreview(entryId: ID!, version: Int!, languageCode: String!, expectedRevision: Int!): StorefrontPreviewGrant!
         createSiteEntry(input: CreateSiteEntryInput!): SiteEntry!
@@ -179,7 +214,7 @@ export class PublicationAuthorizeController {
         rollbackSitePublication(input: RollbackSitePublicationInput!): SitePublicationState!
       }
     `,
-    resolvers: [PublicationAdminResolver, SiteAdminResolver, ReleaseAdminResolver],
+    resolvers: [PublicationAdminResolver, SiteAdminResolver, ReleaseAdminResolver, EditAdminResolver],
   },
   shopApiExtensions: {
     schema: gql`

@@ -5,6 +5,7 @@ import { IsNull } from 'typeorm';
 import { ContentService } from '../content/content.service';
 import { fail } from '../content/document';
 import { assertSecret, challengePattern, PreviewGrant, signBinding, signGrant, verifyBinding, verifyGrant } from './preview-grant';
+import type { PageEditProvider } from './edit-provider';
 import type { ArticleDocument } from './site-document';
 import { SiteService } from './site.service';
 
@@ -19,6 +20,10 @@ export interface PublicationOptions {
   /** Recipe seam: called once the switch is written but not committed, then once it is committed.
    * The interruption tests kill the process here; production leaves it unset. */
   onReleaseStep?: (step: 'before-commit' | 'after-commit') => void | Promise<void>;
+  /** Source of conversational edit proposals. Unset: the assistant reports that no provider is configured. */
+  editProvider?: PageEditProvider | null;
+  /** Recipe seam around the S12 execution of an approved edit; production leaves it unset. */
+  onEditStep?: (step: 'before-execute' | 'after-execute') => void | Promise<void>;
 }
 
 type LeaseState = 'none' | 'active' | 'expired';

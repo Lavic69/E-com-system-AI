@@ -2,6 +2,7 @@ import { api, Button, defineDashboardExtension, Page, PageTitle, Select, SelectC
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Detail, PageSummary, errorMessage as contentError, pageFields } from '../content/types';
+import { ConversationRoute } from './conversation';
 import { ReleaseRoute } from './release';
 import { SiteRoute } from './site';
 import { kinds, SiteKind } from './site-types';
@@ -134,6 +135,8 @@ defineDashboardExtension({
   routes: [
     { path: '/storefront', component: () => <Route />, navMenuItem: { sectionId: 'content', title: 'Rendu boutique', requiresPermission: ['ReadContent'] } },
     { path: '/storefront/$id', component: route => <Route id={route.useParams().id} /> },
+    { path: '/conversation', component: () => <ConversationRoute />, navMenuItem: { sectionId: 'content', title: 'Modifier par conversation', requiresPermission: ['ReadContent'] } },
+    { path: '/conversation/$id', component: route => <ConversationRoute id={route.useParams().id} /> },
     { path: '/publication', component: () => <ReleaseRoute />, navMenuItem: { sectionId: 'content', title: 'Publication', requiresPermission: ['ReadContent'] } },
     ...(['navigation', 'article', 'media', 'theme'] as SiteKind[]).flatMap(kind => [
       { path: `/site/${kind}`, component: () => <SiteRoute kind={kind} />, navMenuItem: { sectionId: 'content', title: kinds[kind].plural, requiresPermission: ['ReadContent'] } },

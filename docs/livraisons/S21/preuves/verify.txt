@@ -31,3 +31,18 @@ S21 : passed, 18/18
 ✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
 ✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
 S21c : passed, 13/13
+✓ Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts
+✓ Demande → proposition versionnée et diff ; la page n’est pas modifiée
+✓ Approbation liée au contenu exact : empreinte fausse, proposition remplacée, proposition figée en base
+✓ Approbation → action S12 → nouvelle version, visible dans le rendu privé, avec sa trace
+✓ Approbation rejouée et approbations simultanées : une seule action, une seule version
+✓ Page modifiée par un autre éditeur après la proposition : application refusée, rien n’est écrasé
+✓ Droits : refus serveur sans permission, hors canal et anonyme ; rien n’est écrit
+✓ Demande non comprise : rien n’est enregistré ; demande partielle : la partie ignorée est affichée
+✓ Interruption après l’approbation, avant l’exécution S12 : reprise, une seule version
+✓ Interruption dans la transaction S12, version S11 écrite non validée : annulée, reprise, une seule version
+✓ Interruption après l’exécution S12 : version présente une fois, la reprise ne la recrée pas
+✓ Approuvée puis page modifiée avant l’exécution (bail expiré, autre éditeur) : action bloquée, rien n’est écrasé
+✓ Fournisseur payant : détecté et refusé avant tout appel
+✓ Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible
+S21d : passed, 14/14

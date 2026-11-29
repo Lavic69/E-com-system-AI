@@ -1,9 +1,12 @@
 import { dummyPaymentHandler, TransactionalConnection, VendureConfig } from '@vendure/core';
 import { hkdfSync } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
 import path from 'node:path';
 import { config as integrated } from '../../../apps/commerce/src/vendure-config';
 import { ContentPlugin } from '../../../apps/commerce/src/plugins/content/content.plugin';
 import { fail } from '../../../apps/commerce/src/plugins/content/document';
+import { OperationsPlugin } from '../../../apps/commerce/src/plugins/operations/operations.plugin';
+import { PageEditProvider, SimulatedPageEditProvider } from '../../../apps/commerce/src/plugins/publication/edit-provider';
 import { PublicationPlugin } from '../../../apps/commerce/src/plugins/publication/publication.plugin';
 import { readSession } from '../../../apps/commerce/src/runtime';
 
@@ -27,6 +30,27 @@ ContentPlugin.protection = {
   },
 };
 
+// Edit provider of the recipe, chosen by S21_EDIT_PROVIDER: `simulated` (default), `none`, or `paid`. The paid one is a
+// recipe stand-in that only writes to S21_PROVIDER_CALL_LOG when called: the test proves it is refused before any call.
+const killAt = (step: string) => { if (process.env.S21_KILL_AT === step) process.kill(process.pid, 'SIGKILL'); };
+class RecipePaidProvider implements PageEditProvider {
+  readonly id = 'recette-fournisseur-payant'; readonly label = 'Fournisseur payant fictif (recette)';
+  readonly kind = 'model' as const; readonly billing = 'paid' as const;
+  availability() { return { available: true } as const; }
+  async propose(): Promise<never> {
+    if (process.env.S21_PROVIDER_CALL_LOG) appendFileSync(process.env.S21_PROVIDER_CALL_LOG, `${new Date().toISOString()} called\n`);
+    throw new Error('RECIPE_PAID_PROVIDER_CALLED');
+  }
+}
+const editProvider = process.env.S21_EDIT_PROVIDER === 'none' ? null
+  : process.env.S21_EDIT_PROVIDER === 'paid' ? new RecipePaidProvider() : new SimulatedPageEditProvider();
+// Interruption inside the S12 transaction: the S11 version is written by the adapter, the transaction not committed.
+for (const adapter of OperationsPlugin.options.adapters) {
+  if (adapter.kind !== 'content-page' || !adapter.apply) continue;
+  const apply = adapter.apply.bind(adapter);
+  adapter.apply = async (...args) => { const evidence = await apply(...args); killAt('edit-apply'); return evidence; };
+}
+
 export const config: VendureConfig = {
   ...integrated,
   // Vendure's dummy handler, no provider: it creates real local orders and payments for the rollback comparison.
@@ -38,6 +62,9 @@ export const config: VendureConfig = {
   plugins: [...(integrated.plugins ?? []), PublicationPlugin.init({
     previewSecret, storefrontUrl,
     // Interruption tests: the process is killed once the switch is written but not committed, or right after its commit.
-    onReleaseStep: step => { if (process.env.S21_KILL_AT === step) process.kill(process.pid, 'SIGKILL'); },
+    onReleaseStep: killAt,
+    editProvider,
+    // Conversational edit: killed once the approval is committed (before the S12 execution) or right after it.
+    onEditStep: step => killAt(`edit-${step}`),
   })],
 };

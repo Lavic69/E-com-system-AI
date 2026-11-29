@@ -1,4 +1,3 @@
-npm run test:s11 — 19 cas réussis, code de sortie 0 (S21c)
 ✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
 ✓ Création et relecture d’une page brouillon
 ✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
@@ -18,3 +17,4 @@ npm run test:s11 — 19 cas réussis, code de sortie 0 (S21c)
 ✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
 ✓ Journal durable des acquisitions, renouvellement et libérations
 ✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
+S11 : 19 cas réussis, sortie 0
