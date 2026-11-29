@@ -2,6 +2,8 @@ import { api, Button, defineDashboardExtension, Page, PageTitle, Select, SelectC
 import { useQuery } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
 import { Detail, PageSummary, errorMessage as contentError, pageFields } from '../content/types';
+import { SiteRoute } from './site';
+import { kinds, SiteKind } from './site-types';
 import './style.css';
 
 interface Grant { grantId: string; url: string; expiresAt: string; version: number; revision: number }
@@ -131,5 +133,9 @@ defineDashboardExtension({
   routes: [
     { path: '/storefront', component: () => <Route />, navMenuItem: { sectionId: 'content', title: 'Rendu boutique', requiresPermission: ['ReadContent'] } },
     { path: '/storefront/$id', component: route => <Route id={route.useParams().id} /> },
+    ...(['navigation', 'article', 'media', 'theme'] as SiteKind[]).flatMap(kind => [
+      { path: `/site/${kind}`, component: () => <SiteRoute kind={kind} />, navMenuItem: { sectionId: 'content', title: kinds[kind].plural, requiresPermission: ['ReadContent'] } },
+      { path: `/site/${kind}/$id`, component: (route: { useParams: () => { id: string } }) => <SiteRoute kind={kind} id={route.useParams().id} /> },
+    ]),
   ],
 });

@@ -1,0 +1,365 @@
+{
+  "startedAt": "2026-11-29T20:15:11.006Z",
+  "browser": "Chromium isolé (Playwright)",
+  "status": "passed",
+  "captures": [
+    {
+      "name": "dashboard-media-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-media-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-media-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-media-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-traduction-manquante-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-traduction-manquante-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-article-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-lien-casse-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-lien-casse-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-conflit-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-navigation-conflit-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-theme-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-theme-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-theme-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-theme-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-navigation-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-navigation-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-article-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-article-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-article-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-article-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-media-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-media-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-theme-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "dashboard-liste-theme-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-fr-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-fr-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-fr-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-fr-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-en-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-en-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-en-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-page-en-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-fr-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-fr-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-fr-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-fr-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-en-1440.png",
+      "width": 1440,
+      "height": 900,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-en-1024.png",
+      "width": 1024,
+      "height": 768,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-en-390.png",
+      "width": 390,
+      "height": 844,
+      "overflow": 0
+    },
+    {
+      "name": "storefront-article-en-360.png",
+      "width": 360,
+      "height": 800,
+      "overflow": 0
+    }
+  ],
+  "cases": [
+    "Connexion et canal Belgique",
+    "Média créé puis modifié depuis l’administration",
+    "Article créé en français, traduction anglaise signalée puis ajoutée, rendus FR et EN",
+    "Navigation créée puis modifiée, lien cassé signalé avant enregistrement",
+    "Navigation : conflit avec un autre éditeur, rien n’est écrasé",
+    "Réglages du thème créés puis modifiés, rendu autour d’une page",
+    "Listes navigation, blog, médias et thème",
+    "Storefront : page FR avec navigation, logo et pied de page, quatre dimensions",
+    "Storefront : page EN, quatre dimensions",
+    "Storefront : article FR et EN, quatre dimensions"
+  ],
+  "pageErrors": [],
+  "versions": {
+    "navigation": [
+      {
+        "handle": "principale",
+        "version": 1,
+        "state": "draft"
+      },
+      {
+        "handle": "principale",
+        "version": 2,
+        "state": "validated"
+      },
+      {
+        "handle": "principale",
+        "version": 3,
+        "state": "validated"
+      }
+    ],
+    "article": [
+      {
+        "handle": "carafe-soufflee-1",
+        "version": 1,
+        "state": "draft"
+      },
+      {
+        "handle": "carafe-soufflee-1",
+        "version": 2,
+        "state": "validated"
+      }
+    ],
+    "media": [
+      {
+        "handle": "photo-carafe-1",
+        "version": 1,
+        "state": "draft"
+      },
+      {
+        "handle": "photo-carafe-1",
+        "version": 2,
+        "state": "validated"
+      }
+    ],
+    "theme": [
+      {
+        "handle": "boutique",
+        "version": 1,
+        "state": "draft"
+      },
+      {
+        "handle": "boutique",
+        "version": 2,
+        "state": "validated"
+      }
+    ]
+  },
+  "portsFreed": true,
+  "finishedAt": "2026-11-29T20:15:52.410Z"
+}

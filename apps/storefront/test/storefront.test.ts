@@ -11,19 +11,21 @@ const product: ShopProduct = { id: '7', name: 'Carafe <verre>', slug: 'carafe', 
   variants: [{ id: '9', name: 'Carafe', sku: 'C-1', priceWithTax: 1290, currencyCode: 'EUR', stockLevel: 'IN_STOCK' }] };
 function payload(overrides: Partial<PreviewPayload> = {}): PreviewPayload {
   return {
-    state: 'ready', grantId: 'a'.repeat(32), expiresAt: new Date(Date.now() + 60000).toISOString(), issuedRevision: 2,
+    state: 'ready', kind: 'page', grantId: 'a'.repeat(32), expiresAt: new Date(Date.now() + 60000).toISOString(), issuedRevision: 2,
     page: { id: '1', slug: 'accueil', languageCode: 'fr', title: 'Accueil', revision: 2, headVersion: 2, selectedVersion: null },
     lease: { state: 'active', expiresAt: null }, channel: { code: 'Belgique', token: 't', defaultLanguageCode: 'fr', defaultCurrencyCode: 'EUR' },
     version: { version: 2, state: 'draft', contentDigest: `sha256:${'0'.repeat(64)}`, themeVersion: 'local-preview-1', validatedAt: null, head: true, selected: false,
       document: { title: 'Accueil', blocks: [{ id: 'intro', type: 'text', text: '<script>alert(1)</script>' }, { id: 'p', type: 'product', productId: '7' }] } },
-    references: [{ blockId: 'p', kind: 'product', id: '7', state: 'present' }], assets: [], ...overrides,
+    references: [{ blockId: 'p', kind: 'product', id: '7', state: 'present' }], assets: [],
+    site: { languageCode: 'fr', languages: ['fr'], navigation: null, theme: null, media: [] }, ...overrides,
   };
 }
 
 test('identité de thème stable et rattachée aux fichiers de rendu', () => {
-  assert.match(theme.id, /^boutique@1\.0\.0\+sha256:[0-9a-f]{16}$/);
+  assert.match(theme.id, /^boutique@1\.1\.0\+sha256:[0-9a-f]{16}$/);
   assert.equal(loadTheme().id, theme.id);
-  assert.deepEqual(theme.contentSchemas, ['local-preview-1']);
+  assert.deepEqual(theme.contentSchemas, ['local-preview-1', 'site-article-1']);
+  assert.deepEqual(theme.settingsSchemas, ['site-theme-1']);
 });
 
 test('prix et stock viennent du produit lu, le texte est échappé', () => {
@@ -100,4 +102,77 @@ test('le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé 
     const expired = `sfp1.${Buffer.from(JSON.stringify({ id, expiresAt: 1 })).toString('base64url')}.${'A'.repeat(43)}`;
     assert.equal((await fetch(`${base}/apercu?grant=${expired}`, { redirect: 'manual' })).status, 410);
   } finally { await new Promise(resolve => server.close(resolve)); }
+});
+
+const digest = `sha256:${'1'.repeat(64)}`;
+const site = (overrides: Partial<PreviewPayload['site']> = {}): PreviewPayload['site'] => ({
+  languageCode: 'fr', languages: ['fr', 'en'],
+  navigation: { entryId: '3', version: 4, state: 'draft', contentDigest: digest, items: [
+    { id: 'table', label: 'Notre table', targetType: 'page', state: 'ok', href: '/fr/notre-table' },
+    { id: 'journal', label: 'Journal', targetType: 'article', state: 'untranslated', href: null },
+    { id: 'bol', label: 'Bol', targetType: 'product', state: 'broken', href: null },
+  ] },
+  theme: { entryId: '5', version: 2, state: 'validated', contentDigest: digest, schema: 'site-theme-1', accent: 'foret', font: 'serif', footer: 'Atelier à Namur.', logoMediaId: '8' },
+  media: [{ entryId: '8', version: 3, state: 'present', alt: 'Logo <atelier>', caption: '', asset: { preview: 'http://api/assets/logo.png', width: 200, height: 80 } }],
+  ...overrides,
+});
+
+test('cadre : navigation, réglages du thème et logo lus de leurs propres versions', () => {
+  const html = renderView(buildView(payload({ site: site() }), new Map([['7', product]]), theme), theme);
+  assert.match(html, /<nav class="shop__nav" aria-label="Navigation principale">/);
+  assert.match(html, /<a href="\/fr\/notre-table" data-link="table">Notre table<\/a>/);
+  assert.doesNotMatch(html, /data-link="journal"|data-link="bol"/, 'liens cassés ou non traduits non affichés');
+  assert.match(html, /data-notice="link-broken"/);
+  assert.match(html, /data-notice="translation-missing"/);
+  assert.match(html, /shop--accent-foret shop--font-serif/);
+  assert.match(html, /alt="Logo &lt;atelier&gt;"/);
+  assert.match(html, /Atelier à Namur\./);
+  assert.match(html, /data-source="Navigation" data-source-version="4"/);
+  assert.match(html, /data-source="Réglages du thème" data-source-version="2"/);
+  assert.match(html, /data-source="Média 8" data-source-version="3"/);
+});
+
+test('réglage inconnu du thème : présentation par défaut et avertissement', () => {
+  const settings = { ...site().theme!, accent: 'fluo' };
+  const html = renderView(buildView(payload({ site: site({ theme: settings }) }), new Map(), theme), theme);
+  assert.match(html, /shop--accent-encre/);
+  assert.match(html, /data-notice="theme-settings-unknown"/);
+});
+
+const articlePayload = (language: string, translations: Record<string, unknown>) => payload({
+  kind: 'article', page: { id: '9', slug: 'carafe', languageCode: language, title: 'Carafe', revision: 2, headVersion: 2, selectedVersion: null },
+  version: { version: 2, state: 'draft', contentDigest: digest, themeVersion: 'site-article-1', validatedAt: null, head: true, selected: false,
+    document: { coverMediaId: '8', translations } as never },
+  references: [{ blockId: 'p', kind: 'product', id: '7', state: 'present' }],
+  site: site({ languageCode: language, media: [...site().media, { entryId: '11', version: 1, state: 'untranslated', alt: null, caption: null, asset: { preview: 'x', width: 1, height: 1 } }] }),
+});
+const fr = { slug: 'carafe', title: 'Une carafe <neuve>', summary: 'Soufflée à la main.', blocks: [
+  { id: 't', type: 'text', text: 'Premier tirage.' }, { id: 'm', type: 'media', mediaId: '11' }, { id: 'p', type: 'product', productId: '7' }] };
+
+test('article : traduction de la langue demandée, couverture, média non traduit signalé, prix lus au catalogue', () => {
+  const html = renderView(buildView(articlePayload('fr', { fr }), new Map([['7', product]]), theme), theme);
+  assert.match(html, /<html lang="fr">/);
+  assert.match(html, /data-kind="article"/);
+  assert.match(html, /Une carafe &lt;neuve&gt;/);
+  assert.match(html, /Soufflée à la main\./);
+  assert.match(html, /data-block="cover"/);
+  assert.match(html, /data-block="m" data-state="untranslated"/);
+  assert.match(html, /12,90\s€/u);
+  assert.match(html, /Article sans traduction EN/);
+});
+
+test('article sans traduction dans la langue demandée : aucun texte d’une autre langue', () => {
+  const view = buildView(articlePayload('en', { fr }), new Map([['7', product]]), theme);
+  assert.equal(view.kind, 'untranslated');
+  const html = renderView(view, theme);
+  assert.match(html, /data-state="untranslated"/);
+  assert.match(html, /Traduction EN manquante/);
+  assert.doesNotMatch(html, /Premier tirage|carafe &lt;neuve/);
+});
+
+test('aucun achat simulé : le bloc produit annonce l’achat désactivé, sans panier ni commande', () => {
+  const html = renderView(buildView(payload(), new Map([['7', product]]), theme), theme);
+  assert.match(html, /data-checkout="preview-disabled"/);
+  assert.match(html, /Achat désactivé dans l’aperçu privé\./);
+  assert.doesNotMatch(html, /<form|<button|panier ajouté|commande confirmée|order/i);
 });

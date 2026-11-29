@@ -10,4 +10,10 @@
 ✓ Bail expiré : rendu exact avec état explicite, écriture refusée par S11
 ✓ Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché
 ✓ API commerce injoignable : état lisible, aucun prix
-S21 : passed, 12/12
+✓ S21b — langues du canal Belgique : fr et en, pages S11 dans chaque langue
+✓ S21b — média, article, navigation et réglages du thème créés puis modifiés, avec leur historique
+✓ S21b — rendu privé en fr et en : navigation, thème, logo et article, chacun depuis sa version
+✓ S21b — deux éditeurs sur la même navigation : le second reçoit un conflit, rien n’est écrasé
+✓ S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture
+✓ S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié
+S21 : passed, 18/18
