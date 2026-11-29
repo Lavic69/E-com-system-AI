@@ -25,7 +25,7 @@ Total d'une commande = quantité × prix unitaire + livraison.
 
 ## Phase 1
 
-Événements reçus : A, B, D et E complets ; C autorisée ; G passée, avec un règlement annoncé alors que Vendure ne connaît qu'une autorisation ; aucun événement pour F.
+Événements reçus : A, B, D et E complets ; C autorisée, avec un règlement annoncé à la séquence attendue alors que Vendure ne connaît qu'une autorisation (aucun revenu compté) ; G passée, avec un règlement annoncé hors séquence dans la même situation ; aucun événement pour F.
 
 Projection attendue :
 
@@ -47,7 +47,7 @@ Vendure, source de référence :
 
 ## État final
 
-C et G sont réglées dans Vendure. L'événement de règlement de C arrive ; celui de G, resté en attente, est rejoué par le rapprochement ; les événements de F sont reçus.
+C et G sont réglées dans Vendure. Les événements de règlement de C et de G, restés en attente, sont rejoués par le rapprochement ; les événements de F sont reçus.
 
 | Marché | Commandes | Montant commandé | Encaissé | Autorisé en attente | Entièrement réglées |
 |---|---:|---|---|---:|---:|

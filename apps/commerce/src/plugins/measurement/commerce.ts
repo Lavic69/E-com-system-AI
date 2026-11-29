@@ -82,6 +82,8 @@ export interface ProjectionContext {
   operations: OperationsOptions;
   measurement: MeasurementOptions;
   notes: Note[];
+  // Posé par apply quand Vendure ne confirme pas l'événement : la réception doit rester rejouable.
+  unconfirmed?: boolean;
 }
 
 // Écrit les faits depuis Vendure, jamais depuis la charge de l'événement. L'événement déclenche la
@@ -171,8 +173,9 @@ export function commerceConsumer(context: ProjectionContext): Consumer {
     id: COMMERCE_CONSUMER,
     accepts: (event) => COMMERCE_TYPES.has(event.type) && sourceOf(context.measurement, event) !== undefined,
     validatePayload: validCommercePayload,
+    // Le contrat S12 d'apply ne retourne rien : le refus de l'autorité est signalé par le contexte.
     async apply(manager, event) {
-      await projectFromAuthority(manager, context, event);
+      if ((await projectFromAuthority(manager, context, event)) === null) context.unconfirmed = true;
     },
     // Trou de séquence ou source sans séquence : la lecture de Vendure fait foi.
     reconcile: (manager, event) => projectFromAuthority(manager, context, event),

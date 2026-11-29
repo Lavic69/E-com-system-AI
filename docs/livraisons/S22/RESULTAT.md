@@ -8,7 +8,7 @@
 | branche | `timon/task/8934cddd-6670-47d0-890a-b0f424ead7ef` (branche de tâche ; la fiche prévoyait `feat/s22-mesure`) |
 | base_sha | `f861ebe9acc091ef33d3ff4f6a3d1c1ca03a2257`, fusion de la PR #1, identique à `.local-coordination/v2-base.json` |
 | répertoire | worktree de la tâche, `~/.timon/worktrees/8934cddd-…` |
-| commits | `c65ea506aa953cefd823be94779d6949f21e4ba7` (code, tests, jeu de calcul, preuves), puis le commit de ce compte rendu |
+| commits | `c65ea506aa953cefd823be94779d6949f21e4ba7` (code, tests, jeu de calcul, preuves), `63ac6d886d64d07a7f78a404e15339fe085fc8d8` (compte rendu), puis le commit de correction de l'itération 2 (événement en avance rejouable) |
 | push | Non effectué |
 | destination_integration | Intégration G2, par l'intégrateur |
 | état | Livré. Pas « intégré et vérifié » : S20 et S21 sont simulés |
@@ -20,6 +20,7 @@
 - **Ventes.** Un consommateur stable, `measurement-commerce-v1`, reçoit `commerce.order.placed` et `commerce.payment.observed` par `receiveEvent`. La réception, la projection et les anomalies partagent une transaction.
 - **Source de référence.** Les faits sont écrits depuis la commande et le paiement Vendure relus dans la transaction. L'événement déclenche la lecture et doit s'accorder avec elle sur le marché, la devise, le montant et l'état. Sinon rien n'est écrit et l'écart est consigné.
 - **États de collecte.** `absent`, `inconsistent`, `late`, `incomplete`, `current` pour la collecte ; `zero_observed` ou `observed` pour une valeur sans réserve. Une collecte absente ne donne aucune valeur.
+- **Événement non confirmé.** Un événement que Vendure ne confirme pas (règlement annoncé en avance, montant ou marché discordant) n'écrit aucun fait et reste `needs_reconciliation` ou `gap`, jamais `applied`, quelle que soit sa séquence.
 - **Rapprochement.** Lecture qui compare la projection aux commandes Vendure du marché, et mutation qui rejoue les événements en attente puis consigne les écarts restants.
 - **Reconstruction.** Une projection (ventes ou tunnel) est effacée et reconstruite dans une transaction depuis les réceptions conservées.
 
@@ -28,7 +29,7 @@
 | Critère | Résultat |
 |---|---|
 | Jeu de calcul manuel égal aux projections, par marché et par devise | Vérifié en deux phases : [JEU_DE_CALCUL.md](JEU_DE_CALCUL.md), [jeu-de-calcul.json](jeu-de-calcul.json), [chiffres observés](preuves/chiffres.json). Les mêmes valeurs sont relues par l'API native de Vendure |
-| Doublon, conflit, désordre, trou, événement ancien | Vérifié : aucun double revenu, aucune rétrogradation, anomalie visible dans `measurementCollection` |
+| Doublon, conflit, désordre, trou, événement ancien | Vérifié : aucun double revenu, aucune rétrogradation, anomalie visible dans `measurementCollection`. Un règlement annoncé avant Vendure, hors séquence ou à la séquence attendue, reste en attente puis est repris par le rapprochement |
 | Reprise après redémarrage et reconstruction sans écart | Vérifié : processus tué entre réception et accusé, redémarrage de PostgreSQL, de l'API et de la remise, rejeu complet du journal, reconstruction des deux projections |
 | Zéro observé, collecte absente, retard, période incomplète distincts | Vérifié dans l'API. Le retard et la couverture d'une période close sont obtenus en vieillissant deux dates en base (simulation, voir plus bas) |
 
@@ -97,7 +98,7 @@ Les réponses sont en JSON, comme pour S12. `measurementSales` retourne `scope`,
 |---|---|
 | `npm run typecheck` | Réussi, serveur et Dashboard : [typecheck.txt](preuves/typecheck.txt) |
 | `npm run build` | Réussi. Lancé avec `ECOM_SESSION_FILE` pointant sur la session de test, faute de session `v0-s00-a` dans le worktree. Avertissement habituel sur la taille du bundle : [build.txt](preuves/build.txt) |
-| `node --test infra/tests/s22/measurement.test.mjs` | **16/16 scénarios**, API 4103 et PostgreSQL 5543 : [tests.tap](preuves/tests.tap) |
+| `node --test infra/tests/s22/measurement.test.mjs` | **17/17 scénarios** (18 tests avec l'enveloppe), API 4103 et PostgreSQL 5543 : [tests.tap](preuves/tests.tap) |
 | `npm run test:s12` | **17/17** : [s12.txt](preuves/s12.txt) |
 | `npm run test:contracts` | **81/81** : [contracts.txt](preuves/contracts.txt) |
 
@@ -111,6 +112,7 @@ Ce que les scénarios exercent :
 - Source sans séquence, même clé avec un autre montant, montant différent de Vendure, paiement présenté dans un autre marché, événement navigateur annonçant un règlement, version de charge inconnue, source non enregistrée, même clé locale venant d'un autre compte.
 - Provenance : événement absent du journal de sortie, événement modifié après écriture.
 - Trou : règlement annoncé avant que Vendure le confirme, puis rejoué par le rapprochement après le vrai règlement.
+- En avance, dans l'ordre (itération 2) : commande C, autorisation reçue en séquence 1, règlement reçu en séquence 2 alors que Vendure expose `Authorized`. La réception vaut `needs_reconciliation`, aucun règlement n'est écrit, l'anomalie est visible, une nouvelle remise ne change rien. Après le règlement dans Vendure, `reconcileMeasurement` rejoue l'événement sans nouvel envoi ni reconstruction : un seul fait `Settled`, anomalies closes, projection égale à l'autorité ; rejouer la remise donne `duplicate`.
 - Reprise : `SIGKILL` après validation de la réception et avant l'accusé.
 
 ## Raccordements G2
@@ -122,6 +124,7 @@ Ce que les scénarios exercent :
 5. **Manifeste racine.** Ajouter `"test:s22": "node --test infra/tests/s22/measurement.test.mjs"` et l'inclure dans `test:all`. Ajouter `S22: 'v2'` à `infra/dev/session.mjs` ; d'ici là le test construit lui-même sa session `v2-s22-c`.
 6. **Rôles.** Attribuer `ReadMeasurement` et `ManageMeasurement` aux rôles concernés, par canal.
 7. **S22b.** Les vues lisent les cinq requêtes ci-dessus. Changer de marché passe par le canal actif du Dashboard.
+8. **S12, contrat du consommateur (proposition).** Permettre à `Consumer.apply` de signaler un refus (retour `false` ou `null`) pour que `receiveEvent` laisse lui-même la réception en `needs_reconciliation` sans avancer le curseur. `MeasurementService.defer` et sa copie de la clé de curseur pourront alors être supprimés. `journal.ts` appartient à S12 : non modifié ici.
 
 Aucun fichier partagé n'est modifié par ce lot. Aucune nouvelle dépendance.
 
@@ -140,8 +143,9 @@ Aucun fichier partagé n'est modifié par ce lot. Aucune nouvelle dépendance.
 - **Faux trafic.** La collecte publique accepte tout appelant. Seul le plafond par session borne l'abus ; il n'y a pas de limitation de débit globale.
 - **Anomalies sans jour.** Une anomalie de vente sans date connue rend toutes les périodes du marché incohérentes jusqu'à sa résolution ou son acquittement.
 - **Pas de rattrapage silencieux.** Une commande Vendure sans événement reste absente de la projection et apparaît comme écart. Le rapprochement ne crée aucun fait de lui-même.
-- **Événement en avance reçu dans l'ordre.** Un règlement annoncé à la bonne séquence mais pas encore confirmé par Vendure est noté sans fait ; seule une reconstruction le reprend. Le cas reçu hors séquence est repris par le rapprochement.
-- **Reconstruction.** Elle porte sur toute la boutique et relit Vendure tel qu'il est au moment du rejeu. Les colonnes de provenance d'un fait (`event_id`, `source_module`) peuvent désigner un autre événement de la même commande ; les chiffres ne changent pas.
+- **Refus de l'autorité à la séquence attendue.** Le contrat `Consumer.apply` de S12 ne sait pas refuser : le journal marque `applied` et avance le curseur. Le module corrige donc lui-même, dans la transaction de réception, le statut de `s12_inbox` et de `s12_reception` (`needs_reconciliation`) et ramène le curseur de l'agrégat (`MeasurementService.defer`). Cela écrit dans trois tables de S12 et reprend la formule de clé de curseur de `journal.ts` ; le scénario « en avance, dans l'ordre » échoue si elle diverge. Voir le raccordement 8.
+- **Remise acquittée.** Un événement en attente est acquitté dans le journal de sortie comme un trou : il est conservé dans `s12_inbox` et c'est `reconcileMeasurement` qui le rejoue (500 événements en attente au plus par appel et par marché). Rien ne le rejoue automatiquement : il faut lancer le rapprochement, à la main ou par une tâche périodique à décider en G2.
+- **Reconstruction.** Elle ne rejoue pas les événements en attente (`gap`, `needs_reconciliation`) : ils relèvent du rapprochement. Elle porte sur toute la boutique et relit Vendure tel qu'il est au moment du rejeu. Les colonnes de provenance d'un fait (`event_id`, `source_module`) peuvent désigner un autre événement de la même commande ; les chiffres ne changent pas.
 - **Annulation et remboursement.** Un paiement réglé puis annulé dans Vendure n'est pas rétrogradé : il ressort comme écart au rapprochement. Remboursements, coûts publicitaires, commissions, marge et ROAS sont hors lot.
 - **Volume.** Le rapprochement refuse une période de plus de 5 000 commandes. Aucune purge des réceptions de navigation n'est prévue. Aucun essai de charge.
 - **Non testé.** Application de la migration sur une copie de G1, parcours avec la boucle `PlatformPlugin`, vraie source S20, vrai site S21, interface. Aucune validation UI : ce lot n'a pas d'écran.

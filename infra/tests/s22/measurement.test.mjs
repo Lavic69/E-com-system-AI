@@ -390,6 +390,26 @@ test('S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL ré
     assert.equal((await anomalies(be, 'event_gap')).length, 1);
   });
 
+  await t.test('En avance, dans l’ordre : règlement à la séquence attendue avant Vendure, réception rejouable', async () => {
+    const { C } = orders;
+    // C : commande et autorisation déjà reçues (séquence 1). Vendure ne connaît encore qu'une autorisation.
+    const before = (await anomalies(be, 'event_needs_reconciliation')).length;
+    const early = paymentEvent(C, 'settled');
+    assert.equal(early.sequence, 2);
+    assert.deepEqual(await emit(early), ['needs_reconciliation']);
+    // Aucun revenu, et la réception n'est pas tenue pour appliquée : le rapprochement saura la reprendre.
+    assert.deepEqual(await sql('SELECT rank FROM s22_payment_fact WHERE payment_id=$1', [C.paymentId]), [{ rank: 1 }]);
+    assert.deepEqual(await sql("SELECT status FROM s12_inbox WHERE document->>'eventId'=$1", [early.eventId]), [{ status: 'needs_reconciliation' }]);
+    assert.equal((await anomalies(be, 'event_needs_reconciliation')).length, before + 1);
+    const ahead = (await anomalies(be, 'authority_mismatch')).filter((a) => a.detail.code === 'AHEAD_OF_AUTHORITY' && a.detail.aggregateId === C.paymentId);
+    assert.equal(ahead.length, 1);
+    // Une nouvelle remise ne force rien et ne multiplie pas les anomalies.
+    assert.deepEqual(await redeliver(early), ['needs_reconciliation']);
+    assert.deepEqual(await sql('SELECT rank FROM s22_payment_fact WHERE payment_id=$1', [C.paymentId]), [{ rank: 1 }]);
+    assert.equal((await anomalies(be, 'event_needs_reconciliation')).length, before + 1);
+    orders.C.earlySettled = early;
+  });
+
   await t.test('Jeu de calcul, phase 1 : projection, Vendure et écart attendu', async () => {
     const expected = calc.expected.phase1;
     for (const key of ['be', 'us']) {
@@ -413,7 +433,9 @@ test('S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL ré
     // La lecture de rapprochement ne consigne rien ; la mutation rend l'écart visible dans l'état de collecte.
     assert.equal((await anomalies(be, 'reconciliation_missing_in_projection')).length, 0);
     const report = (await be.client.query('mutation($from:String!,$to:String!){reconcileMeasurement(from:$from,to:$to)}', window())).reconcileMeasurement;
-    assert.deepEqual(report.retried, { gap: 1, needs_reconciliation: 1 });
+    // Vendure n'a pas bougé : les trois événements en attente (G, C et le paiement présenté au mauvais marché) le restent.
+    assert.deepEqual(report.retried, { gap: 1, needs_reconciliation: 2 });
+    assert.deepEqual(await sql('SELECT rank FROM s22_payment_fact WHERE payment_id=$1', [orders.C.paymentId]), [{ rank: 1 }]);
     assert.equal((await anomalies(be, 'reconciliation_missing_in_projection')).length, 1);
     const funnel = await read('measurementFunnel', be);
     assert.deepEqual(funnel.steps.slice(4).map((s) => [s.metric, s.value]), [['sales.orders_placed', 4], ['sales.orders_settled', 2]]);
@@ -446,12 +468,27 @@ test('S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL ré
       const { settlePayment } = await be.client.query('mutation($id:ID!){settlePayment(id:$id){__typename ... on Payment{state} ... on ErrorResult{errorCode}}}', { id: order.paymentId });
       assert.equal(settlePayment.state, 'Settled');
     }
-    assert.deepEqual(await emit(paymentEvent(C, 'settled')), ['applied']);
-    // G : le règlement annoncé trop tôt est rejoué contre Vendure par le rapprochement.
+    // Avant le rapprochement, la projection ignore encore les deux règlements : l'écart est mesurable.
+    const pending = await read('measurementReconciliation', be);
+    assert.deepEqual(pending.differences.filter((d) => d.kind === 'settled_mismatch').map((d) => d.orderId).sort(), [C.id, G.id].sort());
+    const waiting = (await anomalies(be, 'event_needs_reconciliation')).length;
+    // G (hors séquence) et C (séquence attendue) : les règlements annoncés trop tôt sont rejoués contre
+    // Vendure par le rapprochement, sans nouvel événement ni reconstruction.
     const report = (await be.client.query('mutation($from:String!,$to:String!){reconcileMeasurement(from:$from,to:$to)}', window())).reconcileMeasurement;
-    assert.deepEqual(report.retried, { applied: 1, needs_reconciliation: 1 });
+    assert.deepEqual(report.retried, { applied: 2, needs_reconciliation: 1 });
     assert.equal(report.matches, true);
     assert.equal((await anomalies(be, 'event_gap')).length, 0);
+    // C : un seul règlement écrit, anomalies de l'événement closes, réception désormais appliquée.
+    assert.deepEqual(await sql('SELECT rank, amount_minor::int AS amount FROM s22_payment_fact WHERE order_id=$1', [C.id]), [{ rank: 2, amount: C.totalWithTax }]);
+    assert.equal((await anomalies(be, 'event_needs_reconciliation')).length, waiting - 1);
+    assert.equal((await anomalies(be, 'authority_mismatch')).filter((a) => a.detail.aggregateId === C.paymentId).length, 0);
+    assert.deepEqual(await sql("SELECT status FROM s12_inbox WHERE document->>'eventId'=$1", [C.earlySettled.eventId]), [{ status: 'applied' }]);
+    // Rejouer le rapprochement ou la remise n'ajoute rien.
+    assert.deepEqual(await redeliver(C.earlySettled), ['duplicate']);
+    const again = (await be.client.query('mutation($from:String!,$to:String!){reconcileMeasurement(from:$from,to:$to)}', window())).reconcileMeasurement;
+    assert.deepEqual(again.retried, { needs_reconciliation: 1 });
+    assert.equal(again.matches, true);
+    assert.deepEqual(await sql('SELECT rank FROM s22_payment_fact WHERE order_id=$1', [C.id]), [{ rank: 2 }]);
     assert.equal((await anomalies(be, 'reconciliation_missing_in_projection')).length, 0);
     assert.deepEqual(await sql('SELECT rank, amount_minor::int AS amount FROM s22_payment_fact WHERE payment_id=$1', [G.paymentId]), [{ rank: 2, amount: 4370 }]);
   });

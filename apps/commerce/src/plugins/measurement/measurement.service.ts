@@ -2,6 +2,7 @@ import { Inject, Injectable } from '@nestjs/common';
 import { Order, RequestContext } from '@vendure/core';
 import { In, type EntityManager } from 'typeorm';
 import { marketFor } from '../operations/authority';
+import { digest } from '../operations/canonical';
 import { refuse, type Event } from '../operations/contracts';
 import { eventDigest, receiveEvent } from '../operations/journal';
 import { OperationsService } from '../operations/operations.service';
@@ -13,6 +14,7 @@ import {
   marketChannel,
   projectFromAuthority,
   sourceOf,
+  type ProjectionContext,
   validCommercePayload,
 } from './commerce';
 import { METRICS, metricVersions } from './metrics';
@@ -195,8 +197,9 @@ export class MeasurementService {
       return 'refused';
     }
     const notes: Note[] = [];
-    const consumer = commerceConsumer({ operations: this.operations.options, measurement: this.options, notes });
-    const status = await receiveEvent(manager, this.shopId, consumer, event);
+    const context: ProjectionContext = { operations: this.operations.options, measurement: this.options, notes };
+    let status = await receiveEvent(manager, this.shopId, commerceConsumer(context), event);
+    if (status === 'applied' && context.unconfirmed) status = await this.defer(manager, event);
     for (const note of notes) await this.note(manager, 'commerce', note);
     if (EVENT_ANOMALIES.includes(status))
       await this.note(manager, 'commerce', {
@@ -206,12 +209,47 @@ export class MeasurementService {
         day: null,
         detail: { type: event.type, aggregateId: event.aggregate.id, sequence: event.sequence },
       });
-    else if (status === 'applied' && notes.length === 0)
+    // 'stale' : un état plus récent du même agrégat est déjà projeté, l'attente de cet événement est levée.
+    else if ((status === 'applied' || status === 'stale') && notes.length === 0)
       await manager.query(
         `UPDATE s22_anomaly SET resolved_at=now() WHERE shop_id=$1 AND ref=$2 AND resolved_at IS NULL
          AND kind IN ('event_gap','event_needs_reconciliation','authority_mismatch')`,
         [this.shopId, eventRef(event)],
       );
+    return status;
+  }
+
+  // Événement reçu à la séquence attendue mais que Vendure ne confirme pas (règlement annoncé en avance,
+  // montant ou marché discordant) : aucun fait n'a été écrit. Le journal S12 l'a pourtant marqué
+  // 'applied', car son contrat d'apply ne sait pas refuser. La réception redevient rejouable dans la même
+  // transaction : statut 'needs_reconciliation' et curseur de l'agrégat ramené avant l'événement, pour
+  // que le rapprochement le reprenne quand Vendure aura rattrapé. La clé du curseur reprend la formule
+  // de journal.ts ; le scénario « en avance, dans l'ordre » de infra/tests/s22 échoue si elle diverge.
+  private async defer(manager: EntityManager, event: Event): Promise<string> {
+    const status = 'needs_reconciliation';
+    const hash = eventDigest(event);
+    await manager.query(`UPDATE s12_inbox SET status=$3 WHERE consumer_id=$1 AND digest=$2 AND status='applied'`, [
+      COMMERCE_CONSUMER,
+      hash,
+      status,
+    ]);
+    await manager.query(
+      `UPDATE s12_reception SET status=$3
+       WHERE id=(SELECT max(id) FROM s12_reception WHERE consumer_id=$1 AND digest=$2) AND status='applied'`,
+      [COMMERCE_CONSUMER, hash, status],
+    );
+    const aggregateKey = digest([
+      event.scope.shopId,
+      event.source.kind,
+      event.source.module,
+      event.source.accountId,
+      event.aggregate,
+    ]);
+    const updated = await manager.query(
+      `UPDATE s12_cursor SET sequence=sequence-1 WHERE consumer_id=$1 AND aggregate_key=$2 AND sequence=$3 RETURNING 1`,
+      [COMMERCE_CONSUMER, aggregateKey, event.sequence],
+    );
+    if (!(Array.isArray(updated[0]) ? updated[0] : updated).length) throw new Error('S22_CURSOR_NOT_REWOUND');
     return status;
   }
 

@@ -1,114 +1,28 @@
-TAP version 13
-# S22 ports API=4103, PostgreSQL=5543, données=.data/v2-s22-c/tests-eeBI7V
-# Subtest: S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
-    # Subtest: Droits : lecture réservée, écriture publique limitée à la navigation
-    ok 1 - Droits : lecture réservée, écriture publique limitée à la navigation
-      ---
-      duration_ms: 974.483458
-      type: 'test'
-      ...
-    # Subtest: Collecte absente : aucune valeur, pas un zéro
-    ok 2 - Collecte absente : aucune valeur, pas un zéro
-      ---
-      duration_ms: 6.498292
-      type: 'test'
-      ...
-    # Subtest: Zéro observé, période incomplète et retard sont des états distincts
-    ok 3 - Zéro observé, période incomplète et retard sont des états distincts
-      ---
-      duration_ms: 2017.209209
-      type: 'test'
-      ...
-    # Subtest: Navigation : collecte minimale, bornée et dédupliquée
-    ok 4 - Navigation : collecte minimale, bornée et dédupliquée
-      ---
-      duration_ms: 109.162834
-      type: 'test'
-      ...
-    # Subtest: Commandes Vendure réelles pour le jeu de calcul
-    ok 5 - Commandes Vendure réelles pour le jeu de calcul
-      ---
-      duration_ms: 941.592625
-      type: 'test'
-      ...
-    # Subtest: Ordre nominal, doublon de transport et événement ancien (SC03)
-    ok 6 - Ordre nominal, doublon de transport et événement ancien (SC03)
-      ---
-      duration_ms: 1153.842583
-      type: 'test'
-      ...
-    # Subtest: Source sans séquence, conflit de contenu et marché étranger
-    ok 7 - Source sans séquence, conflit de contenu et marché étranger
-      ---
-      duration_ms: 1688.347375
-      type: 'test'
-      ...
-    # Subtest: Provenance : un événement absent du journal de sortie est refusé
-    ok 8 - Provenance : un événement absent du journal de sortie est refusé
-      ---
-      duration_ms: 1783.250792
-      type: 'test'
-      ...
-    # Subtest: Trou : règlement annoncé avant Vendure, anomalie visible et aucun revenu
-    ok 9 - Trou : règlement annoncé avant Vendure, anomalie visible et aucun revenu
-      ---
-      duration_ms: 319.3255
-      type: 'test'
-      ...
-    # Subtest: Jeu de calcul, phase 1 : projection, Vendure et écart attendu
-    ok 10 - Jeu de calcul, phase 1 : projection, Vendure et écart attendu
-      ---
-      duration_ms: 58.948083
-      type: 'test'
-      ...
-    # Subtest: Reprise : processus tué après réception et avant accusé, aucun double revenu
-    ok 11 - Reprise : processus tué après réception et avant accusé, aucun double revenu
-      ---
-      duration_ms: 1868.627792
-      type: 'test'
-      ...
-    # Subtest: Règlements tardifs dans Vendure : rapprochement et clôture des anomalies
-    ok 12 - Règlements tardifs dans Vendure : rapprochement et clôture des anomalies
-      ---
-      duration_ms: 164.592875
-      type: 'test'
-      ...
-    # Subtest: Jeu de calcul, état final : mêmes chiffres par marché et par devise
-    ok 13 - Jeu de calcul, état final : mêmes chiffres par marché et par devise
-      ---
-      duration_ms: 24.218375
-      type: 'test'
-      ...
-    # Subtest: Reconstruction complète des projections sans écart
-    ok 14 - Reconstruction complète des projections sans écart
-      ---
-      duration_ms: 84.119791
-      type: 'test'
-      ...
-    # Subtest: Redémarrage de PostgreSQL, de l’API et de la remise : mêmes chiffres, rejeu sans effet
-    ok 15 - Redémarrage de PostgreSQL, de l’API et de la remise : mêmes chiffres, rejeu sans effet
-      ---
-      duration_ms: 2852.418458
-      type: 'test'
-      ...
-    # Subtest: État de collecte final : anomalies conservées et migrations appliquées
-    ok 16 - État de collecte final : anomalies conservées et migrations appliquées
-      ---
-      duration_ms: 54.51025
-      type: 'test'
-      ...
-    1..16
-ok 1 - S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
-  ---
-  duration_ms: 19933.989667
-  type: 'test'
-  ...
-1..1
-# tests 17
-# suites 0
-# pass 17
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 20165.347583
+S22 ports API=4103, PostgreSQL=5543, données=.data/v2-s22-c/tests-4o2Lw3
+▶ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
+  ✔ Droits : lecture réservée, écriture publique limitée à la navigation (980.952792ms)
+  ✔ Collecte absente : aucune valeur, pas un zéro (6.355ms)
+  ✔ Zéro observé, période incomplète et retard sont des états distincts (2129.600208ms)
+  ✔ Navigation : collecte minimale, bornée et dédupliquée (87.934666ms)
+  ✔ Commandes Vendure réelles pour le jeu de calcul (882.880583ms)
+  ✔ Ordre nominal, doublon de transport et événement ancien (SC03) (1062.695542ms)
+  ✔ Source sans séquence, conflit de contenu et marché étranger (1795.4515ms)
+  ✔ Provenance : un événement absent du journal de sortie est refusé (2035.739083ms)
+  ✔ Trou : règlement annoncé avant Vendure, anomalie visible et aucun revenu (424.113209ms)
+  ✔ En avance, dans l’ordre : règlement à la séquence attendue avant Vendure, réception rejouable (438.854083ms)
+  ✔ Jeu de calcul, phase 1 : projection, Vendure et écart attendu (76.253375ms)
+  ✔ Reprise : processus tué après réception et avant accusé, aucun double revenu (1810.71125ms)
+  ✔ Règlements tardifs dans Vendure : rapprochement et clôture des anomalies (176.278958ms)
+  ✔ Jeu de calcul, état final : mêmes chiffres par marché et par devise (38.788917ms)
+  ✔ Reconstruction complète des projections sans écart (92.233583ms)
+  ✔ Redémarrage de PostgreSQL, de l’API et de la remise : mêmes chiffres, rejeu sans effet (2684.4845ms)
+  ✔ État de collecte final : anomalies conservées et migrations appliquées (40.931042ms)
+✔ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels (20541.404667ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20743.651625

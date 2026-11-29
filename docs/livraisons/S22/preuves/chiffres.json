@@ -112,7 +112,7 @@
       },
       {
         "status": "duplicate",
-        "count": 4
+        "count": 5
       },
       {
         "status": "gap",
@@ -120,7 +120,7 @@
       },
       {
         "status": "needs_reconciliation",
-        "count": 4
+        "count": 8
       },
       {
         "status": "quarantined",
