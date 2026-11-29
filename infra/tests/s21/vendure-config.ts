@@ -38,6 +38,9 @@ export const config: VendureConfig = {
   plugins: [...(integrated.plugins ?? []), PublicationPlugin.init({
     previewSecret, storefrontUrl,
     // Interruption tests: the process is killed once the switch is written but not committed, or right after its commit.
+    // Free theme code stays closed unless the recipe names the Deno binary (S21e); the flag states what is accepted.
+    ...(process.env.S21_THEME_CODE_DENO ? { themeCode: { acceptUnprovenSystemIsolation: true, denoPath: process.env.S21_THEME_CODE_DENO,
+      workDir: path.join(session.dataDir, 'theme-code'), limits: { timeMs: 1500 } } } : {}),
     onReleaseStep: step => { if (process.env.S21_KILL_AT === step) process.kill(process.pid, 'SIGKILL'); },
   })],
 };

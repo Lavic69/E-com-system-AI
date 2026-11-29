@@ -1,4 +1,4 @@
-# Recette S21, jalons 1 à 4
+# Recette S21, jalons 1 à 4 et 6
 
 Depuis la racine du worktree, dépendances du lockfile présentes, serveur compilé (`npm run build --workspace @ecom/commerce`) :
 
@@ -57,3 +57,29 @@ PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser
 ```
 
 Écran « Publication » de l'administration et boutique publiée, aux quatre dimensions. Captures dans `docs/livraisons/S21/preuves/ui-s21c/`. `browser.mjs` et `browser-site.mjs` utilisent la même session : les trois recettes graphiques ne se rejouent pas sur la même base.
+
+## Jalon 6 (S21e) : code de thème isolé
+
+```sh
+node infra/tests/s21/theme-code.mjs
+```
+
+Lancé aussi à la fin de `verify.mjs`, donc par `npm run test:s21`. Prérequis : serveur compilé et **Deno 2.9.5** (`S21_DENO_PATH`, sinon le `deno` du `PATH`). Sans ce binaire, le test échoue : il ne passe jamais à vide. Session jetable `.data/s21-test-*`, ports libres. Rapport : `docs/livraisons/S21/preuves/theme-code.json`.
+
+Quatorze cas. Les six premiers appellent le bac à sable compilé (`apps/commerce/dist/plugins/publication/theme-code/sandbox.js`) avec le PostgreSQL de test démarré :
+
+- **contrôle positif** : le code hostile, lancé par `deno run --allow-all`, lit la variable et le fichier secrets factices, joint PostgreSQL, écrit hors de son espace, joint le serveur témoin, importe du code distant et extérieur, appelle la FFI et lance un processus ;
+- **évasion** : le même code, dans le bac à sable, s'exécute jusqu'au bout et rapporte un échec pour chacune des 23 tentatives ; le serveur témoin ne reçoit aucune connexion. Le lien symbolique est traité à part : Deno le suivrait, donc l'hôte refuse d'exécuter un dossier source qui en contient un (la tentative de lecture par le lien échoue ensuite faute de lien) ;
+- sonde d'activation (Deno absent, autre version, enveloppe qui retire les restrictions), limites (temps, mémoire, disque, workers), sortie inerte (19 sorties refusées), noms de fichiers.
+
+Les huit suivants passent par l'API, PostgreSQL et le storefront réels : désactivé par défaut, activation, proposition versionnée, code hostile soumis par l'API, aperçu privé, approbation, publication, retour arrière.
+
+Tout est factice : le « secret » est une valeur aléatoire créée par le test, le serveur témoin écoute sur `127.0.0.1`, les imports `npm:` et `jsr:` du contrôle sont dirigés vers ce témoin (`NPM_CONFIG_REGISTRY`, `JSR_URL`), jamais vers un registre public. La tentative FFI vise `libSystem` : elle est propre à macOS.
+
+La configuration de recette n'active le code libre que si `S21_THEME_CODE_DENO` nomme le binaire (`startApi(session, { env })`), avec une durée maximale ramenée à 1,5 s.
+
+```sh
+S21_FREE_PORTS=1 PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser-theme-code.mjs
+```
+
+Écran « Code du thème » et boutique publiée. Sans `S21_FREE_PORTS=1`, la recette utilise `.data/v2-s21-b/` (4102/5102/3102/5542) depuis une base vide. Captures dans `docs/livraisons/S21/preuves/ui-s21e/`.

@@ -115,3 +115,10 @@
 .rel-decide { padding-top:12px; border-top:1px solid var(--sfp-line); }
 @media(max-width:1100px) { .rel-frames { grid-template-columns:1fr; } }
 @media(max-width:767px) { .rel-history li { align-items:flex-start; flex-direction:column; } .rel-history button,.rel-render-controls .sfp-widths { width:100%; } .rel-frames iframe { height:480px; } }
+
+/* S21e — code du thème */
+.code .code-source { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; line-height:1.5; white-space:pre; overflow:auto; tab-size:2; }
+.code textarea.code-source { min-height:320px; resize:vertical; }
+.code pre.code-source { margin:8px 0 0; padding:12px; max-height:360px; border:1px solid var(--sfp-line); border-radius:6px; background:var(--sfp-paper); }
+.code details { margin:12px 0; } .code details summary { cursor:pointer; min-height:44px; display:flex; align-items:center; }
+.code .sfp-warning strong { display:block; }

@@ -112,7 +112,10 @@ export interface SiteManifest {
   articles: { id: string; version: number; contentDigest: string; schema: string; document: ArticleDocument }[];
   assetIds: string[];
   productIds: string[];
+  /** Inert output of an isolated theme code build; absent when the channel publishes none. */
+  themeCode?: { proposalId: string; version: number; sourceDigest: string; bundleDigest: string; bundle: { schema: string; css: string; layout: LayoutNode[] } };
 }
+export type LayoutNode = string | { slot: 'header' | 'content' | 'footer' } | { tag: string; class: string; children: LayoutNode[] };
 
 /** Where a market's published pointer stands, read from the API at every public request. */
 export interface PublishedSite {

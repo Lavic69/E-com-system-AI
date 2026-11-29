@@ -5,6 +5,7 @@ import { type CacheDimensions, type KeyFunction, cacheKey, keyFingerprint, Rende
 import { renderState, renderView } from './preview.ts';
 import { type Artifact, openArtifact, productsFor, renderPublished, resolveRoute } from './published.ts';
 import type { PublishedSite } from './types.ts';
+import { codeSchema } from './theme/code.ts';
 import { loadTheme, type ThemeIdentity } from './theme/identity.ts';
 import { buildView } from './view.ts';
 
@@ -24,7 +25,7 @@ const codePattern = /^sfb1\.[A-Za-z0-9_-]{1,600}\.[A-Za-z0-9_-]{43}$/;
 const noncePattern = /^[A-Za-z0-9_-]{43}$/;
 const marketPattern = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const languagePattern = /^[a-z]{2}(?:_[A-Z]{2})?$/;
-const reserved = new Set(['apercu', 'health', 'theme']);
+const reserved = new Set(['apercu', 'health', 'theme', 'theme-code']);
 const states: Record<string, [number, string, string[]]> = {
   PREVIEW_INVALID: [403, 'Aperçu refusé', ['Ce lien d’aperçu n’est pas valide.', 'Ouvrez le rendu depuis la page concernée dans l’administration.']],
   PREVIEW_EXPIRED: [410, 'Aperçu expiré', ['Ce lien d’aperçu a expiré.', 'Préparez un nouveau rendu depuis l’administration.']],
@@ -76,6 +77,17 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
   const cache = new RenderCache(options.cacheKey ?? cacheKey);
   const artifacts = new Map<string, Artifact>();
   const lastPublication = new Map<string, string>();
+  // Stylesheets of the theme code builds seen in opened artifacts, by digest. Inert text, validated by openArtifact.
+  const codeStyles = new Map<string, string>();
+  function open(payload: Parameters<typeof openArtifact>[0], digest: string): Artifact {
+    const artifact = openArtifact(payload, digest);
+    if (artifact.code) {
+      codeStyles.delete(artifact.code.cssPath);
+      codeStyles.set(artifact.code.cssPath, artifact.code.css);
+      if (codeStyles.size > 32) codeStyles.delete(codeStyles.keys().next().value!);
+    }
+    return artifact;
+  }
 
   function send(response: ServerResponse, status: number, body: string, headers: Record<string, string | string[]>) {
     response.writeHead(status, { 'content-type': 'text/html; charset=utf-8', ...headers });
@@ -111,7 +123,7 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     if (!artifact) {
       const payload = await readPublishedArtifact(options.apiUrl, site.market, site.artifactId);
       if (!payload) return null;
-      artifact = openArtifact(payload, site.artifactDigest);
+      artifact = open(payload, site.artifactDigest);
       artifacts.set(id, artifact);
     }
     return artifact;
@@ -152,7 +164,7 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
   async function artifactPreview(response: ServerResponse, grant: string, code: string, nonce: string, id: string, language: string | undefined, rest: string) {
     const payload = await redeemArtifactPreview(options.apiUrl, grant, code, nonce);
     if (payload.grantId !== id) throw new ApiError('PREVIEW_INVALID', 'Aperçu inattendu.');
-    const artifact = openArtifact(payload.artifact, payload.site.artifactDigest);
+    const artifact = open(payload.artifact, payload.site.artifactDigest);
     const base = `/apercu/${id}/site`;
     if (!language) { send(response, 303, '', { ...privateHeaders, location: `${base}/${payload.site.channel.defaultLanguageCode}` }); return; }
     const route = resolveRoute(artifact.manifest, language, rest);
@@ -171,12 +183,17 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     if (url.pathname === '/health') {
       response.writeHead(200, { ...security, 'content-type': 'application/json', 'cache-control': 'no-store' });
       response.end(JSON.stringify({ status: 'ok', cache: cache.stats(),
-        theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas, settingsSchemas: theme.settingsSchemas, accents: theme.accents, fonts: theme.fonts } }));
+        theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas, settingsSchemas: theme.settingsSchemas, accents: theme.accents, fonts: theme.fonts, codeSchemas: [codeSchema] } }));
       return;
     }
     if (url.pathname === theme.cssPath) {
       response.writeHead(200, { ...security, 'content-type': 'text/css; charset=utf-8', 'cache-control': 'public, max-age=31536000, immutable' });
       response.end(theme.css); return;
+    }
+    const codeStyle = codeStyles.get(url.pathname);
+    if (codeStyle !== undefined) {
+      response.writeHead(200, { ...security, 'content-type': 'text/css; charset=utf-8', 'cache-control': 'private, max-age=300' });
+      response.end(codeStyle); return;
     }
     if (url.pathname === '/apercu') {
       // Step 1. The link alone proves nothing: keep a nonce in this browser, then ask the API origin to

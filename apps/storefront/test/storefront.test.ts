@@ -22,7 +22,7 @@ function payload(overrides: Partial<PreviewPayload> = {}): PreviewPayload {
 }
 
 test('identité de thème stable et rattachée aux fichiers de rendu', () => {
-  assert.match(theme.id, /^boutique@1\.2\.0\+sha256:[0-9a-f]{16}$/);
+  assert.match(theme.id, /^boutique@1\.3\.0\+sha256:[0-9a-f]{16}$/);
   assert.equal(loadTheme().id, theme.id);
   assert.deepEqual(theme.contentSchemas, ['local-preview-1', 'site-article-1']);
   assert.deepEqual(theme.settingsSchemas, ['site-theme-1']);

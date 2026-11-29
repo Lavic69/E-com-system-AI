@@ -57,8 +57,8 @@ try {
     await be.query('mutation($input:AssignProductsToChannelInput!){assignProductsToChannel(input:$input){id}}', { input: { productIds: [products.carafe.id], channelId: fixtures.channels.us.id, priceFactor: 1 } });
     await us.query('mutation($input:[UpdateProductVariantInput!]!){updateProductVariants(input:$input){id}}', { input: [{ id: products.carafe.variantId, price: 1590 }] });
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.equal(report.migrations.length, 7, 'cinq migrations G1 et les deux migrations candidates S21 (b et c)');
-    assert.deepEqual(report.migrations.slice(-2), ['SiteEntries1795982392540', 'SiteRelease1795986493729']);
+    assert.equal(report.migrations.length, 8, 'cinq migrations G1 et les trois migrations candidates S21 (b, c et e)');
+    assert.deepEqual(report.migrations.slice(-3), ['SiteEntries1795982392540', 'SiteRelease1795986493729', 'ThemeCode1795989360855']);
     shop = await startStorefront(session);
     browser = await merchantLogin(session);
     return { migrations: report.migrations, theme: shop.theme };
@@ -66,7 +66,7 @@ try {
 
   await check('Identité du thème : stable, exposée par la santé et chaque réponse', async () => {
     const health = JSON.parse((await storefront(session, '/health')).body);
-    assert.match(health.theme.id, /^boutique@1\.2\.0\+sha256:[0-9a-f]{16}$/);
+    assert.match(health.theme.id, /^boutique@1\.3\.0\+sha256:[0-9a-f]{16}$/);
     assert.match(health.theme.digest, /^sha256:[0-9a-f]{64}$/);
     assert.deepEqual(health.theme.contentSchemas, ['local-preview-1', 'site-article-1']);
     assert.deepEqual(health.theme.settingsSchemas, ['site-theme-1']);
@@ -547,4 +547,6 @@ try {
 if (report.status !== 'passed') process.exit(1);
 // S21c (publication, retour arrière, cache) : sa propre session jetable et son propre rapport.
 const { status } = spawnSync(process.execPath, ['infra/tests/s21/publication.mjs'], { cwd: root, stdio: 'inherit' });
-process.exit(status === 0 ? 0 : 1);
+if (status !== 0) process.exit(1);
+// S21e (code de thème isolé) : tentatives d'évasion avec contrôle positif, puis parcours de publication.
+process.exit(spawnSync(process.execPath, ['infra/tests/s21/theme-code.mjs'], { cwd: root, stdio: 'inherit' }).status === 0 ? 0 : 1);

@@ -141,3 +141,48 @@ Aucun fichier partagé n'a été modifié. Les points 2 (composition), 3 (secret
 
 - Route `/publication`, entrée « Publication » dans la section « Boutique et contenu ». Les listes des jalons 1 et 2 affichent encore « Non publiée » à côté de chaque contenu : les relier à l'état de publication relève d'une retouche de ces écrans.
 - `npm run test:s21` lance désormais `verify.mjs` puis `publication.mjs` (aucun changement du manifeste racine). Proposition : ajouter `"test:s21:ui": "node infra/tests/s21/browser-release.mjs"` si la recette graphique doit avoir sa commande.
+
+---
+
+# Jalon 6 (S21e) — code de thème isolé
+
+Aucun fichier partagé n'a été modifié. Modèle de menace et choix : [ISOLATION.md](ISOLATION.md).
+
+## 20. Décision à confirmer par Victor : Deno
+
+Deno `2.9.5` devient un prérequis hôte du serveur qui construit le code de thème. Ce n'est pas un paquet npm : ni `package.json` ni `package-lock.json` ne changent. Accepté à titre provisoire par `dev.lead` ; la décision définitive revient à Victor à la validation de la vague. Raisons, alternatives écartées et comportement en son absence : ISOLATION.md, section 5. Tant que la décision n'est pas prise, ne pas renseigner le réglage ci-dessous : le code libre reste fermé.
+
+## 21. Composition Vendure et activation
+
+```ts
+PublicationPlugin.init({
+  previewSecret, storefrontUrl,
+  // Fermé si absent. Le nom dit ce que l'installation accepte : la couche système n'est pas éprouvée.
+  themeCode: { acceptUnprovenSystemIsolation: true, denoPath: '/chemin/absolu/vers/deno', workDir: '/dossier/jetable/privé' },
+})
+```
+
+- `workDir` : dossier absolu, propre à l'installation, sans virgule dans son chemin, accessible au seul compte du serveur. Il ne contient que des espaces de construction supprimés après chaque exécution.
+- Nouvelle permission `ApproveThemeCode` (approuver ou retirer le code qui sera publié), à attribuer aux rôles concernés. Proposer et construire demandent `EditContent` ; consulter, `ReadContent`.
+- Avant d'activer en dehors d'une recette locale : exécuter la construction sous un compte système sans droits, sans accès réseau, avec une limite mémoire du système (cgroup) ou dans une micro-VM. Cette seconde couche n'existe pas dans ce lot. `theme-code/sandbox.ts` et `bundle.ts` n'ont aucune dépendance Vendure, pour pouvoir être déplacés dans un worker de construction jetable.
+
+## 22. Migration candidate et ordre
+
+`apps/commerce/src/plugins/publication/migrations/1795989360855-ThemeCode.ts`, après `SiteRelease` : tables `theme_code_proposal`, `theme_code_version`, `theme_code_build`, `theme_code_decision`, et déclencheurs d'immuabilité sur les trois dernières. Générée sur le schéma G1 + S21 (`S21_MIGRATION_NAME=ThemeCode node infra/tests/s21/generate-migration.mjs`) ; `verify.mjs` contrôle qu'aucune requête de schéma ne reste (huit migrations).
+
+## 23. Artefact et contrats
+
+- Le manifeste `site-artifact-1` reçoit un champ **facultatif** `themeCode` (`proposalId`, `version`, `sourceDigest`, `bundleDigest`, `bundle`) et la sélection un élément de type `theme-code`. Sans code approuvé, le champ est absent : le texte et l'empreinte des artefacts existants ne changent pas (vérifié : la même sélection redonne l'artefact d'origine après retrait du code).
+- Contrats S02 : aucun fichier modifié. Si le contrat `Publication` doit nommer le code de thème, l'amendement proposé au point 15 peut le porter (`artifact.verificationRefs` contient déjà `theme-code:<empreinte>`).
+
+## 24. Storefront
+
+- Thème `boutique@1.3.0` : `render.ts` place ses trois parties dans l'arbre de mise en page quand l'artefact en porte un ; `code.ts` valide la sortie inerte. `/health` annonce `codeSchemas: ["theme-bundle-1"]` ; la construction d'un artefact avec code est refusée si le storefront ne l'annonce pas.
+- Nouvelle adresse `/theme-code/<sha256>.css` (feuille de style du code, servie depuis les artefacts ouverts par ce processus). `theme-code` devient un nom de marché réservé. La politique de sécurité de contenu est inchangée.
+- Avec plusieurs processus ou un CDN : la feuille de style n'est connue d'un processus qu'après qu'il a ouvert l'artefact. Prévoir de la servir depuis l'artefact (adresse liée au marché) si le rendu et la feuille peuvent être servis par deux processus différents.
+
+## 25. Administration et scripts
+
+- Routes `/site/code` et `/site/code/$id`, entrée « Code du thème » dans « Boutique et contenu ».
+- `npm run test:s21` lance désormais `verify.mjs`, `publication.mjs` puis `theme-code.mjs` (aucun changement du manifeste racine). `theme-code.mjs` exige Deno 2.9.5 sur la machine qui lance les tests : à prévoir dans la CI le jour où elle existe.
+- `infra/dev/session.mjs` ne connaît toujours pas S21 ; la recette graphique accepte `S21_FREE_PORTS=1` quand les ports de la session B sont pris.

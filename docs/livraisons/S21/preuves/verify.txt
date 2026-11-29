@@ -31,3 +31,18 @@ S21 : passed, 18/18
 ✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
 ✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
 S21c : passed, 13/13
+✓ Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent
+✓ Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus
+✓ Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)
+✓ Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas
+✓ Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe
+✓ Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé
+✓ Désactivé par défaut : sans le réglage explicite de l’installation, aucun code n’est accepté
+✓ Activation explicite : sonde réussie, première publication sans code de thème
+✓ Proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte
+✓ Code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé
+✓ Aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable
+✓ Approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée
+✓ Publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable
+✓ Retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit
+S21e : passed, 14/14

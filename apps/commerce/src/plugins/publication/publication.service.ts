@@ -19,6 +19,12 @@ export interface PublicationOptions {
   /** Recipe seam: called once the switch is written but not committed, then once it is committed.
    * The interruption tests kill the process here; production leaves it unset. */
   onReleaseStep?: (step: 'before-commit' | 'after-commit') => void | Promise<void>;
+  /**
+   * Free theme code. Closed unless this is set: the proposed code is built in a Deno sandbox whose application-level
+   * isolation is tested, while the system-level layer (dedicated account, empty network namespace, cgroup or
+   * micro-VM) is NOT. The flag name states what the installation accepts. See docs/livraisons/S21/ISOLATION.md.
+   */
+  themeCode?: { acceptUnprovenSystemIsolation: boolean; denoPath: string; workDir: string; limits?: Partial<import('./theme-code/sandbox').SandboxLimits> };
 }
 
 type LeaseState = 'none' | 'active' | 'expired';
