@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 export const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const slots = { A: 1, B: 2, C: 3 };
-const missions = { S00: 'v0', S10: 'v1', S11: 'v1', S12: 'v1', G1: 'v1' };
+const missions = { S00: 'v0', S10: 'v1', S11: 'v1', S12: 'v1', G1: 'v1', S20: 'v2', S21: 'v2', S22: 'v2', G2: 'v2' };
 
 export function sessionSlot(args = process.argv.slice(2)) {
   const slot = args.find(value => value.startsWith('--session='))?.split('=')[1] ?? 'A';
@@ -16,7 +16,7 @@ export function sessionSlot(args = process.argv.slice(2)) {
 
 export function sessionMission(args = process.argv.slice(2)) {
   const mission = args.find(value => value.startsWith('--mission='))?.slice(10) ?? 'S00';
-  if (!Object.hasOwn(missions, mission)) throw new Error('Mission attendue : S00, S10, S11, S12 ou G1.');
+  if (!Object.hasOwn(missions, mission)) throw new Error(`Mission attendue : ${Object.keys(missions).join(', ')}.`);
   return mission;
 }
 
@@ -60,6 +60,9 @@ export async function prepareSession(slot, base = root, mission = 'S00') {
     adminUsername: `admin-${slot.toLowerCase()}@local.test`,
     adminPassword: randomBytes(24).toString('hex'),
     cookieSecret: randomBytes(32).toString('hex'),
+    // G2 : aperçus privés du storefront et webhooks du simulateur de paiement local.
+    storefrontPreviewSecret: randomBytes(32).toString('hex'),
+    paymentWebhookSecret: randomBytes(32).toString('hex'),
   };
   await mkdir(config.mediaDir, { recursive: true, mode: 0o700 });
   await mkdir(config.backupDir, { recursive: true, mode: 0o700 });

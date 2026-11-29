@@ -4,6 +4,7 @@ Projet de plateforme e-commerce open source : gestion commerciale, édition de b
 
 Le dépôt contient Vendure 3.8.0 et son administration React, avec le catalogue, les pages versionnées et les actions durables intégrés en G1. Le parcours commun et les migrations sont vérifiés. Le checkout, la publication du storefront et les mesures forment la vague suivante. Le banc expérimental reste distinct de l’application.
 
+- [Intégration G2 et preuves](docs/livraisons/G2/RESULTAT.md) (livrée, en attente de validation)
 - [Intégration G1 et preuves](docs/livraisons/G1/RESULTAT.md)
 - [Intégration G0](docs/livraisons/G0/RESULTAT.md)
 - [Démarrage du socle local](infra/dev/README.md)

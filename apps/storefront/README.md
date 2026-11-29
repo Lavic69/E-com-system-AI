@@ -1,6 +1,6 @@
 # Site de vente
 
-S21, jalons 1 à 4 : rendu privé d'une version de page ou d'article dans le thème `boutique`, puis boutique publiée localement, servie depuis l'artefact que désigne le pointeur publié de chaque marché, avec un cache de rendus partitionné. Aucun domaine public ni déploiement.
+S21, jalons 1 à 4, puis raccordement G2 (achat et mesure) : rendu privé d'une version de page ou d'article dans le thème `boutique`, puis boutique publiée localement, servie depuis l'artefact que désigne le pointeur publié de chaque marché, avec un cache de rendus partitionné. Aucun domaine public ni déploiement.
 
 Le serveur n'a aucune dépendance npm : Node 24 exécute directement les fichiers TypeScript (suppression des types). L'architecture prévoit Next.js ; son ajout est une décision de dépendance laissée à l'intégrateur. Le thème est fait de fonctions pures (`src/theme/render.ts`) réutilisables depuis Next.js.
 
@@ -12,6 +12,14 @@ STOREFRONT_PORT=3102 \
 STOREFRONT_FRAME_ANCESTORS=http://127.0.0.1:5102,http://127.0.0.1:4102 \
 node apps/storefront/src/server.ts
 ```
+
+Options du raccordement G2, toutes absentes par défaut :
+
+| Variable | Effet |
+|---|---|
+| `STOREFRONT_CHECKOUT=1` | La boutique publiée propose l'achat : bouton sur les produits en stock, puis parcours `/<marché>/<langue>/commande` |
+| `STOREFRONT_PAYMENT=simulator` | L'étape de paiement propose les issues du simulateur local. Sans cette variable, la commande est réservée mais ne peut pas être payée en ligne |
+| `STOREFRONT_MEASUREMENT=1` | Chaque page publiée envoie son étape de navigation à la mesure (S22), avec un cookie de session propre au site |
 
 `STOREFRONT_PUBLIC_API_URL` (facultatif, défaut `STOREFRONT_API_URL`) est l'adresse de l'API telle que le navigateur du marchand l'atteint. `STOREFRONT_FRAME_ANCESTORS` liste les origines de l'administration autorisées à afficher l'aperçu dans un cadre. Le processus s'arrête avec SIGTERM ou Ctrl-C.
 
@@ -30,6 +38,11 @@ node apps/storefront/src/server.ts
 | `GET /<marché>/<langue>/<adresse>` | Page publiée |
 | `GET /<marché>/<langue>/blog/<adresse>` | Article publié |
 | `GET /<marché>/<langue>/produits/<adresse>` | Produit référencé par le contenu publié ; nom, prix et stock lus au catalogue |
+| `POST /<marché>/<langue>/commande/ajout` | Ajoute la variante au panier de l'acheteur dans le canal du marché, puis redirige vers la commande |
+| `GET /<marché>/<langue>/commande` | Panier et formulaire de livraison. `POST …/commande/retrait` retire une ligne |
+| `POST /<marché>/<langue>/commande/livraison` | Client invité, adresses, mode de livraison, devis serveur (`checkoutQuote`) et réservation du stock (`reserveCheckout`) |
+| `GET /<marché>/<langue>/commande/paiement` | Total réservé et paiement. `POST` : `payCheckout` avec l'empreinte affichée. `POST …/commande/modifier` revient au panier et libère la retenue |
+| `GET /<marché>/<langue>/commande/confirmation/<code>` | Commande confirmée seulement si son état, relu dans l'API, est payé |
 | `GET /health` | Identité du thème, ce qu'il sait rendre, compteurs du cache |
 | `GET /theme/<empreinte>.css` | Feuille de style immuable |
 | Toute autre adresse | `404` |
@@ -44,15 +57,23 @@ Le marché est le code du canal sans accents (`belgique`, `etats-unis`). À chaq
 
 Un rendu est gardé en mémoire sous une clé faite de toutes les dimensions de S02 (`src/cache.ts`) : boutique, marché, canal, langue, devise, publication, artefact, page, version de page, expérience, version d'expérience, variante, audience, révision du catalogue, et identité du thème. Hors expérience, les trois champs valent `none` ; l'audience vaut `public`. Quand le serveur voit une nouvelle publication pour un marché, il retire les rendus et l'artefact précédents de ce marché. Les aperçus privés ne passent jamais par ce cache.
 
-Chaque réponse publique porte `X-Cache` (`HIT` ou `MISS`), `X-Publication`, `X-Artifact`, `X-Cache-Partition` (marché, langue, devise), `X-Cache-Key` (condensat de la clé) et `Cache-Control: no-cache`. Elle ne pose aucun cookie.
+Chaque réponse publique porte `X-Cache` (`HIT` ou `MISS`), `X-Publication`, `X-Artifact`, `X-Cache-Partition` (marché, langue, devise), `X-Cache-Key` (condensat de la clé) et `Cache-Control: no-cache`. Elle ne pose aucun cookie, sauf celui de la mesure quand elle est activée.
 
 ## Thème et identité de version
 
-`src/theme/manifest.json` nomme le thème, sa version, les schémas de contenu qu'il sait rendre (`local-preview-1` écrit par S11, `site-article-1` pour les articles), les schémas de réglages (`site-theme-1`) et les préréglages d'accent et de typographie. L'identité `boutique@1.0.0+sha256:<16 hex>` est calculée au démarrage sur les fichiers listés dans le manifeste : toute modification du rendu change l'identité. Une version enregistrée pour un autre schéma n'est pas rendue (état « Thème incompatible »).
+`src/theme/manifest.json` nomme le thème, sa version, les schémas de contenu qu'il sait rendre (`local-preview-1` écrit par S11, `site-article-1` pour les articles), les schémas de réglages (`site-theme-1`) et les préréglages d'accent et de typographie. L'identité `boutique@1.3.0+sha256:<16 hex>` est calculée au démarrage sur les fichiers listés dans le manifeste : toute modification du rendu change l'identité. Une version enregistrée pour un autre schéma n'est pas rendue (état « Thème incompatible »).
 
 Navigation, réglages et médias arrivent de l'API dans leur dernière version, résolus dans la langue rendue. Un lien cassé ou non traduit n'est pas affiché et un avertissement le signale ; un article sans la langue demandée répond `422` sans texte d'une autre langue. Le pied de l'aperçu liste les versions rendues.
 
-`src/checkout.ts` prépare les requêtes du parcours d'achat S20 pour la boutique publiée. L'aperçu ne les appelle pas : le bloc produit indique que l'achat est désactivé.
+## Achat et mesure (G2)
+
+`src/purchase.ts` porte le parcours d'achat. Le navigateur ne reçoit aucun script : chaque étape est un formulaire traité par le serveur du storefront, qui appelle la Shop API avec la session de l'acheteur. Cette session est un jeton Vendure gardé dans un cookie `HttpOnly` propre au marché (`sfo_<marché>`, chemin `/<marché>`) : un panier ne passe pas d'un marché à l'autre. Les pages du parcours portent `Cache-Control: private, no-store` et n'entrent jamais dans le cache public ; le rendu public d'un produit est le même pour tous les visiteurs.
+
+Un formulaire n'est accepté que s'il vient d'une page de la boutique (`Sec-Fetch-Site: same-origin`, ou à défaut l'origine du site). Un paiement refusé, en attente ou d'issue inconnue n'est jamais présenté comme un achat : seule la commande relue dans l'API confirme. Le paiement proposé est celui du simulateur local ; un prestataire réel remplacera cette étape par son propre formulaire.
+
+La mesure envoie quatre étapes (`page_view`, `product_view`, `cart_add`, `checkout_start`) par `collectNavigation`, depuis le serveur, avec un identifiant aléatoire gardé 30 minutes dans le cookie `sfm`. Aucune adresse ni donnée personnelle n'est transmise ; un navigateur qui envoie `Sec-GPC: 1` n'est pas mesuré. Le recueil du consentement n'existe pas encore : à traiter avant toute mise en ligne.
+
+L'aperçu privé n'appelle jamais le parcours d'achat : le bloc produit indique que l'achat est désactivé.
 
 Le contenu ne contient ni prix ni stock. Une référence produit supprimée ou absente du canal est remplacée par un avertissement, sans prix ; un produit désactivé ou sans variante est signalé comme non vendable sur ce marché.
 
@@ -61,7 +82,7 @@ Le contenu ne contient ni prix ni stock. Une référence produit supprimée ou a
 ```sh
 cd apps/storefront
 ../../node_modules/.bin/tsc -p tsconfig.json
-node --test test/*.test.ts
+node --test test/*.test.ts   # ou, depuis la racine : npm run test:storefront
 ```
 
 Les parcours contre l'API et PostgreSQL réels sont dans `infra/tests/s21/`.

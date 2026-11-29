@@ -1,7 +1,8 @@
 import { dummyPaymentHandler, TransactionalConnection, VendureConfig } from '@vendure/core';
 import { hkdfSync } from 'node:crypto';
 import path from 'node:path';
-import { config as integrated } from '../../../apps/commerce/src/vendure-config';
+// Since G2 the shared registry (vendure-config) already holds the publication plugin: the lot recipe starts from g1-config.
+import { config as integrated } from '../../../apps/commerce/src/g1-config';
 import { ContentPlugin } from '../../../apps/commerce/src/plugins/content/content.plugin';
 import { fail } from '../../../apps/commerce/src/plugins/content/document';
 import { PublicationPlugin } from '../../../apps/commerce/src/plugins/publication/publication.plugin';

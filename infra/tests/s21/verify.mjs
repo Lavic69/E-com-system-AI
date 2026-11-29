@@ -66,7 +66,7 @@ try {
 
   await check('Identité du thème : stable, exposée par la santé et chaque réponse', async () => {
     const health = JSON.parse((await storefront(session, '/health')).body);
-    assert.match(health.theme.id, /^boutique@1\.2\.0\+sha256:[0-9a-f]{16}$/);
+    assert.match(health.theme.id, /^boutique@1\.3\.0\+sha256:[0-9a-f]{16}$/);
     assert.match(health.theme.digest, /^sha256:[0-9a-f]{64}$/);
     assert.deepEqual(health.theme.contentSchemas, ['local-preview-1', 'site-article-1']);
     assert.deepEqual(health.theme.settingsSchemas, ['site-theme-1']);

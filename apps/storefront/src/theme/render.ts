@@ -17,7 +17,8 @@ function paragraphs(text: string) {
   return text.split(/\n{2,}/).map(part => `<p>${escape(part).replaceAll('\n', '<br>')}</p>`).join('');
 }
 
-export type CheckoutState = 'preview-disabled' | 'not-connected';
+/** `action`: address the buy form posts to, on the published shop whose purchase path is connected. */
+export type CheckoutState = 'preview-disabled' | 'not-connected' | { action: string };
 
 function product(block: { id: string; product: ShopProduct }, language: string, labels: Labels, checkout: CheckoutState) {
   const { product } = block;
@@ -28,12 +29,13 @@ function product(block: { id: string; product: ShopProduct }, language: string, 
       ${product.variants.length > 1 ? `<span class="variant__name">${escape(variant.name)}</span>` : ''}
       <span class="variant__price" data-price="${variant.priceWithTax}" data-currency="${escape(variant.currencyCode)}">${escape(formatPrice(variant.priceWithTax, variant.currencyCode, language))}</span>
       <span class="variant__stock variant__stock--${state.tone}" data-stock="${escape(variant.stockLevel)}">${escape(state.label)}</span>
+      ${typeof checkout === 'object' && variant.stockLevel !== 'OUT_OF_STOCK' ? `<form class="variant__buy" method="post" action="${escape(checkout.action)}"><input type="hidden" name="variant" value="${escape(variant.id)}"><button class="button" type="submit">${escape(labels.addToCart)}</button></form>` : ''}
     </li>`;
   }).join('');
   return `<article class="product${image ? '' : ' product--text'}" data-block="${escape(block.id)}" data-product="${escape(product.id)}">
     ${image}
     <div class="product__body"><h2 class="product__name">${escape(product.name)}</h2><ul class="product__variants">${variants}</ul>
-      <p class="product__cart" data-checkout="${checkout}">${escape(checkout === 'not-connected' ? labels.cartPending : labels.cartPreview)}</p></div>
+      ${typeof checkout === 'object' ? '<span data-checkout="connected" hidden></span>' : `<p class="product__cart" data-checkout="${checkout}">${escape(checkout === 'not-connected' ? labels.cartPending : labels.cartPreview)}</p>`}</div>
   </article>`;
 }
 

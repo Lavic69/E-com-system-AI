@@ -1,8 +1,9 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { ApiError, readProducts, readPublishedArtifact, readPublishedSite, redeemArtifactPreview, redeemPreview } from './api.ts';
+import { ApiError, collectNavigation, readProducts, readPublishedArtifact, readPublishedSite, redeemArtifactPreview, redeemPreview } from './api.ts';
 import { type CacheDimensions, type KeyFunction, cacheKey, keyFingerprint, RenderCache } from './cache.ts';
 import { renderState, renderView } from './preview.ts';
+import { handlePurchase, type PurchaseOptions } from './purchase.ts';
 import { type Artifact, openArtifact, productsFor, renderPublished, resolveRoute } from './published.ts';
 import type { PublishedSite } from './types.ts';
 import { loadTheme, type ThemeIdentity } from './theme/identity.ts';
@@ -16,6 +17,10 @@ export interface StorefrontOptions {
   frameAncestors: string[];
   /** Key of the public rendering cache. Only the tests replace it, to prove they detect mixed partitions. */
   cacheKey?: KeyFunction;
+  /** Connects the published shop to the purchase path (S20 checkout). Absent: product blocks announce it as not available yet. */
+  checkout?: PurchaseOptions;
+  /** Sends the navigation steps of the published shop to the measurement (S22), with a first-party session cookie. */
+  measurement?: boolean;
 }
 
 const grantPattern = /^sfp1\.[A-Za-z0-9_-]{1,900}\.[A-Za-z0-9_-]{43}$/;
@@ -25,6 +30,7 @@ const noncePattern = /^[A-Za-z0-9_-]{43}$/;
 const marketPattern = /^[a-z0-9][a-z0-9-]{0,62}$/;
 const languagePattern = /^[a-z]{2}(?:_[A-Z]{2})?$/;
 const reserved = new Set(['apercu', 'health', 'theme']);
+const measurePattern = /^[A-Za-z0-9_-]{32}$/;
 const states: Record<string, [number, string, string[]]> = {
   PREVIEW_INVALID: [403, 'Aperçu refusé', ['Ce lien d’aperçu n’est pas valide.', 'Ouvrez le rendu depuis la page concernée dans l’administration.']],
   PREVIEW_EXPIRED: [410, 'Aperçu expiré', ['Ce lien d’aperçu a expiré.', 'Préparez un nouveau rendu depuis l’administration.']],
@@ -66,9 +72,10 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
   const publicApi = new URL(options.publicApiUrl ?? options.apiUrl).origin;
   const ancestors = options.frameAncestors.length ? options.frameAncestors.map(origin => new URL(origin).origin).join(' ') : "'none'";
   const security = {
-    'content-security-policy': `default-src 'none'; style-src 'self'; img-src ${api}; base-uri 'none'; form-action 'none'; frame-ancestors ${ancestors}`,
+    'content-security-policy': `default-src 'none'; style-src 'self'; img-src ${api}; base-uri 'none'; form-action ${options.checkout ? "'self'" : "'none'"}; frame-ancestors ${ancestors}`,
     'x-content-type-options': 'nosniff',
-    'referrer-policy': 'no-referrer',
+    // With the purchase path, the shop's own forms must be able to name their origin; nothing leaves the shop either way.
+    'referrer-policy': options.checkout ? 'same-origin' : 'no-referrer',
     'x-theme-version': theme.id,
   };
   const privateHeaders = { ...security, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', vary: 'Cookie' };
@@ -117,8 +124,24 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     return artifact;
   }
 
+  /**
+   * Browser session of the measurement: a random first-party identifier, renewed for 30 minutes at each page.
+   * The API only keeps a digest of it. A browser that sends Global Privacy Control is not measured.
+   */
+  function measured(request: IncomingMessage): { id: string; cookie: string } | null {
+    if (!options.measurement || request.headers['sec-gpc'] === '1') return null;
+    const current = cookies(request).get('sfm');
+    const id = current && measurePattern.test(current) ? current : randomBytes(24).toString('base64url');
+    return { id, cookie: `sfm=${id}; Path=/; Max-Age=1800; HttpOnly; SameSite=Lax` };
+  }
+  /** One navigation step, counted by the API in the market's channel. A failure never breaks the page. */
+  async function measure(site: PublishedSite, sessionId: string, step: 'page_view' | 'product_view' | 'cart_add' | 'checkout_start') {
+    try { await collectNavigation(options.apiUrl, site.channel.token, { v: 1, eventKey: randomBytes(16).toString('base64url'), sessionId, step }); }
+    catch { /* the collection reports its own absence in the administration */ }
+  }
+
   /** `/<market>/<language>/…`: the pointer is read at every request, so a publication or a rollback applies at once. */
-  async function published(response: ServerResponse, market: string, language: string | undefined, rest: string) {
+  async function published(request: IncomingMessage, response: ServerResponse, market: string, language: string | undefined, rest: string) {
     let site = await readPublishedSite(options.apiUrl, market);
     let artifact = site && await currentArtifact(site);
     if (site && !artifact) { site = await readPublishedSite(options.apiUrl, market); artifact = site && await currentArtifact(site); }
@@ -130,19 +153,30 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
       lastPublication.set(site.marketId, site.publicationId);
     }
     if (!language) { send(response, 302, '', { ...security, 'cache-control': 'no-store', location: `/${market}/${site.channel.defaultLanguageCode}` }); return; }
+    if (options.checkout && artifact.manifest.channel.languages.includes(language) && (rest === 'commande' || rest.startsWith('commande/'))) {
+      // One buyer's order: rendered at each request, outside the public cache.
+      const visitor = measured(request);
+      await handlePurchase({ request, response, apiUrl: options.apiUrl, site, market, language, path: rest.slice('commande/'.length), theme, headers: privateHeaders, options: options.checkout,
+        measure: async step => { if (visitor) await measure(site, visitor.id, step); } });
+      return;
+    }
+    if (request.method !== 'GET' && request.method !== 'HEAD') { response.writeHead(405, { ...security, allow: 'GET, HEAD' }); response.end(); return; }
     const route = resolveRoute(artifact.manifest, language, rest);
     if (!route) { notFound(response); return; }
+    // The cookie travels in the headers of this response only; the cached body is the same for every visitor.
+    const visitor = measured(request);
+    if (visitor) await measure(site, visitor.id, route.kind === 'product' ? 'product_view' : 'page_view');
     const dimensions: CacheDimensions = {
       shopId: site.shopId, marketId: site.marketId, channelId: site.channelId, languageCode: language, currencyCode: site.channel.defaultCurrencyCode,
       publicationId: site.publicationId, artifactId: site.artifactId, pageId: route.pageId, pageVersion: route.pageVersion,
       experimentId: 'none', experimentVersion: 'none', variantId: 'none', audiencePartition: 'public', catalogRevision: site.catalogRevision, themeId: theme.id,
     };
-    const headers = { ...security, 'cache-control': 'no-cache', 'x-publication': site.publicationId, 'x-artifact': site.artifactId,
+    const headers = { ...security, ...(visitor ? { 'set-cookie': visitor.cookie } : {}), 'cache-control': 'no-cache', 'x-publication': site.publicationId, 'x-artifact': site.artifactId,
       'x-cache-partition': `${site.marketId} ${language} ${site.channel.defaultCurrencyCode}`, 'x-cache-key': keyFingerprint(cache.keyOf(dimensions)) };
     const cached = cache.get(dimensions);
     if (cached !== undefined) { send(response, 200, cached, { ...headers, 'x-cache': 'HIT' }); return; }
     const products = await readProducts(options.apiUrl, site.channel.token, language, productsFor(artifact.manifest, route, language));
-    const html = renderPublished({ artifact, route, language, products, theme, base: `/${market}` });
+    const html = renderPublished({ artifact, route, language, products, theme, base: `/${market}`, checkout: !!options.checkout });
     if (html === null) { notFound(response); return; }
     cache.set(dimensions, html);
     send(response, 200, html, { ...headers, 'x-cache': 'MISS' });
@@ -165,7 +199,9 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
 
   async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://storefront.local');
-    if (request.method !== 'GET' && request.method !== 'HEAD') {
+    // Only the purchase path of a published market accepts a form; `published` refuses the method anywhere else.
+    const form = request.method === 'POST' && !!options.checkout && /^\/[a-z0-9][a-z0-9-]{0,62}\/[a-z]{2}(?:_[A-Z]{2})?\/commande\/[a-z]{1,20}$/.test(url.pathname);
+    if (request.method !== 'GET' && request.method !== 'HEAD' && !form) {
       response.writeHead(405, { ...security, allow: 'GET, HEAD' }); response.end(); return;
     }
     if (url.pathname === '/health') {
@@ -234,7 +270,7 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     if (market && marketPattern.test(market) && !reserved.has(market) && (!language || languagePattern.test(language))) {
       let path: string;
       try { path = decodeURIComponent(rest.join('/')); } catch { notFound(response); return; }
-      await published(response, market, language || undefined, path);
+      await published(request, response, market, language || undefined, path);
       return;
     }
     notFound(response, 'Page non publiée', 'Aucune version de cette boutique n’est publiée à cette adresse.');
@@ -256,7 +292,9 @@ function main() {
   const publicApiUrl = process.env.STOREFRONT_PUBLIC_API_URL || undefined;
   const frameAncestors = (process.env.STOREFRONT_FRAME_ANCESTORS ?? '').split(',').map(value => value.trim()).filter(Boolean);
   const theme = loadTheme();
-  const server = createStorefront({ apiUrl, publicApiUrl, frameAncestors }, theme);
+  // Local simulator only: with a real provider, the payment step becomes the provider's own form.
+  const checkout = process.env.STOREFRONT_CHECKOUT === '1' ? { payment: process.env.STOREFRONT_PAYMENT === 'simulator' ? 'simulator' as const : undefined } : undefined;
+  const server = createStorefront({ apiUrl, publicApiUrl, frameAncestors, checkout, measurement: process.env.STOREFRONT_MEASUREMENT === '1' }, theme);
   server.listen(port, host, () => {
     console.log(`Storefront ${theme.id} sur http://${host}:${port}`);
     process.send?.({ ready: true, port, theme: theme.id });

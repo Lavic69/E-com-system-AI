@@ -11,10 +11,24 @@ export function command(command, args, options = {}) {
   });
 }
 
+/** Storefront local de la session : boutique publiée, achat et mesure de navigation raccordés à son API. */
+export function storefrontEnvironment(session) {
+  return {
+    ...childEnvironment(session),
+    STOREFRONT_API_URL: `http://127.0.0.1:${session.apiPort}`,
+    STOREFRONT_PORT: String(session.storefrontPort),
+    STOREFRONT_FRAME_ANCESTORS: `http://127.0.0.1:${session.dashboardPort},http://127.0.0.1:${session.apiPort}`,
+    STOREFRONT_CHECKOUT: '1',
+    STOREFRONT_MEASUREMENT: '1',
+    ...(process.env.ECOM_PAYMENT_SIMULATOR_URL ? { STOREFRONT_PAYMENT: 'simulator' } : {}),
+  };
+}
+
 export async function startService(session, role, { detached = false } = {}) {
-  const filename = role === 'postgres' ? 'infra/dev/postgres-service.mjs' : `apps/commerce/dist/${role}.js`;
+  const filename = role === 'postgres' ? 'infra/dev/postgres-service.mjs'
+    : role === 'storefront' ? 'apps/storefront/src/server.ts' : `apps/commerce/dist/${role}.js`;
   const child = fork(path.join(root, filename), [], {
-    cwd: root, env: childEnvironment(session), detached,
+    cwd: root, env: role === 'storefront' ? storefrontEnvironment(session) : childEnvironment(session), detached,
     stdio: ['ignore', 'inherit', 'inherit', 'ipc'],
   });
   child.s00Role = role;

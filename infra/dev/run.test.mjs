@@ -12,7 +12,7 @@ const source = await readFile(new URL('./run.mjs', import.meta.url), 'utf8');
 async function launch(scenario) {
   const process = new EventEmitter();
   Object.assign(process, { env: {}, argv: [], execPath: '/test/node' });
-  const session = { dataDir: '/test/data', apiPort: 4101, dashboardPort: 5101, postgresPort: 5541 };
+  const session = { dataDir: '/test/data', apiPort: 4101, dashboardPort: 5101, storefrontPort: 3101, postgresPort: 5541 };
   const children = new Map();
   const stopped = [];
   let exitCode, lockRemoved = false;
@@ -105,5 +105,5 @@ test('arrêt demandé deux fois : succès et nettoyage unique, PostgreSQL en der
   assert.equal(result.completed, true);
   assert.equal(result.exitCode, 0);
   assert.equal(result.lockRemoved, true);
-  assert.deepEqual(result.stopped, ['dashboard', 'worker', 'server', 'postgres']);
+  assert.deepEqual(result.stopped, ['dashboard', 'storefront', 'worker', 'server', 'postgres']);
 });
