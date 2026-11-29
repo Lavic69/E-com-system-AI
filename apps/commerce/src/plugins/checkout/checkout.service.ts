@@ -5,8 +5,10 @@ import {
   StockMovementService, TransactionalConnection, GlobalSettingsService,
 } from '@vendure/core';
 import { GlobalFlag } from '@vendure/common/lib/generated-types';
-import { In, LessThanOrEqual } from 'typeorm';
-import { CheckoutReservation, ReservationLine } from './checkout-reservation.entity';
+import { EntityManager, In, LessThanOrEqual } from 'typeorm';
+import type { Transport } from '../operations/types';
+import { ACTIVE_RESERVATION_STATES, CheckoutReservation, ReservationLine } from './checkout-reservation.entity';
+import type { PaymentProvider } from './payment-provider';
 import { buildQuote, CheckoutQuote, orderFingerprint, SUPPORTED_CURRENCIES } from './quote';
 
 export const CHECKOUT_OPTIONS = Symbol('CHECKOUT_OPTIONS');
@@ -15,7 +17,29 @@ export interface CheckoutOptions {
   reservationTtlMs: number;
   /** Cadence de libération des retenues échues par l'API. 0 : aucun minuteur, appel explicite seulement. */
   sweepIntervalMs: number;
+  /** Prestataire de paiement. Absent : `payCheckout` est refusé, le reste du checkout fonctionne. */
+  payment?: {
+    provider: PaymentProvider;
+    /** Durée pendant laquelle un appel en vol appartient au processus qui l'a lancé. Doit dépasser le délai du prestataire. */
+    leaseMs?: number;
+    /** Cadence de rapprochement d'une tentative dont l'issue reste inconnue. */
+    reconcileAfterMs?: number;
+  };
+  /** Transport S12 de la confirmation de commande. Absent : la commande est confirmée sans message. */
+  confirmation?: {
+    transport: Transport;
+    connectionId: string;
+    accountId: string;
+    leaseMs?: number;
+    /**
+     * Vrai seulement si le connecteur garantit idempotence et recherche sur la clé : une recherche
+     * sans résultat autorise alors un renvoi avec la même clé. Sinon l'envoi reste incertain.
+     */
+    resendWhenAbsent?: boolean;
+  };
 }
+/** Règlement rapproché en cours d'enregistrement, lié à la transaction qui le porte. */
+export interface SettlementGrant { manager: EntityManager; attemptId: string; amountMinor: number; providerPaymentId: string; languageCode: string }
 export interface DeclaredContext { currencyCode: string; languageCode: string; countryCode: string }
 
 /** Refus métier : le message et `extensions.code` portent le même code stable. */
@@ -30,6 +54,7 @@ const PAID: OrderState[] = ['PaymentAuthorized', 'PaymentSettled'];
 export class CheckoutService implements OnApplicationBootstrap, OnApplicationShutdown {
   private timer?: NodeJS.Timeout;
   private sweeping = false;
+  private settlements = new Map<string, SettlementGrant>();
 
   constructor(
     private connection: TransactionalConnection,
@@ -102,7 +127,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
     const { order, quote } = await this.quotedOrder(ctx, declared);
     if (quote.fingerprint !== fingerprint) refuse('CHECKOUT_QUOTE_CHANGED');
     if (order.state === 'ArrangingPayment') {
-      const held = await this.heldReservation(ctx, order.id);
+      const held = await this.currentReservation(ctx, order.id);
       if (held?.fingerprint === fingerprint) return held;
     }
     if (order.state !== 'AddingItems') refuse('CHECKOUT_ORDER_STATE');
@@ -114,7 +139,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
       Logger.info(`Réservation refusée pour ${order.code} : ${result.transitionError}`, loggerCtx);
       return refuse(result.transitionError.startsWith('CHECKOUT_') ? result.transitionError : 'CHECKOUT_RESERVATION_REFUSED');
     }
-    const reservation = await this.heldReservation(ctx, order.id);
+    const reservation = await this.currentReservation(ctx, order.id);
     // Le moteur a recalculé pendant la transition : un prix changé entre-temps annule tout.
     if (reservation?.fingerprint !== fingerprint) refuse('CHECKOUT_QUOTE_CHANGED');
     return reservation!;
@@ -123,7 +148,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
   async activeReservation(ctx: RequestContext) {
     const active = await this.activeOrders.getActiveOrder(ctx, undefined);
     const order = active && await this.orders.findOne(ctx, active.id);
-    const reservation = order && await this.heldReservation(ctx, order.id);
+    const reservation = order && await this.currentReservation(ctx, order.id);
     return reservation ? { ...reservation, quoteCurrent: reservation.fingerprint === orderFingerprint(order!, String(ctx.channelId)) } : null;
   }
 
@@ -135,10 +160,24 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
     });
   }
 
-  private heldReservation(ctx: RequestContext, orderId: ID, lock = false) {
+  /** Retenue qui immobilise le stock de la commande : tenue, en paiement ou d'issue inconnue. */
+  currentReservation(ctx: RequestContext, orderId: ID, lock = false) {
     return this.connection.getRepository(ctx, CheckoutReservation).findOne({
-      where: { orderId: String(orderId), state: 'held' }, ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
+      where: { orderId: String(orderId), state: In(ACTIVE_RESERVATION_STATES) }, ...(lock ? { lock: { mode: 'pessimistic_write' as const } } : {}),
     });
+  }
+
+  /**
+   * Ouvre, le temps d'un enregistrement, le droit de créer le paiement Vendure d'un règlement
+   * rapproché. Le droit ne vaut que dans la transaction qui l'a demandé.
+   */
+  async withSettlement<T>(orderId: ID, grant: SettlementGrant, work: () => Promise<T>): Promise<T> {
+    this.settlements.set(String(orderId), grant);
+    try { return await work(); } finally { this.settlements.delete(String(orderId)); }
+  }
+  settlementGrant(ctx: RequestContext, orderId: ID): SettlementGrant | undefined {
+    const grant = this.settlements.get(String(orderId));
+    return grant && this.connection.getRepository(ctx, Order).manager === grant.manager ? grant : undefined;
   }
 
   // ---------------------------------------------------------------- transitions natives
@@ -153,10 +192,13 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
       .select('order.state', 'state').where('order.id = :id', { id: order.id }).setLock('pessimistic_write').getRawOne();
     if (locked?.state !== from) return 'CHECKOUT_ORDER_CHANGED';
     if (to === 'ArrangingPayment') {
-      if (await this.heldReservation(ctx, order.id)) return 'CHECKOUT_ALREADY_RESERVED';
+      if (await this.currentReservation(ctx, order.id)) return 'CHECKOUT_ALREADY_RESERVED';
       return this.contextRefusal(ctx, order);
     }
-    const reservation = await this.heldReservation(ctx, order.id, true);
+    const reservation = await this.currentReservation(ctx, order.id, true);
+    // Tentative de paiement en cours ou d'issue inconnue : seule son issue rapprochée fait sortir la
+    // commande. Ni retour au panier, ni annulation, ni autre moyen de paiement ne libère ce stock.
+    if (reservation && reservation.state !== 'held' && !(PAID.includes(to) && this.settlementGrant(ctx, order.id))) return 'CHECKOUT_PAYMENT_IN_PROGRESS';
     if (PAID.includes(to)) {
       if (!reservation) return 'CHECKOUT_RESERVATION_MISSING';
       if (reservation.fingerprint !== orderFingerprint(order, reservation.channelId)) return 'CHECKOUT_QUOTE_CHANGED';
@@ -168,8 +210,10 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
    * le devis encore en vigueur. Rend le code du refus, ou rien.
    */
   async paymentRefusal(ctx: RequestContext, order: Order): Promise<string | undefined> {
-    const reservation = await this.heldReservation(ctx, order.id);
+    if (this.settlementGrant(ctx, order.id)) return;
+    const reservation = await this.currentReservation(ctx, order.id);
     if (!reservation) return 'CHECKOUT_RESERVATION_MISSING';
+    if (reservation.state !== 'held') return 'CHECKOUT_PAYMENT_IN_PROGRESS';
     if (reservation.expiresAt <= new Date()) return 'CHECKOUT_RESERVATION_EXPIRED';
     if (reservation.fingerprint !== orderFingerprint(order, reservation.channelId)) return 'CHECKOUT_QUOTE_CHANGED';
   }
@@ -178,7 +222,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
   async recordTransition(ctx: RequestContext, from: OrderState, to: OrderState, order: Order): Promise<void> {
     if (to === 'ArrangingPayment') return this.hold(ctx, order);
     if (from !== 'ArrangingPayment') return;
-    const reservation = await this.heldReservation(ctx, order.id);
+    const reservation = await this.currentReservation(ctx, order.id);
     if (!reservation) return;
     const now = new Date();
     if (PAID.includes(to)) {
@@ -222,7 +266,7 @@ export class CheckoutService implements OnApplicationBootstrap, OnApplicationShu
     await this.connection.getRepository(ctx, CheckoutReservation).save(new CheckoutReservation({
       channelId: String(ctx.channelId), orderId: String(order.id), orderCode: order.code, state: 'held',
       fingerprint: orderFingerprint(order, String(ctx.channelId)), currencyCode: order.currencyCode, totalMinor: order.totalWithTax,
-      lines, expiresAt: new Date(Date.now() + this.options.reservationTtlMs), resolvedAt: null, resolution: null,
+      lines, expiresAt: new Date(Date.now() + this.options.reservationTtlMs), resolvedAt: null, resolution: null, paymentAttemptId: null,
     }));
   }
 
