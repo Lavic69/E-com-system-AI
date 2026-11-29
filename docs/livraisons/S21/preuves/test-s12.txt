@@ -1,0 +1,11 @@
+npm run test:s12 — code de sortie 0 (S21c)
+✔ Formats communs générés et canonisation versionnée (18.214208ms)
+✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages (14028.558291ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14239.262125

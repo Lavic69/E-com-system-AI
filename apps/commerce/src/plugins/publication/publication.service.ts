@@ -16,6 +16,9 @@ export interface PublicationOptions {
   storefrontUrl: string;
   /** Grant lifetime, 60 to 900 seconds. */
   previewTtlSeconds?: number;
+  /** Recipe seam: called once the switch is written but not committed, then once it is committed.
+   * The interruption tests kill the process here; production leaves it unset. */
+  onReleaseStep?: (step: 'before-commit' | 'after-commit') => void | Promise<void>;
 }
 
 type LeaseState = 'none' | 'active' | 'expired';
@@ -38,7 +41,7 @@ export class PublicationService {
     return ttl;
   }
 
-  private sign(ctx: RequestContext, input: Pick<PreviewGrant, 'kind' | 'pageId' | 'languageCode' | 'version' | 'revision'>) {
+  sign(ctx: RequestContext, input: Pick<PreviewGrant, 'kind' | 'pageId' | 'languageCode' | 'version' | 'revision'>) {
     assertSecret(this.options.previewSecret);
     const expiresAt = Math.floor(Date.now() / 1000) + this.ttl();
     const { token, grant } = signGrant(this.options.previewSecret, {
@@ -108,9 +111,8 @@ export class PublicationService {
     }
   }
 
-  /** Server-to-server from the storefront: the grant, its binding code and the browser nonce are all required.
-   * Rights, session and state are re-read at every rendering. */
-  async redeem(ctx: RequestContext, token: string, code: string, nonce: string) {
+  /** Grant, binding code and browser nonce verified, bound session alive; returns the issuer's context in the grant's channel. */
+  async verified(ctx: RequestContext, token: string, code: string, nonce: string) {
     assertSecret(this.options.previewSecret);
     const now = Math.floor(Date.now() / 1000);
     const grant = verifyGrant(this.options.previewSecret, token, now);
@@ -123,6 +125,14 @@ export class PublicationService {
     });
     if (!channel || !user) fail('FORBIDDEN', 'Accès à cet aperçu retiré.');
     const issuer = await this.contexts.create({ apiType: 'admin', channelOrToken: await this.channels.getChannelFromToken(channel.token), user });
+    return { grant, issuer, channel };
+  }
+
+  /** Server-to-server from the storefront: the grant, its binding code and the browser nonce are all required.
+   * Rights, session and state are re-read at every rendering. */
+  async redeem(ctx: RequestContext, token: string, code: string, nonce: string) {
+    const { grant, issuer, channel } = await this.verified(ctx, token, code, nonce);
+    if (grant.kind === 'artifact') fail('PREVIEW_INVALID', 'Aperçu privé invalide. Ouvrez-le depuis l’administration.');
     const [{ now: dbNow }] = await this.connection.rawConnection.query('SELECT clock_timestamp() AS now');
     const leaseState = (holder: string | null, expiresAt: Date | null): LeaseState =>
       !holder || !expiresAt ? 'none' : new Date(expiresAt) > new Date(dbNow) ? 'active' : 'expired';

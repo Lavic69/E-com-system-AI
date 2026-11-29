@@ -17,7 +17,9 @@ function paragraphs(text: string) {
   return text.split(/\n{2,}/).map(part => `<p>${escape(part).replaceAll('\n', '<br>')}</p>`).join('');
 }
 
-function product(block: { id: string; product: ShopProduct }, language: string, labels: Labels) {
+export type CheckoutState = 'preview-disabled' | 'not-connected';
+
+function product(block: { id: string; product: ShopProduct }, language: string, labels: Labels, checkout: CheckoutState) {
   const { product } = block;
   const image = product.featuredAsset ? `<img class="product__image" src="${escape(product.featuredAsset.preview)}?preset=small" alt="" loading="lazy">` : '';
   const variants = product.variants.map(variant => {
@@ -31,7 +33,7 @@ function product(block: { id: string; product: ShopProduct }, language: string, 
   return `<article class="product${image ? '' : ' product--text'}" data-block="${escape(block.id)}" data-product="${escape(product.id)}">
     ${image}
     <div class="product__body"><h2 class="product__name">${escape(product.name)}</h2><ul class="product__variants">${variants}</ul>
-      <p class="product__cart" data-checkout="preview-disabled">${escape(labels.cartPreview)}</p></div>
+      <p class="product__cart" data-checkout="${checkout}">${escape(checkout === 'not-connected' ? labels.cartPending : labels.cartPreview)}</p></div>
   </article>`;
 }
 
@@ -42,24 +44,28 @@ function media(block: Extract<RenderBlock, { type: 'media' }>, labels: Labels, p
 }
 
 function header(frame: Frame | undefined, labels: Labels) {
-  const brand = frame?.logo
+  const mark = frame?.logo
     ? `<img class="shop__logo" src="${escape(frame.logo.src)}?preset=small" alt="${escape(frame.logo.alt)}">`
     : `<span class="shop__brand">${escape(labels.footer)}</span>`;
+  const brand = frame?.home ? `<a class="shop__home" href="${escape(frame.home)}"${frame.logo ? '' : ` aria-label="${escape(labels.home)}"`}>${mark}</a>` : mark;
+  const languages = frame?.languages && frame.languages.length > 1
+    ? `<nav class="shop__languages" aria-label="${escape(labels.languages)}"><ul>${frame.languages.map(item => `<li><a href="${escape(item.href)}" lang="${escape(item.code)}"${item.current ? ' aria-current="true"' : ''}>${escape(item.code.toUpperCase())}</a></li>`).join('')}</ul></nav>` : '';
   const links = frame?.links.length
     ? `<nav class="shop__nav" aria-label="${escape(labels.navigation)}"><ul>${frame.links.map(link => `<li><a href="${escape(link.href)}" data-link="${escape(link.id)}">${escape(link.label)}</a></li>`).join('')}</ul></nav>` : '';
-  return `<header class="shop__header">${brand}${links}</header>`;
+  return `<header class="shop__header">${brand}${links}${languages}</header>`;
 }
 
 /** Shop rendering of a page or an article. Prices and stock only come from `ShopProduct`, read at request time;
  * navigation, presets and footer come from their own versions (`Frame`), never from the content. */
-export function renderContent(title: string, blocks: RenderBlock[], language: string, frame?: Frame, article?: ArticleHeader | null) {
+export function renderContent(title: string, blocks: RenderBlock[], language: string, frame?: Frame, article?: ArticleHeader | null, checkout: CheckoutState = 'preview-disabled') {
   const labels = labelsFor(language);
   const body = blocks.map(block => {
     switch (block.type) {
       case 'text': return `<section class="text" data-block="${escape(block.id)}">${paragraphs(block.text)}</section>`;
       case 'media': return media(block, labels);
+      case 'links': return `<section class="links" data-block="${escape(block.id)}"><h2>${escape(block.heading)}</h2><ul>${block.items.map(item => `<li><a href="${escape(item.href)}">${escape(item.label)}</a></li>`).join('')}</ul></section>`;
       case 'product': return block.status === 'available'
-        ? product(block, language, labels)
+        ? product(block, language, labels, checkout)
         : `<div class="placeholder" data-block="${escape(block.id)}" data-state="${block.status}">${escape(block.status === 'removed' ? labels.removed : labels.unavailable)}</div>`;
     }
   }).join('\n');

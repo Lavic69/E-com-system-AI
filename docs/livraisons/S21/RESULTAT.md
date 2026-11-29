@@ -1,18 +1,136 @@
-# Résultat S21 — jalons 1 et 2 : rendu privé, navigation, blog, médias et thème
+# Résultat S21 — jalons 1 à 4 : rendu privé, contenus du site, publication locale, retour arrière et cache
 
-29 novembre 2026. Jalon 2 (S21b) : le marchand crée et modifie depuis l'administration la navigation, les articles du blog, les médias et les réglages du thème de sa boutique, en français et en anglais, avec versions, baux et détection de conflit comme les pages S11. Il les retrouve dans le rendu privé du storefront. Un lien vers une page, un article ou un produit absent est refusé avant enregistrement ; une traduction manquante est signalée. Rien n'est publié. Les jalons 3 à 6 restent à réaliser.
+29 novembre 2026. Jalons 3 et 4 (S21c) : le marchand construit un artefact du contenu sélectionné, le compare à la version en ligne (version par version, puis rendus côte à côte), le publie sur le storefront local et revient à une publication précédente. Le retour arrière ne touche ni le contenu, ni les commandes, ni les paiements. Les pages publiées sont servies depuis un cache partitionné par marché, langue, devise, version publiée et révision du catalogue. Rien n'est déployé : la boutique publiée n'existe que sur `127.0.0.1`. Les jalons 5 et 6 (édition par conversation, édition de code) restent à réaliser.
 
 | Traçabilité | Valeur |
 |---|---|
-| branche | `timon/task/6b1f03e8-ff2b-414e-bf78-e962cfeb5088` |
-| base_sha | `711511379f32bdca06307f95541f931d1c8ef5b5` (`feat/integration/g2` : jalon 1 S21, S20 et S22 intégrés) |
+| branche | `timon/task/5a540773-7f9e-4448-af61-6d71031f0eb8` |
+| base_sha | `183cf6257d3eb153d66cd6fbd8237d781719f92e` (`feat/integration/g2` : jalons 1 et 2 de S21, S20 et S22 intégrés) |
 | répertoire | worktree Timon de la tâche |
-| commits | un commit de livraison S21b sur la base (`git log 7115113..HEAD`) |
+| commits | un commit de livraison S21c sur la base (`git log 183cf62..HEAD`) |
 | push | non effectué |
 | destination_integration | intégrateur de la vague V2 (`feat/integration/g2`), puis `main` |
-| tests | voir « Jalon 2 — vérifications » |
-| raccordements | [RACCORDEMENTS.md](RACCORDEMENTS.md), section « Jalon 2 » |
-| limites | voir « Jalon 2 — limites » ; recette Responsively : **Validation UI en attente** |
+| tests | voir « Jalons 3 et 4 — vérifications » |
+| raccordements | [RACCORDEMENTS.md](RACCORDEMENTS.md), section « Jalons 3 et 4 » |
+| limites | voir « Jalons 3 et 4 — limites » ; recette Responsively : **Validation UI en attente** |
+
+## Jalons 3 et 4 — réalisation
+
+**Modèle (`apps/commerce/src/plugins/publication/release.entity.ts`).** Quatre tables par canal :
+
+| Table | Rôle | Protection |
+|---|---|---|
+| `site_artifact` | Artefact : texte du manifeste, empreinte SHA-256 de ce texte, empreinte de la sélection, version du thème, références de vérification | déclencheur : ni `UPDATE` ni `DELETE` |
+| `site_publication` | Une ligne par bascule du pointeur (publication ou retour arrière) : révision, artefact, publication précédente, auteur, document du contrat `Publication`, preuve | déclencheur : ni `UPDATE` ni `DELETE` |
+| `site_publication_pointer` | Le pointeur publié du canal (révision, publication désignée) et son bail (détenteur, jeton, expiration) | clé étrangère vers la publication, contrainte d'état |
+| `site_publication_lease_event` | Journal des baux de publication | déclencheur |
+
+**Artefact (`artifact.ts`, `ReleaseService.collect`).** Un artefact fige ce que le canal publierait : la version sélectionnée de chaque page S11, et la dernière version validée de la navigation « principale », des réglages « boutique », des articles et des médias qu'ils utilisent. Le manifeste (`site-artifact-1`) est construit dans un ordre fixe : la même sélection avec le même thème donne le même texte, donc la même empreinte et le même artefact. Il ne contient ni prix, ni stock, ni nom de produit : le storefront les lit au catalogue à chaque rendu. La construction échoue (`PUBLICATION_BUILD_FAILED`, liste des points dans `extensions.issues`) si un produit ou une image référencés ont disparu, si un lien de navigation pointe vers une page non sélectionnée ou un article non validé, si deux articles portent la même adresse, si la sélection est vide, si le thème du storefront ne sait pas rendre un schéma ou si le storefront ne répond pas. Elle ne touche jamais le pointeur.
+
+**Bascule (`ReleaseService.publish`, `rollback`, `switch`).** Une seule transaction PostgreSQL, sous le verrou de ligne du pointeur :
+1. révision attendue du pointeur (`TARGET_VERSION_CHANGED` sinon) et bail du membre (`EDIT_LEASE_LOST` sinon) ;
+2. empreinte de l'artefact recalculée sur le texte stocké (`PUBLICATION_ARTIFACT_CORRUPT` sinon) ;
+3. pour une publication : la sélection actuelle est relue, pages et entrées verrouillées en partage, et comparée à celle de l'artefact (`TARGET_VERSION_CHANGED` si un éditeur a sélectionné ou validé autre chose depuis la construction) ; les références sont revérifiées ;
+4. point de protection S51 : chaque page dont la version publiée changerait passe par `ContentProtection.assertEditable`, sous verrou (`EDIT_RESERVED` si une expérience la protège) ;
+5. écriture de la ligne `site_publication` (document du contrat `Publication` validé par le validateur S12, preuve), du pointeur, et de l'événement durable dans le journal S12 (`appendEvent`, identifiant `publication-switch:<canal>:<révision>`, type `site.published` ou `site.rolled_back`).
+
+L'artefact n'est jamais reconstruit par une bascule. Un retour arrière crée une nouvelle ligne de publication qui désigne l'artefact d'une publication antérieure ; il n'écrit dans aucune table de contenu ni de commerce, et la sélection en cours reste telle quelle (l'administration signale alors que du contenu n'est pas en ligne).
+
+**Droits et bail.** Nouvelle permission `PublishSite`, exigée pour réserver, construire, publier et revenir en arrière ; consulter l'état, l'historique et les comparaisons demande `ReadContent`. Le bail de publication (cinq minutes, jeton croissant, renouvelable) suit les règles des baux S11 : un seul membre à la fois, un bail expiré ou repris ne peut plus rien écrire.
+
+**API.** Admin : `sitePublication`, `compareSiteArtifacts`, `issueArtifactPreview`, `acquirePublicationLease`, `renewPublicationLease`, `releasePublicationLease`, `buildSiteArtifact`, `publishSiteArtifact`, `rollbackSitePublication`. Shop (appelée par le serveur du storefront) : `publishedSite(market)` donne où en est le pointeur d'un marché et la révision du catalogue ; `publishedArtifact(market, artifactId)` ne sert que l'artefact actuellement désigné, jamais un candidat ni un artefact remplacé ; `storefrontArtifactPreview` rend un artefact en privé avec la même liaison à la session d'administration que les aperçus des jalons 1 et 2.
+
+**Storefront (`apps/storefront/`).** Adresses publiques `/<marché>/<langue>/…` : sommaire, pages (`/<adresse>`), articles (`/blog/<adresse>`), produits référencés par le contenu publié (`/produits/<adresse>`). Le marché est le code du canal sans accents (`belgique`, `etats-unis`). Le pointeur est lu à chaque requête : une publication ou un retour arrière s'applique à la requête suivante. Le storefront revérifie l'empreinte de l'artefact reçu avant tout rendu. Thème `boutique@1.2.0` : lien vers le sommaire, choix de langue, listes du sommaire, mention « Commande en ligne bientôt disponible » (le parcours d'achat S20 n'est pas raccordé).
+
+**Cache (`apps/storefront/src/cache.ts`).** Clé = tableau JSON, dans un ordre fixe, des dimensions de S02 : boutique, marché, canal, langue, devise, publication, artefact, page, version de page, expérience, version d'expérience, variante, audience, révision du catalogue, plus l'identité du thème. Expérience et variante valent `none`, l'audience `public`. La révision du catalogue est un condensat calculé par l'API sur les produits, variantes, traductions, prix, stocks et taux du canal : un prix ou un stock modifié change la clé. À chaque changement de publication observé pour un marché, ses rendus et son artefact précédents sont retirés. Les aperçus privés ne passent pas par ce cache (`private, no-store`). Chaque réponse publique nomme sa provenance : `X-Cache`, `X-Publication`, `X-Artifact`, `X-Cache-Partition`, `X-Cache-Key`.
+
+**Administration (`apps/dashboard/src/extensions/publication/release.tsx`).** Entrée « Publication » dans « Boutique et contenu » : état (version en ligne, contenu non publié, points qui bloquent la construction), réservation, construction, comparaison (tableau des différences version par version, puis rendu en ligne et rendu privé du candidat côte à côte ou séparément, sur l'adresse choisie), publication avec confirmation, historique et retour arrière avec comparaison préalable. Chaque refus dit que rien n'a été publié et quoi faire ensuite. Un membre sans `PublishSite` consulte et compare sans aucun bouton d'action.
+
+## Jalons 3 et 4 — critères de réussite
+
+| Critère | Preuve (`preuves/publication.json`) |
+|---|---|
+| Échec de construction provoqué : pointeur inchangé | produit supprimé après sélection, puis storefront arrêté : `PUBLICATION_BUILD_FAILED` deux fois ; pointeur, nombre d'artefacts, publications et événements identiques ; boutique toujours servie depuis l'artefact précédent |
+| Interruption avant la bascule | `SIGKILL` de l'API une fois les écritures faites et la transaction non validée : au redémarrage, même pointeur sur un artefact dont le texte correspond à l'empreinte, aucune ligne de publication ni événement ajoutés ; la même demande renvoyée passe une fois |
+| Interruption après la bascule | `SIGKILL` juste après la validation : au redémarrage, pointeur sur le nouvel artefact complet, événement présent une fois ; la demande renvoyée est refusée (`TARGET_VERSION_CHANGED`) et rien n'est dupliqué ; sur tout l'historique, un événement par bascule, ni plus ni moins |
+| Deux marchés et deux versions réellement rendus, aucun mélange | 72 requêtes réelles (Belgique fr et en en EUR, États-Unis en en USD ; sommaire, page, produit ; deux passages), avec publication, changement de prix et retour arrière : aucune réponse ne montre le contenu, le prix, la devise, la version ou le cadre d'un autre contexte |
+| Le test échoue si les clés sont mélangées | le même contrôle, sur l'API réelle avec quatre clés fautives (marché, langue, révision du catalogue ou page ignorés), détecte 48, 32, 8 et 48 fuites ; même épreuve dans les tests du storefront |
+| Aucun contenu privé | page jamais sélectionnée et brouillons absents de toutes les adresses ; candidat construit non servi par la Shop API ; aperçu du candidat refusé sans le cookie lié à la session (`401`) et jamais mis en cache |
+| Retour arrière : commandes et paiements identiques | une commande réelle payée (paiement fictif de Vendure) ; nombre de lignes et condensat de `order`, `order_line`, `payment`, `refund`, `shipping_line`, `surcharge`, `order_modification`, `fulfillment`, `stock_movement`, `customer`, `address` identiques avant et après |
+| Retour arrière : historique du contenu inchangé | même comparaison sur `content_page`, `content_revision`, `content_lease_event`, `site_entry`, `site_entry_version`, `site_lease_event` ; aucun artefact reconstruit |
+| Refus sans permission | éditeur sans `PublishSite`, membre d'un autre canal et anonyme : `FORBIDDEN` sur les quatre actions, aucun artefact, publication ni événement |
+| Conflit de version | sélection changée après la construction ; révision du pointeur dépassée (publication et retour arrière) ; deux publications simultanées : une seule bascule |
+| Bail expiré | sans bail, bail expiré, bail repris par un autre membre : `EDIT_LEASE_LOST` ; bail tenu par un autre : `EDIT_RESERVED` ; journal des baux |
+| Point de protection S51 | page protégée par la **simulation** de recette : publication et retour arrière refusés (`EDIT_RESERVED`), pointeur inchangé ; protection levée : publication acceptée, page contrôlée notée dans la preuve |
+| Écrans aux quatre dimensions | 52 captures Chromium (`preuves/ui-s21c/`) ; **Validation UI en attente** dans Responsively |
+
+## Jalons 3 et 4 — vérifications
+
+| Commande | Résultat | Preuve |
+|---|---|---|
+| `npm run typecheck` (commerce, Dashboard, storefront) | réussi | `preuves/typecheck.txt` |
+| `npm run build` (avec `ECOM_SESSION_FILE` de la session `v2-s21-b`) | réussi | `preuves/build.txt` |
+| Build Dashboard composé S21 (`npx vite build --config infra/tests/s21/vite.config.mts`) | réussi | `preuves/dashboard-build-s21.txt` |
+| `npx tsc -p infra/tests/s21/tsconfig.json` | réussi | — |
+| `npm run test:storefront` | **20/20** (14 des jalons 1 et 2, 6 nouveaux) | `preuves/storefront-tests.txt` |
+| `npm run test:s21` : `verify.mjs` puis `publication.mjs`, API Vendure, PostgreSQL et storefront réels | **18/18** puis **13/13** ; sept migrations appliquées, aucune requête de schéma restante | `preuves/verify.txt`, `preuves/integration.json`, `preuves/publication.json` |
+| `npm run test:s11` (non-régression) | **19/19** | `preuves/test-s11.txt`, `preuves/s11-integration.json` |
+| `npm run test:s12` (non-régression) | **17/17** | `preuves/test-s12.txt` |
+| `infra/tests/s21/browser-release.mjs`, Chromium isolé, ressources v2-s21-b, base neuve | **6 parcours, 52 captures**, débordement horizontal nul, aucune erreur de page, images chargées | `preuves/ui-s21c/browser.json`, `preuves/ui-s21c/*.png` |
+
+Les treize scénarios de `publication.mjs` : démarrage ; contenu préparé et rien de public ; refus sans permission ; bail ; première publication (contrat, preuve, événement, boutique servie) ; aperçu privé du candidat et comparaison ; cache deux marchés et retour arrière avec commandes ; clés mélangées détectées ; échec de construction ; conflit de version ; point de protection S51 simulé ; interruption avant la bascule ; interruption après la bascule.
+
+La recette graphique passe par l'administration Vite (5102) : état initial, réservation, construction, rendu privé du candidat, première publication, contenu modifié puis comparaison (trois différences, deux rendus distincts vérifiés dans les cadres), deuxième publication, retour arrière, construction impossible, conflit de version, bail expiré, lecture seule, puis sommaire, page, article et produit de la boutique publiée. Les captures montrent l'écran entier à la largeur indiquée (l'administration défile dans son propre conteneur ; la hauteur de capture est notée dans `browser.json`). Deux défauts vus sur les captures ont été corrigés puis vérifiés : étiquette « En ligne » étirée sur toute la largeur de l'historique ; candidat déjà publié une fois annoncé « non publié » après un retour arrière (« pas en ligne »).
+
+## Jalons 3 et 4 — manifestes des artefacts locaux
+
+`publication.mjs` écrit le manifeste de chaque artefact de sa session dans `preuves/artefacts/artifact-<n>.json` et leur index dans `preuves/publication.json` (`artifacts` : empreinte, empreinte de la sélection, version du thème, nombre d'adresses, références de vérification, publications qui l'ont servi). Dernière exécution : huit artefacts ; `artifact-1` (Belgique, première version) a été servi par six publications, dont cinq retours arrière ; `artifact-2` est celui des États-Unis ; `artifact-4` a été construit puis refusé à la publication (sélection changée) et n'a jamais été servi. Ces fichiers sont régénérés à chaque exécution ; les identifiants dépendent de la base jetable.
+
+## Jalons 3 et 4 — chemins
+
+- `apps/commerce/src/plugins/publication/` : `release.entity.ts`, `release.service.ts`, `artifact.ts`, `migrations/1795986493729-SiteRelease.ts` (candidate) ; `publication.plugin.ts`, `publication.service.ts`, `preview-grant.ts` modifiés.
+- `apps/dashboard/src/extensions/publication/` : `release.tsx` ; `index.tsx` (route), `style.css` modifiés.
+- `apps/storefront/` : `src/cache.ts`, `src/published.ts`, `test/published.test.ts`, `test/leaks.ts` ; serveur, client API, types, thème (manifeste 1.2.0, rendu, CSS, libellés), README modifiés.
+- `infra/tests/s21/` : `publication.mjs`, `browser-release.mjs` ; `verify.mjs`, `harness.mjs`, `server.cjs`, `vendure-config.ts`, README modifiés.
+- `docs/livraisons/S21/` : ce compte rendu, raccordements, preuves.
+
+Contrats S02 : aucun fichier modifié ; un amendement est proposé (raccordement 15). Migration : une candidate, quatre tables. Dépendances : aucune. Checkout et mesure non modifiés.
+
+## Jalons 3 et 4 — simulations et accès
+
+- **S51 est simulé.** `infra/tests/s21/vendure-config.ts` installe, pour la recette seulement, un registre réduit à la table `s21_simulated_s51_protection`. Il prouve que le point de protection est appelé avant toute bascule ; ce n'est pas un moteur d'expériences. En production, `ContentProtection` reste l'implémentation S11 qui accepte tout.
+- **Paiement fictif.** La commande du test utilise `dummyPaymentHandler` de Vendure, ajouté à la configuration de recette : commande et paiement sont de vraies lignes locales, sans prestataire.
+- **Interruptions.** L'option `onReleaseStep` du plugin n'est renseignée que par la configuration de recette, qui tue le processus (`SIGKILL`) à l'étape demandée par `S21_KILL_AT`.
+- **Expiration du bail** forcée en SQL, comme dans S11 et les jalons précédents.
+- Les quatre « clés fautives » sont des fonctions de test injectées dans un storefront lancé par le test ; le storefront réel n'a pas de réglage qui affaiblit sa clé.
+- Playwright vient du cache npx local, hors dépôt (`PLAYWRIGHT_MODULE`). `node_modules` racine et Dashboard du worktree sont des liens symboliques vers le dépôt principal, non versionnés ; aucune installation.
+- `npm run test:s11` réécrit la preuve suivie de S11 : restaurée (`git checkout HEAD -- docs/livraisons/S11/preuves/integration.json`), copie dans `preuves/s11-integration.json`. `preuves/verify.txt`, `test-s11.txt` et `test-s12.txt` sont les lignes de résultat extraites des sorties, pas les sorties brutes.
+
+## Jalons 3 et 4 — limites
+
+- **Validation UI en attente** dans Responsively App : aucun créneau graphique attribué pour cette tâche autonome. Écrans à vérifier : `/dashboard/publication` (état initial, réservation, construction, comparaison avec les deux rendus et le sélecteur d'adresse, publication, historique, comparaison avant retour arrière, retour arrière, construction impossible, conflit de version, bail expiré, lecture seule) ; storefront `/belgique/fr`, `/belgique/fr/notre-table`, `/belgique/fr/blog/une-carafe-soufflee`, `/belgique/en/produits/carafe-soufflee`. Dimensions : 1440×900, 1024×768, 390×844, 360×800. Les captures Chromium ne remplacent pas cette recette.
+- **Publication locale seulement** : aucun domaine, aucun déploiement, aucun CDN. Le cache est en mémoire, dans le processus du storefront ; il se vide au redémarrage et n'est pas partagé entre plusieurs processus. Les réponses publiques portent `Cache-Control: no-cache`.
+- **Une requête API par page servie** pour lire le pointeur et la révision du catalogue, y compris quand le rendu vient du cache. C'est ce qui rend la publication et le retour arrière immédiats ; un cache du pointeur demanderait une invalidation poussée par l'API.
+- La **révision du catalogue** est celle du canal entier : tout changement de prix ou de stock du marché invalide tous ses rendus. Promotions, prix par groupe de clients, panier et session ne sont pas rendus : l'audience est toujours `public`.
+- Le **contrat `Publication`** nomme une page ; une publication de site couvre toute la sélection du canal. Le document enregistré est valide pour le schéma actuel avec `page.kind = SiteSelection` ; un amendement est proposé.
+- Le point de protection S51 porte sur les **pages** dont la version publiée change. Navigation, articles, médias et thème n'ont pas de point de protection (déjà signalé au jalon 2).
+- Pas de sélection explicite pour navigation, thème, articles et médias : c'est leur **dernière version validée** qui est publiée. Une seule navigation (« principale ») et un seul jeu de réglages (« boutique ») par canal.
+- Le **parcours d'achat S20 n'est pas raccordé** : la boutique publiée affiche prix et stocks, sans panier. Les pages produit n'existent que pour les produits référencés par le contenu publié.
+- L'adresse d'un marché est dérivée du code du canal ; deux canaux qui donneraient la même adresse sont refusés à la publication. Le rattachement d'un domaine à un marché reste à décider.
+- La publication simultanée par deux membres est couverte par le verrou du pointeur ; le changement de sélection **pendant** la transaction de bascule est couvert par les verrous en partage, relus mais non éprouvés par un test de concurrence dédié.
+- Les événements `site.published` et `site.rolled_back` sont écrits dans le journal S12 ; aucun consommateur ne les lit encore.
+- Non testés : Safari, appareils réels, audit d'accessibilité complet, lecteur d'écran, charge.
+- Hors périmètre : édition par conversation et édition de code (jalons 5 et 6).
+
+## Jalons 3 et 4 — ressources
+
+`verify.mjs` et `publication.mjs` : bases jetables `.data/s21-test-*` sur ports libres, services arrêtés en fin de test ; ces dossiers ont été supprimés à la main après la dernière exécution (les scripts ne les effacent pas). `browser-release.mjs` : `.data/v2-s21-b/` avec API 4102, administration 5102, storefront 3102, PostgreSQL 5542, libres au démarrage ; services arrêtés et ports vérifiés libres à la fin (`portsFreed: true`). La base `v2-s21-b` est conservée, arrêtée ; la recette graphique part d'une base vide et demande de supprimer ce dossier pour être rejouée. Aucun processus d'une autre session n'a été arrêté.
+
+---
+
+# Jalon 2 (livré précédemment)
+
+Branche d'origine `timon/task/6b1f03e8-ff2b-414e-bf78-e962cfeb5088`, base `711511379f32bdca06307f95541f931d1c8ef5b5`. Depuis le jalon 3 : thème `boutique@1.2.0`, sept migrations attendues par `verify.mjs`, et le rendu privé reste celui des dernières versions (la publication, elle, prend les versions sélectionnées ou validées).
 
 ## Jalon 2 — réalisation
 

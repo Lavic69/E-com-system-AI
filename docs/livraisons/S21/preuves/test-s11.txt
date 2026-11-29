@@ -1,4 +1,4 @@
-npm run test:s11 (worktree S21b, 2026-11-29T20:10:01.991Z)
+npm run test:s11 — 19 cas réussis, code de sortie 0 (S21c)
 ✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
 ✓ Création et relecture d’une page brouillon
 ✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
@@ -18,4 +18,3 @@ npm run test:s11 (worktree S21b, 2026-11-29T20:10:01.991Z)
 ✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
 ✓ Journal durable des acquisitions, renouvellement et libérations
 ✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
-S11 : passed, 19/19

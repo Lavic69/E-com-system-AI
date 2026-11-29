@@ -1,7 +1,10 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { ApiError, readProducts, redeemPreview } from './api.ts';
+import { ApiError, readProducts, readPublishedArtifact, readPublishedSite, redeemArtifactPreview, redeemPreview } from './api.ts';
+import { type CacheDimensions, type KeyFunction, cacheKey, keyFingerprint, RenderCache } from './cache.ts';
 import { renderState, renderView } from './preview.ts';
+import { type Artifact, openArtifact, productsFor, renderPublished, resolveRoute } from './published.ts';
+import type { PublishedSite } from './types.ts';
 import { loadTheme, type ThemeIdentity } from './theme/identity.ts';
 import { buildView } from './view.ts';
 
@@ -11,12 +14,17 @@ export interface StorefrontOptions {
   publicApiUrl?: string;
   /** Origins allowed to embed the private preview (the administration). */
   frameAncestors: string[];
+  /** Key of the public rendering cache. Only the tests replace it, to prove they detect mixed partitions. */
+  cacheKey?: KeyFunction;
 }
 
 const grantPattern = /^sfp1\.[A-Za-z0-9_-]{1,900}\.[A-Za-z0-9_-]{43}$/;
 const grantIdPattern = /^[0-9a-f]{32}$/;
 const codePattern = /^sfb1\.[A-Za-z0-9_-]{1,600}\.[A-Za-z0-9_-]{43}$/;
 const noncePattern = /^[A-Za-z0-9_-]{43}$/;
+const marketPattern = /^[a-z0-9][a-z0-9-]{0,62}$/;
+const languagePattern = /^[a-z]{2}(?:_[A-Z]{2})?$/;
+const reserved = new Set(['apercu', 'health', 'theme']);
 const states: Record<string, [number, string, string[]]> = {
   PREVIEW_INVALID: [403, 'Aperçu refusé', ['Ce lien d’aperçu n’est pas valide.', 'Ouvrez le rendu depuis la page concernée dans l’administration.']],
   PREVIEW_EXPIRED: [410, 'Aperçu expiré', ['Ce lien d’aperçu a expiré.', 'Préparez un nouveau rendu depuis l’administration.']],
@@ -28,6 +36,10 @@ const states: Record<string, [number, string, string[]]> = {
   FORBIDDEN: [403, 'Accès retiré', ['Le compte qui a préparé cet aperçu ne peut plus consulter cette page dans ce canal.']],
   CONTENT_NOT_FOUND: [404, 'Contenu introuvable', ['Cette page, cet article ou cette version n’existe plus dans ce canal.']],
   PREVIEW_UNAVAILABLE: [503, 'Aperçu indisponible', ['L’aperçu privé n’est pas configuré sur le serveur commerce.']],
+  PUBLICATION_UNAVAILABLE: [503, 'Aperçu indisponible', ['Ce canal n’est pas un marché publiable.']],
+  PUBLICATION_ARTIFACT_NOT_FOUND: [404, 'Artefact introuvable', ['Cet artefact n’existe plus dans ce canal.']],
+  ARTIFACT_CORRUPT: [503, 'Version publiée illisible', ['L’artefact reçu ne correspond pas à son empreinte. Rien n’est affiché.']],
+  THEME_INCOMPATIBLE: [503, 'Thème incompatible', ['Ce thème ne sait pas rendre le contenu publié. Aucun rendu approximatif n’est produit.']],
   API_UNAVAILABLE: [503, 'Catalogue injoignable', ['Le serveur commerce ne répond pas. Aucun prix ni stock ne peut être affiché.', 'Réessayez dans un instant.']],
 };
 
@@ -41,10 +53,11 @@ function cookies(request: IncomingMessage) {
 }
 
 /** Unverified claims, only used to name the cookies and refuse early; the API verifies the signature. */
-function readClaims(grant: string): { id: string; expiresAt: number } | null {
+function readClaims(grant: string): { id: string; expiresAt: number; artifact: boolean } | null {
   try {
-    const value = JSON.parse(Buffer.from(grant.split('.')[1], 'base64url').toString('utf8')) as { id?: unknown; expiresAt?: unknown };
-    return typeof value.id === 'string' && grantIdPattern.test(value.id) && Number.isInteger(value.expiresAt) ? { id: value.id, expiresAt: value.expiresAt as number } : null;
+    const value = JSON.parse(Buffer.from(grant.split('.')[1], 'base64url').toString('utf8')) as { id?: unknown; expiresAt?: unknown; kind?: unknown };
+    return typeof value.id === 'string' && grantIdPattern.test(value.id) && Number.isInteger(value.expiresAt)
+      ? { id: value.id, expiresAt: value.expiresAt as number, artifact: value.kind === 'artifact' } : null;
   } catch { return null; }
 }
 
@@ -59,6 +72,10 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     'x-theme-version': theme.id,
   };
   const privateHeaders = { ...security, 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex, nofollow', vary: 'Cookie' };
+  // Public renderings of the published site. Private previews never enter this cache.
+  const cache = new RenderCache(options.cacheKey ?? cacheKey);
+  const artifacts = new Map<string, Artifact>();
+  const lastPublication = new Map<string, string>();
 
   function send(response: ServerResponse, status: number, body: string, headers: Record<string, string | string[]>) {
     response.writeHead(status, { 'content-type': 'text/html; charset=utf-8', ...headers });
@@ -83,6 +100,69 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     send(response, status, renderView(view, theme), privateHeaders);
   }
 
+  function notFound(response: ServerResponse, title = 'Page introuvable', line = 'Cette adresse ne fait pas partie de la boutique publiée.') {
+    send(response, 404, renderState(theme, 'NOT_FOUND', title, [line]), { ...security, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
+  }
+
+  /** The artifact the pointer designates, fetched once and checked against its digest. Null: the pointer moved meanwhile. */
+  async function currentArtifact(site: PublishedSite): Promise<Artifact | null> {
+    const id = `${site.marketId}\n${site.artifactId}`;
+    let artifact = artifacts.get(id);
+    if (!artifact) {
+      const payload = await readPublishedArtifact(options.apiUrl, site.market, site.artifactId);
+      if (!payload) return null;
+      artifact = openArtifact(payload, site.artifactDigest);
+      artifacts.set(id, artifact);
+    }
+    return artifact;
+  }
+
+  /** `/<market>/<language>/…`: the pointer is read at every request, so a publication or a rollback applies at once. */
+  async function published(response: ServerResponse, market: string, language: string | undefined, rest: string) {
+    let site = await readPublishedSite(options.apiUrl, market);
+    let artifact = site && await currentArtifact(site);
+    if (site && !artifact) { site = await readPublishedSite(options.apiUrl, market); artifact = site && await currentArtifact(site); }
+    if (!site || !artifact) { notFound(response, 'Boutique non publiée', 'Aucune version de cette boutique n’est publiée pour ce marché.'); return; }
+    if (lastPublication.get(site.marketId) !== site.publicationId) {
+      // Publication or rollback seen: drop the renderings and artifacts this market served before.
+      cache.invalidate(site.marketId, site.publicationId);
+      for (const key of artifacts.keys()) if (key.startsWith(`${site.marketId}\n`) && key !== `${site.marketId}\n${site.artifactId}`) artifacts.delete(key);
+      lastPublication.set(site.marketId, site.publicationId);
+    }
+    if (!language) { send(response, 302, '', { ...security, 'cache-control': 'no-store', location: `/${market}/${site.channel.defaultLanguageCode}` }); return; }
+    const route = resolveRoute(artifact.manifest, language, rest);
+    if (!route) { notFound(response); return; }
+    const dimensions: CacheDimensions = {
+      shopId: site.shopId, marketId: site.marketId, channelId: site.channelId, languageCode: language, currencyCode: site.channel.defaultCurrencyCode,
+      publicationId: site.publicationId, artifactId: site.artifactId, pageId: route.pageId, pageVersion: route.pageVersion,
+      experimentId: 'none', experimentVersion: 'none', variantId: 'none', audiencePartition: 'public', catalogRevision: site.catalogRevision, themeId: theme.id,
+    };
+    const headers = { ...security, 'cache-control': 'no-cache', 'x-publication': site.publicationId, 'x-artifact': site.artifactId,
+      'x-cache-partition': `${site.marketId} ${language} ${site.channel.defaultCurrencyCode}`, 'x-cache-key': keyFingerprint(cache.keyOf(dimensions)) };
+    const cached = cache.get(dimensions);
+    if (cached !== undefined) { send(response, 200, cached, { ...headers, 'x-cache': 'HIT' }); return; }
+    const products = await readProducts(options.apiUrl, site.channel.token, language, productsFor(artifact.manifest, route, language));
+    const html = renderPublished({ artifact, route, language, products, theme, base: `/${market}` });
+    if (html === null) { notFound(response); return; }
+    cache.set(dimensions, html);
+    send(response, 200, html, { ...headers, 'x-cache': 'MISS' });
+  }
+
+  /** Private rendering of an artifact, published or not: session re-checked by the API, nothing cached. */
+  async function artifactPreview(response: ServerResponse, grant: string, code: string, nonce: string, id: string, language: string | undefined, rest: string) {
+    const payload = await redeemArtifactPreview(options.apiUrl, grant, code, nonce);
+    if (payload.grantId !== id) throw new ApiError('PREVIEW_INVALID', 'Aperçu inattendu.');
+    const artifact = openArtifact(payload.artifact, payload.site.artifactDigest);
+    const base = `/apercu/${id}/site`;
+    if (!language) { send(response, 303, '', { ...privateHeaders, location: `${base}/${payload.site.channel.defaultLanguageCode}` }); return; }
+    const route = resolveRoute(artifact.manifest, language, rest);
+    const products = route ? await readProducts(options.apiUrl, payload.site.channel.token, language, productsFor(artifact.manifest, route, language)) : new Map();
+    const html = route && renderPublished({ artifact, route, language, products, theme, base,
+      banner: payload.published ? 'Aperçu privé · artefact publié' : 'Aperçu privé · artefact non publié' });
+    if (!html) { send(response, 404, renderState(theme, 'NOT_FOUND', 'Page introuvable', ['Cette adresse ne fait pas partie de cet artefact.']), privateHeaders); return; }
+    send(response, 200, html, privateHeaders);
+  }
+
   async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://storefront.local');
     if (request.method !== 'GET' && request.method !== 'HEAD') {
@@ -90,7 +170,8 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
     }
     if (url.pathname === '/health') {
       response.writeHead(200, { ...security, 'content-type': 'application/json', 'cache-control': 'no-store' });
-      response.end(JSON.stringify({ status: 'ok', theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas, settingsSchemas: theme.settingsSchemas } }));
+      response.end(JSON.stringify({ status: 'ok', cache: cache.stats(),
+        theme: { id: theme.id, digest: theme.digest, contentSchemas: theme.contentSchemas, settingsSchemas: theme.settingsSchemas, accents: theme.accents, fonts: theme.fonts } }));
       return;
     }
     if (url.pathname === theme.cssPath) {
@@ -127,7 +208,7 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
       const code = url.searchParams.get('code') ?? '';
       if (!nonce || !grant || !noncePattern.test(nonce) || !grantPattern.test(grant)) { refuse(response, 'PREVIEW_REQUIRED'); return; }
       if (!codePattern.test(code)) { refuse(response, 'PREVIEW_SESSION_REQUIRED'); return; }
-      const payload = await redeemPreview(options.apiUrl, grant, code, nonce);
+      const payload = readClaims(grant)?.artifact ? await redeemArtifactPreview(options.apiUrl, grant, code, nonce) : await redeemPreview(options.apiUrl, grant, code, nonce);
       if (payload.grantId !== id) throw new ApiError('PREVIEW_INVALID', 'Aperçu inattendu.');
       const maxAge = Math.max(0, Math.floor((new Date(payload.expiresAt).getTime() - Date.now()) / 1000));
       send(response, 303, '', { ...privateHeaders, location: `/apercu/${id}`, 'set-cookie': [
@@ -136,19 +217,27 @@ export function createStorefront(options: StorefrontOptions, theme: ThemeIdentit
       ] });
       return;
     }
-    const match = /^\/apercu\/([0-9a-f]{32})$/.exec(url.pathname);
+    const match = /^\/apercu\/([0-9a-f]{32})(?:\/site(?:\/([^/]+)(\/.*)?)?)?$/.exec(url.pathname);
     if (match && grantIdPattern.test(match[1])) {
       // Step 4, every rendering: grant + binding + nonce, the API re-checks the session and the rights.
       const [grant, code, nonce] = (cookies(request).get(`sfp_${match[1]}`) ?? '').split('~');
       if (!grant || !code || !nonce || !grantPattern.test(grant) || !codePattern.test(code) || !noncePattern.test(nonce)) {
         refuse(response, 'PREVIEW_REQUIRED'); return;
       }
-      await render(response, grant, code, nonce, match[1]);
+      if (readClaims(grant)?.artifact) await artifactPreview(response, grant, code, nonce, match[1], match[2], match[3] ?? '');
+      else if (url.pathname === `/apercu/${match[1]}`) await render(response, grant, code, nonce, match[1]);
+      else notFound(response);
       return;
     }
-    // Publication arrives with the next milestone: nothing is public yet, drafts never are.
-    send(response, 404, renderState(theme, 'NOT_PUBLISHED', 'Page non publiée', ['Aucune version de cette boutique n’est publiée.']),
-      { ...security, 'cache-control': 'no-store', 'x-robots-tag': 'noindex' });
+    // The published site of a market: only what its published artifact carries. Drafts never are public.
+    const [market, language, ...rest] = url.pathname.split('/').slice(1);
+    if (market && marketPattern.test(market) && !reserved.has(market) && (!language || languagePattern.test(language))) {
+      let path: string;
+      try { path = decodeURIComponent(rest.join('/')); } catch { notFound(response); return; }
+      await published(response, market, language || undefined, path);
+      return;
+    }
+    notFound(response, 'Page non publiée', 'Aucune version de cette boutique n’est publiée à cette adresse.');
   }
 
   return createServer((request, response) => {

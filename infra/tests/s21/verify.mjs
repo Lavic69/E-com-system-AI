@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { createHash, createHmac, randomBytes } from 'node:crypto';
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
@@ -56,8 +57,8 @@ try {
     await be.query('mutation($input:AssignProductsToChannelInput!){assignProductsToChannel(input:$input){id}}', { input: { productIds: [products.carafe.id], channelId: fixtures.channels.us.id, priceFactor: 1 } });
     await us.query('mutation($input:[UpdateProductVariantInput!]!){updateProductVariants(input:$input){id}}', { input: [{ id: products.carafe.variantId, price: 1590 }] });
     report.migrations = (await sql(session, 'SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.equal(report.migrations.length, 6, 'cinq migrations G1 et la migration candidate S21b');
-    assert.equal(report.migrations.at(-1), 'SiteEntries1795982392540');
+    assert.equal(report.migrations.length, 7, 'cinq migrations G1 et les deux migrations candidates S21 (b et c)');
+    assert.deepEqual(report.migrations.slice(-2), ['SiteEntries1795982392540', 'SiteRelease1795986493729']);
     shop = await startStorefront(session);
     browser = await merchantLogin(session);
     return { migrations: report.migrations, theme: shop.theme };
@@ -65,7 +66,7 @@ try {
 
   await check('Identité du thème : stable, exposée par la santé et chaque réponse', async () => {
     const health = JSON.parse((await storefront(session, '/health')).body);
-    assert.match(health.theme.id, /^boutique@1\.1\.0\+sha256:[0-9a-f]{16}$/);
+    assert.match(health.theme.id, /^boutique@1\.2\.0\+sha256:[0-9a-f]{16}$/);
     assert.match(health.theme.digest, /^sha256:[0-9a-f]{64}$/);
     assert.deepEqual(health.theme.contentSchemas, ['local-preview-1', 'site-article-1']);
     assert.deepEqual(health.theme.settingsSchemas, ['site-theme-1']);
@@ -543,4 +544,7 @@ try {
   await writeFile(path.join(output, 'integration.json'), serialized + '\n');
   console.log(`S21 : ${report.status}, ${report.cases.filter(c => c.status === 'passed').length}/${report.cases.length}`);
 }
-process.exit(report.status === 'passed' ? 0 : 1);
+if (report.status !== 'passed') process.exit(1);
+// S21c (publication, retour arrière, cache) : sa propre session jetable et son propre rapport.
+const { status } = spawnSync(process.execPath, ['infra/tests/s21/publication.mjs'], { cwd: root, stdio: 'inherit' });
+process.exit(status === 0 ? 0 : 1);

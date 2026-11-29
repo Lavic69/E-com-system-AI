@@ -6,8 +6,9 @@ import { fail } from '../content/document';
  * administration session (see PreviewBinding) before anything is rendered. */
 export interface PreviewGrant {
   id: string;
-  /** `page`: an S11 page version; `article`: a blog article version, rendered in `languageCode`. */
-  kind: 'page' | 'article';
+  /** `page`: an S11 page version; `article`: a blog article version, rendered in `languageCode`;
+   * `artifact`: a built site artifact (`pageId` is the artifact id), published or not. */
+  kind: 'page' | 'article' | 'artifact';
   pageId: string;
   languageCode: string;
   version: number;
@@ -76,7 +77,7 @@ export function verifyGrant(secret: string, token: unknown, nowSeconds: number):
   const value = open(secret, 'sfp1', token, grantKeys);
   if (!value) return invalid();
   const { id, kind, pageId, languageCode, version, channelId, userId, revision, expiresAt } = value;
-  if (typeof id !== 'string' || !hex32.test(id) || (kind !== 'page' && kind !== 'article') ||
+  if (typeof id !== 'string' || !hex32.test(id) || (kind !== 'page' && kind !== 'article' && kind !== 'artifact') ||
     typeof languageCode !== 'string' || !/^[a-z]{2}(?:_[A-Z]{2})?$/.test(languageCode) ||
     typeof pageId !== 'string' || !integer.test(pageId) ||
     typeof channelId !== 'string' || !integer.test(channelId) || typeof userId !== 'string' || !integer.test(userId) ||

@@ -5,6 +5,8 @@ import gql from 'graphql-tag';
 import { ContentPlugin } from '../content/content.plugin';
 import { editContent, readContent } from '../content/permissions';
 import { PUBLICATION_OPTIONS, PublicationOptions, PublicationService } from './publication.service';
+import { SiteArtifact, SitePublication, SitePublicationLeaseEvent, SitePublicationPointer } from './release.entity';
+import { publishSite, ReleaseService, ReleaseTarget } from './release.service';
 import { SiteEntry, SiteEntryVersion, SiteLeaseEvent } from './site.entity';
 import { SiteService, SiteWriteTarget } from './site.service';
 
@@ -43,9 +45,44 @@ export class SiteAdminResolver {
   saveSiteVersion(@Ctx() ctx: RequestContext, @Args('input') input: SiteWriteTarget & { document: unknown; validate: boolean }) { return this.site.save(ctx, input); }
 }
 
+/** Local publication: artifact, published pointer, rollback. Reading needs ReadContent, every action PublishSite. */
+@Resolver()
+export class ReleaseAdminResolver {
+  constructor(private release: ReleaseService) {}
+  @Query() @Allow(readContent.Permission)
+  sitePublication(@Ctx() ctx: RequestContext) { return this.release.state(ctx); }
+  @Query() @Allow(readContent.Permission)
+  compareSiteArtifacts(@Ctx() ctx: RequestContext, @Args() args: { toArtifactId: ID; fromArtifactId?: ID }) { return this.release.compare(ctx, args.toArtifactId, args.fromArtifactId); }
+  @Mutation() @Allow(readContent.Permission)
+  issueArtifactPreview(@Ctx() ctx: RequestContext, @Args('artifactId') artifactId: ID) { return this.release.issuePreview(ctx, artifactId); }
+  @Mutation() @Allow(publishSite.Permission)
+  acquirePublicationLease(@Ctx() ctx: RequestContext, @Args('expectedRevision') expectedRevision: number) { return this.release.acquire(ctx, expectedRevision); }
+  @Mutation() @Allow(publishSite.Permission)
+  renewPublicationLease(@Ctx() ctx: RequestContext, @Args('fencingToken') fencingToken: number) { return this.release.renew(ctx, fencingToken); }
+  @Mutation() @Allow(publishSite.Permission)
+  releasePublicationLease(@Ctx() ctx: RequestContext, @Args('fencingToken') fencingToken: number) { return this.release.release(ctx, fencingToken); }
+  @Mutation() @Allow(publishSite.Permission)
+  buildSiteArtifact(@Ctx() ctx: RequestContext, @Args('input') input: ReleaseTarget) { return this.release.build(ctx, input); }
+  @Mutation() @Allow(publishSite.Permission)
+  publishSiteArtifact(@Ctx() ctx: RequestContext, @Args('input') input: ReleaseTarget & { artifactId: ID }) { return this.release.publish(ctx, input); }
+  @Mutation() @Allow(publishSite.Permission)
+  rollbackSitePublication(@Ctx() ctx: RequestContext, @Args('input') input: ReleaseTarget & { publicationId: ID }) { return this.release.rollback(ctx, input); }
+}
+
 @Resolver()
 export class PublicationShopResolver {
-  constructor(private service: PublicationService) {}
+  constructor(private service: PublicationService, private release: ReleaseService) {}
+  /** Called by the storefront server at every public request: where the market's published pointer stands. */
+  @Query() @Allow(Permission.Public)
+  publishedSite(@Ctx() ctx: RequestContext, @Args('market') market: string) { return this.release.publishedSite(ctx, market); }
+  /** Only the artifact currently published for this market. */
+  @Query() @Allow(Permission.Public)
+  publishedArtifact(@Ctx() ctx: RequestContext, @Args() args: { market: string; artifactId: string }) { return this.release.publishedArtifact(ctx, args.market, args.artifactId); }
+  /** Private rendering of an artifact, same binding as `storefrontPreview`. */
+  @Query() @Allow(Permission.Public)
+  storefrontArtifactPreview(@Ctx() ctx: RequestContext, @Args() args: { grant: string; code: string; nonce: string }) {
+    return this.release.previewArtifact(ctx, args.grant, args.code, args.nonce);
+  }
   /** Called by the storefront server. Nothing is returned without the grant, the binding code obtained with the
    * issuer's administration session, and the nonce held by that browser; the session and rights are re-checked. */
   @Query() @Allow(Permission.Public)
@@ -69,9 +106,13 @@ export class PublicationAuthorizeController {
 
 @VendurePlugin({
   imports: [PluginCommonModule, ContentPlugin],
-  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent],
+  entities: [SiteEntry, SiteEntryVersion, SiteLeaseEvent, SiteArtifact, SitePublication, SitePublicationPointer, SitePublicationLeaseEvent],
   controllers: [PublicationAuthorizeController],
-  providers: [PublicationService, SiteService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
+  providers: [PublicationService, SiteService, ReleaseService, { provide: PUBLICATION_OPTIONS, useFactory: () => PublicationPlugin.options }],
+  configuration: config => {
+    config.authOptions.customPermissions.push(publishSite);
+    return config;
+  },
   adminApiExtensions: {
     schema: gql`
       type StorefrontPreviewGrant { grantId: String! url: String! expiresAt: DateTime! }
@@ -93,7 +134,30 @@ export class PublicationAuthorizeController {
       type SiteCheck { issues: [SiteIssue!]! blocking: Boolean! }
       input CreateSiteEntryInput { kind: String! handle: String! document: JSON! }
       input SaveSiteVersionInput { entryId: ID! expectedRevision: Int! fencingToken: Int! document: JSON! validate: Boolean! }
+      type SitePublicationLease { state: String! holder: String expiresAt: DateTime fencingToken: Int! heldByMe: Boolean! }
+      type SiteArtifactSummary {
+        id: ID! publicId: String! digest: String! selectionDigest: String! themeVersion: String! routeCount: Int! createdAt: DateTime!
+        builtBy: String! verificationRefs: [String!]! published: Boolean! everPublished: Boolean! matchesSelection: Boolean!
+      }
+      type SitePublicationRecord {
+        id: ID! publicId: String! revision: Int! kind: String! artifactId: ID! artifactDigest: String! previousPublicationId: ID
+        restoresPublicationId: ID actorId: String! publishedAt: DateTime! current: Boolean! document: JSON! evidence: JSON!
+      }
+      type SiteBuildIssue { code: String! path: String! message: String! }
+      type SitePublicationState {
+        market: String! publicUrl: String! languages: [String!]! revision: Int! lease: SitePublicationLease!
+        current: SitePublicationRecord publications: [SitePublicationRecord!]! artifacts: [SiteArtifactSummary!]!
+        selectionDigest: String! selectionCount: Int! issues: [SiteBuildIssue!]! pending: Boolean!
+      }
+      type SiteArtifactChange { kind: String! id: ID! label: String! fromVersion: Int toVersion: Int change: String! }
+      type SiteArtifactRoute { languageCode: String! path: String! title: String! inFrom: Boolean! inTo: Boolean! }
+      type SiteArtifactComparison { fromArtifactId: ID toArtifactId: ID! themeChanged: Boolean! changes: [SiteArtifactChange!]! routes: [SiteArtifactRoute!]! }
+      input BuildSiteArtifactInput { expectedRevision: Int! fencingToken: Int! }
+      input PublishSiteArtifactInput { artifactId: ID! expectedRevision: Int! fencingToken: Int! }
+      input RollbackSitePublicationInput { publicationId: ID! expectedRevision: Int! fencingToken: Int! }
       extend type Query {
+        sitePublication: SitePublicationState!
+        compareSiteArtifacts(toArtifactId: ID!, fromArtifactId: ID): SiteArtifactComparison!
         siteEntries(kind: String!, skip: Int, take: Int): SiteEntryList!
         siteEntry(id: ID!): SiteEntryDetail!
         checkSiteDocument(kind: String!, document: JSON!, entryId: ID): SiteCheck!
@@ -106,9 +170,16 @@ export class PublicationAuthorizeController {
         renewSiteLease(entryId: ID!, fencingToken: Int!): SiteEntry!
         releaseSiteLease(entryId: ID!, fencingToken: Int!): SiteEntry!
         saveSiteVersion(input: SaveSiteVersionInput!): SiteEntry!
+        issueArtifactPreview(artifactId: ID!): StorefrontPreviewGrant!
+        acquirePublicationLease(expectedRevision: Int!): SitePublicationState!
+        renewPublicationLease(fencingToken: Int!): SitePublicationState!
+        releasePublicationLease(fencingToken: Int!): SitePublicationState!
+        buildSiteArtifact(input: BuildSiteArtifactInput!): SiteArtifactSummary!
+        publishSiteArtifact(input: PublishSiteArtifactInput!): SitePublicationState!
+        rollbackSitePublication(input: RollbackSitePublicationInput!): SitePublicationState!
       }
     `,
-    resolvers: [PublicationAdminResolver, SiteAdminResolver],
+    resolvers: [PublicationAdminResolver, SiteAdminResolver, ReleaseAdminResolver],
   },
   shopApiExtensions: {
     schema: gql`
@@ -145,7 +216,18 @@ export class PublicationAuthorizeController {
         assets: [Asset!]!
         site: StorefrontSite!
       }
-      extend type Query { storefrontPreview(grant: String!, code: String!, nonce: String!): StorefrontPreview! }
+      type PublishedSite {
+        market: String! shopId: String! marketId: String! channelId: ID! languages: [String!]! channel: StorefrontPreviewChannel!
+        publicationId: String! revision: Int! artifactId: String! artifactDigest: String! catalogRevision: String!
+      }
+      type StorefrontArtifact { id: String! digest: String! manifest: String! assets: [Asset!]! }
+      type StorefrontArtifactPreview { grantId: String! expiresAt: DateTime! published: Boolean! site: PublishedSite! artifact: StorefrontArtifact! }
+      extend type Query {
+        storefrontPreview(grant: String!, code: String!, nonce: String!): StorefrontPreview!
+        publishedSite(market: String!): PublishedSite
+        publishedArtifact(market: String!, artifactId: String!): StorefrontArtifact
+        storefrontArtifactPreview(grant: String!, code: String!, nonce: String!): StorefrontArtifactPreview!
+      }
     `,
     resolvers: [PublicationShopResolver],
   },

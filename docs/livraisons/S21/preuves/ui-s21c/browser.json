@@ -1,0 +1,399 @@
+{
+  "startedAt": "2026-11-29T21:29:22.152Z",
+  "browser": "Chromium isolé (Playwright)",
+  "status": "passed",
+  "captures": [
+    {
+      "name": "etat-initial-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 973,
+      "overflow": 0
+    },
+    {
+      "name": "etat-initial-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1149,
+      "overflow": 0
+    },
+    {
+      "name": "etat-initial-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1302,
+      "overflow": 0
+    },
+    {
+      "name": "etat-initial-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 1343,
+      "overflow": 0
+    },
+    {
+      "name": "premier-candidat-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2290,
+      "overflow": 0
+    },
+    {
+      "name": "premier-candidat-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 2576,
+      "overflow": 0
+    },
+    {
+      "name": "premier-candidat-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3177,
+      "overflow": 0
+    },
+    {
+      "name": "premier-candidat-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 3388,
+      "overflow": 0
+    },
+    {
+      "name": "premiere-publication-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1155,
+      "overflow": 0
+    },
+    {
+      "name": "premiere-publication-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1331,
+      "overflow": 0
+    },
+    {
+      "name": "premiere-publication-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1612,
+      "overflow": 0
+    },
+    {
+      "name": "premiere-publication-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 1654,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2272,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 3093,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3573,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 3762,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-candidat-seul-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2272,
+      "overflow": 0
+    },
+    {
+      "name": "comparaison-candidat-seul-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3047,
+      "overflow": 0
+    },
+    {
+      "name": "deuxieme-publication-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1251,
+      "overflow": 0
+    },
+    {
+      "name": "deuxieme-publication-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1763,
+      "overflow": 0
+    },
+    {
+      "name": "avant-retour-arriere-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2391,
+      "overflow": 0
+    },
+    {
+      "name": "avant-retour-arriere-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 3212,
+      "overflow": 0
+    },
+    {
+      "name": "avant-retour-arriere-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3674,
+      "overflow": 0
+    },
+    {
+      "name": "avant-retour-arriere-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 3830,
+      "overflow": 0
+    },
+    {
+      "name": "retour-arriere-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1323,
+      "overflow": 0
+    },
+    {
+      "name": "retour-arriere-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 1520,
+      "overflow": 0
+    },
+    {
+      "name": "retour-arriere-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1928,
+      "overflow": 0
+    },
+    {
+      "name": "retour-arriere-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 2026,
+      "overflow": 0
+    },
+    {
+      "name": "construction-impossible-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1366,
+      "overflow": 0
+    },
+    {
+      "name": "construction-impossible-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1975,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-version-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 2521,
+      "overflow": 0
+    },
+    {
+      "name": "conflit-version-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 3977,
+      "overflow": 0
+    },
+    {
+      "name": "bail-expire-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1370,
+      "overflow": 0
+    },
+    {
+      "name": "bail-expire-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1916,
+      "overflow": 0
+    },
+    {
+      "name": "lecture-seule-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 1228,
+      "overflow": 0
+    },
+    {
+      "name": "lecture-seule-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 1653,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-sommaire-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 900,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-sommaire-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 768,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-sommaire-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 844,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-sommaire-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 800,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-page-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 900,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-page-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 768,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-page-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 844,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-page-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 800,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-article-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 900,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-article-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 768,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-article-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 844,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-article-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 800,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-produit-1440.png",
+      "width": 1440,
+      "height": 900,
+      "capturedHeight": 900,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-produit-1024.png",
+      "width": 1024,
+      "height": 768,
+      "capturedHeight": 768,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-produit-390.png",
+      "width": 390,
+      "height": 844,
+      "capturedHeight": 844,
+      "overflow": 0
+    },
+    {
+      "name": "boutique-produit-360.png",
+      "width": 360,
+      "height": 800,
+      "capturedHeight": 800,
+      "overflow": 0
+    }
+  ],
+  "cases": [
+    "Connexion, canal Belgique, état initial : rien n’est publié",
+    "Réservation, construction du premier artefact, rendu privé du candidat, première publication",
+    "Contenu modifié : comparaison avant/après, version par version puis rendus côte à côte",
+    "Publication de la deuxième version, puis retour arrière vers la première",
+    "États de refus lisibles : construction impossible, conflit de version, bail expiré, lecture seule",
+    "Boutique publiée : sommaire, page, article et produit aux quatre dimensions, images chargées"
+  ],
+  "pageErrors": [],
+  "publications": [
+    {
+      "revision": 1,
+      "kind": "publish",
+      "artifactId": 1
+    },
+    {
+      "revision": 2,
+      "kind": "publish",
+      "artifactId": 2
+    },
+    {
+      "revision": 3,
+      "kind": "rollback",
+      "artifactId": 1
+    }
+  ],
+  "portsFreed": true,
+  "finishedAt": "2026-11-29T21:30:16.188Z"
+}

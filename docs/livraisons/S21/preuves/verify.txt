@@ -17,3 +17,17 @@
 ✓ S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture
 ✓ S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié
 S21 : passed, 18/18
+✓ Démarrage : PostgreSQL, API G1 + publication, storefront, deux marchés, un produit vendu en EUR et en USD
+✓ Contenu préparé : pages sélectionnées, navigation, thème, article et média validés ; rien n’est public
+✓ Refus sans permission : un éditeur sans PublishSite ne réserve, ne construit, ne publie et ne revient en arrière sur rien
+✓ Bail de publication : requis, exclusif, et un bail expiré ou remplacé ne publie plus
+✓ Première publication : pointeur basculé, preuve et contrat enregistrés, événement durable unique, boutique servie
+✓ Aperçu rendu du candidat et comparaison avant/après : privé, lié à la session, jamais servi au public
+✓ Cache, deux marchés et deux versions réellement rendus ; retour arrière sans effet sur commandes, paiements ni historique du contenu
+✓ Le même contrôle, sur l’API réelle, échoue dès que la clé de cache mélange des partitions
+✓ Échec de construction provoqué : le pointeur publié reste sur l’artefact précédent
+✓ Conflit de version : sélection changée après la construction, révision du pointeur dépassée, publications simultanées
+✓ Point de protection S51 (SIMULATION de recette) : une page protégée bloque la publication et le retour arrière
+✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
+✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
+S21c : passed, 13/13

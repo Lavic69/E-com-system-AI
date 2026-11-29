@@ -1,6 +1,6 @@
 # Site de vente
 
-S21, jalons 1 et 2 : rendu privé d'une version de page ou d'article dans le thème `boutique`, avec la navigation, les réglages du thème et les médias du canal. Rien n'est encore publié ; la publication et le cache arrivent avec les jalons suivants.
+S21, jalons 1 à 4 : rendu privé d'une version de page ou d'article dans le thème `boutique`, puis boutique publiée localement, servie depuis l'artefact que désigne le pointeur publié de chaque marché, avec un cache de rendus partitionné. Aucun domaine public ni déploiement.
 
 Le serveur n'a aucune dépendance npm : Node 24 exécute directement les fichiers TypeScript (suppression des types). L'architecture prévoit Next.js ; son ajout est une décision de dépendance laissée à l'intégrateur. Le thème est fait de fonctions pures (`src/theme/render.ts`) réutilisables depuis Next.js.
 
@@ -24,13 +24,27 @@ node apps/storefront/src/server.ts
 | `GET /apercu/<id>/retour?code=…` | Étape 3. Vérifie code, nonce du cookie et autorisation auprès de l'API, remplace le cookie du nonce par le cookie d'aperçu (autorisation, code, nonce), puis redirige vers `/apercu/<id>`. Sans le cookie du navigateur d'origine : `401` |
 | `GET /apercu/refus?erreur=…` | État lisible du refus : `401` « Connexion requise », `403` « Aperçu d'un autre compte », lien invalide ou expiré. Les codes inconnus ne sont pas repris |
 | `GET /apercu/<id>` | Rend la version (page ou article). À chaque affichage, l'API vérifie l'autorisation, le code, le nonce, que la session d'administration existe toujours et que le compte garde ses droits ; prix et stocks lus par la Shop API du canal de la page. `401` sans cookie ou session terminée, `403` lien falsifié ou droits retirés, `409` page modifiée depuis la préparation, `410` lien expiré, `503` API injoignable |
-| `GET /health` | Identité du thème |
+| `GET /apercu/<id>/site/<langue>/…` | Rendu privé d'un artefact, publié ou non (comparaison avant publication). Même liaison à la session d'administration, jamais mis en cache |
+| `GET /<marché>` | Redirige vers la langue par défaut du marché. `404` si rien n'est publié |
+| `GET /<marché>/<langue>` | Sommaire de la boutique publiée |
+| `GET /<marché>/<langue>/<adresse>` | Page publiée |
+| `GET /<marché>/<langue>/blog/<adresse>` | Article publié |
+| `GET /<marché>/<langue>/produits/<adresse>` | Produit référencé par le contenu publié ; nom, prix et stock lus au catalogue |
+| `GET /health` | Identité du thème, ce qu'il sait rendre, compteurs du cache |
 | `GET /theme/<empreinte>.css` | Feuille de style immuable |
-| Toute autre adresse | `404` : aucune version publiée |
+| Toute autre adresse | `404` |
 
 L'adresse complète `/apercu?grant=…` ne suffit donc pas : ouverte sans la session d'administration de son auteur (copie, historique, journal), elle aboutit à « Connexion requise » sans contenu. Le code de l'étape 3 ne sert à rien sans le nonce gardé par le navigateur qui a commencé l'échange.
 
 Les réponses d'aperçu portent `Cache-Control: private, no-store`, `X-Robots-Tag: noindex`, `Referrer-Policy: no-referrer`, une CSP sans script et `X-Theme-Version`.
+
+## Boutique publiée et cache
+
+Le marché est le code du canal sans accents (`belgique`, `etats-unis`). À chaque requête, le serveur demande à l'API où en est le pointeur publié du marché (`publishedSite`) : une publication ou un retour arrière s'applique à la requête suivante. L'artefact désigné est lu une fois, son empreinte SHA-256 vérifiée, puis gardé tant que le pointeur le désigne. Il ne contient que des versions de contenu ; prix, stocks et noms de produits sont lus par la Shop API du canal.
+
+Un rendu est gardé en mémoire sous une clé faite de toutes les dimensions de S02 (`src/cache.ts`) : boutique, marché, canal, langue, devise, publication, artefact, page, version de page, expérience, version d'expérience, variante, audience, révision du catalogue, et identité du thème. Hors expérience, les trois champs valent `none` ; l'audience vaut `public`. Quand le serveur voit une nouvelle publication pour un marché, il retire les rendus et l'artefact précédents de ce marché. Les aperçus privés ne passent jamais par ce cache.
+
+Chaque réponse publique porte `X-Cache` (`HIT` ou `MISS`), `X-Publication`, `X-Artifact`, `X-Cache-Partition` (marché, langue, devise), `X-Cache-Key` (condensat de la clé) et `Cache-Control: no-cache`. Elle ne pose aucun cookie.
 
 ## Thème et identité de version
 

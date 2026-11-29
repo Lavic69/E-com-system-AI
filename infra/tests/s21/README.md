@@ -1,4 +1,4 @@
-# Recette S21, jalons 1 et 2
+# Recette S21, jalons 1 à 4
 
 Depuis la racine du worktree, dépendances du lockfile présentes, serveur compilé (`npm run build --workspace @ecom/commerce`) :
 
@@ -34,3 +34,26 @@ PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser
 Même session et mêmes ressources que `browser.mjs` (`.data/v2-s21-b/`, 4102/5102/3102/5542), données propres (`recipe-state-s21b.json`). Les parcours passent par l'administration : média, article, navigation et thème créés puis modifiés, traduction manquante, lien cassé, conflit, rendus privés. Captures dans `docs/livraisons/S21/preuves/ui-s21b/`. Rejouable : au deuxième passage, navigation et thème existants sont modifiés au lieu d'être créés.
 
 `generate-migration.mjs` régénère la migration candidate sur une base jetable (sortie dans un dossier temporaire, à comparer avec `apps/commerce/src/plugins/publication/migrations/`).
+
+## Jalons 3 et 4 (S21c) : publication locale, retour arrière et cache
+
+```sh
+node infra/tests/s21/publication.mjs
+```
+
+Lancé aussi à la fin de `verify.mjs`, donc par `npm run test:s21`. Session jetable `.data/s21-test-*` et ports libres. Treize cas contre l'API, PostgreSQL et le storefront réels : refus sans permission, bail de publication, première publication, aperçu privé du candidat, deux marchés et deux versions servis depuis le cache avec retour arrière et comparaison des tables de commandes et de paiements, clés de cache fautives détectées, échec de construction, conflit de version, point de protection S51, interruption avant puis après la bascule. Rapport : `docs/livraisons/S21/preuves/publication.json` ; manifestes des artefacts : `preuves/artefacts/`.
+
+Ce que la configuration de recette ajoute à la composition (`vendure-config.ts`), et qui n'existe pas en production :
+
+- **Simulation de S51** : la table `s21_simulated_s51_protection` tient lieu de registre d'expériences. Elle prouve que le point de protection est appelé ; ce n'est pas S51.
+- **Interruption** : avec `S21_KILL_AT=before-commit` ou `after-commit`, l'API se tue (`SIGKILL`) à cette étape de la prochaine bascule (`startApi(session, { killAt })`).
+- **Paiement fictif** de Vendure (`dummyPaymentHandler`), pour créer une vraie commande payée localement.
+
+Le contrôle des fuites entre contextes (`apps/storefront/test/leaks.ts`) est le même dans les tests du storefront, où l'API est remplacée, et ici, où elle est réelle. Il est rejoué avec quatre clés de cache fautives pour vérifier qu'il échoue.
+
+```sh
+rm -rf .data/v2-s21-b   # la recette graphique part d'une base vide
+PLAYWRIGHT_MODULE=/chemin/vers/playwright/index.mjs node infra/tests/s21/browser-release.mjs
+```
+
+Écran « Publication » de l'administration et boutique publiée, aux quatre dimensions. Captures dans `docs/livraisons/S21/preuves/ui-s21c/`. `browser.mjs` et `browser-site.mjs` utilisent la même session : les trois recettes graphiques ne se rejouent pas sur la même base.

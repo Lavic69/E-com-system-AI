@@ -1,6 +1,6 @@
 {
   "name": "boutique",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "contentSchemas": ["local-preview-1", "site-article-1"],
   "settingsSchemas": ["site-theme-1"],
   "accents": ["encre", "foret", "terre", "prune"],

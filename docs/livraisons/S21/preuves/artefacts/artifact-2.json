@@ -1,0 +1,73 @@
+{
+  "schema": "site-artifact-1",
+  "channel": {
+    "id": "3",
+    "code": "États-Unis",
+    "market": "etats-unis",
+    "languages": [
+      "en"
+    ],
+    "defaultLanguageCode": "en",
+    "currencyCode": "USD"
+  },
+  "selection": [
+    {
+      "kind": "page",
+      "id": "3",
+      "version": 2,
+      "contentDigest": "sha256:90855d2c1a49c0bb0d4d83db7f2f47f17bf0b39313060a46543de8f82f83515f"
+    },
+    {
+      "kind": "theme",
+      "id": "5",
+      "version": 2,
+      "contentDigest": "sha256:ca4429c255570311c2ddb8abd755ca05490087dd21a88cc8049048ac92766f6f"
+    }
+  ],
+  "settings": {
+    "entryId": "5",
+    "version": 2,
+    "schema": "site-theme-1",
+    "document": {
+      "font": "sans",
+      "accent": "terre",
+      "footer": {
+        "en": "pied etats-unis en"
+      },
+      "logoMediaId": null
+    }
+  },
+  "navigation": null,
+  "media": {},
+  "pages": [
+    {
+      "id": "3",
+      "languageCode": "en",
+      "slug": "accueil",
+      "version": 2,
+      "contentDigest": "sha256:90855d2c1a49c0bb0d4d83db7f2f47f17bf0b39313060a46543de8f82f83515f",
+      "schema": "local-preview-1",
+      "document": {
+        "title": "Titre ctx:etats-unis:en:v1",
+        "blocks": [
+          {
+            "id": "t",
+            "text": "Texte ctx:etats-unis:en:v1",
+            "type": "text"
+          },
+          {
+            "id": "p",
+            "type": "product",
+            "productId": "1"
+          }
+        ]
+      }
+    }
+  ],
+  "articles": [],
+  "assetIds": [],
+  "productIds": [
+    "1"
+  ],
+  "themeVersion": "boutique@1.2.0+sha256:eb39d94caa364d9b"
+}

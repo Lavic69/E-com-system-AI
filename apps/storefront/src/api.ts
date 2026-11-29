@@ -1,4 +1,4 @@
-import type { PreviewPayload, ShopProduct } from './types.ts';
+import type { ArtifactPayload, ArtifactPreviewPayload, PreviewPayload, PublishedSite, ShopProduct } from './types.ts';
 
 export class ApiError extends Error {
   readonly code: string;
@@ -39,6 +39,26 @@ const previewQuery = `query($grant:String!,$code:String!,$nonce:String!){storefr
 /** The binding (code + browser nonce) proves the issuer's administration session opened this grant. */
 export async function redeemPreview(apiUrl: string, grant: string, code: string, nonce: string): Promise<PreviewPayload> {
   return (await shop<{ storefrontPreview: PreviewPayload }>(apiUrl, previewQuery, { grant, code, nonce })).storefrontPreview;
+}
+
+const siteFields = 'market shopId marketId channelId languages channel{code token defaultLanguageCode defaultCurrencyCode} publicationId revision artifactId artifactDigest catalogRevision';
+const artifactFields = 'id digest manifest assets{id preview width height}';
+
+/** Null when nothing is published for this market. */
+export async function readPublishedSite(apiUrl: string, market: string): Promise<PublishedSite | null> {
+  return (await shop<{ publishedSite: PublishedSite | null }>(apiUrl, `query($m:String!){publishedSite(market:$m){${siteFields}}}`, { m: market })).publishedSite;
+}
+
+/** Null when the pointer no longer designates this artifact: the API never serves a superseded or unpublished one here. */
+export async function readPublishedArtifact(apiUrl: string, market: string, artifactId: string): Promise<ArtifactPayload | null> {
+  return (await shop<{ publishedArtifact: ArtifactPayload | null }>(apiUrl, `query($m:String!,$a:String!){publishedArtifact(market:$m,artifactId:$a){${artifactFields}}}`, { m: market, a: artifactId })).publishedArtifact;
+}
+
+/** Private rendering of an artifact: same grant, binding code and nonce as a page preview. */
+export async function redeemArtifactPreview(apiUrl: string, grant: string, code: string, nonce: string): Promise<ArtifactPreviewPayload> {
+  return (await shop<{ storefrontArtifactPreview: ArtifactPreviewPayload }>(apiUrl,
+    `query($grant:String!,$code:String!,$nonce:String!){storefrontArtifactPreview(grant:$grant,code:$code,nonce:$nonce){grantId expiresAt published site{${siteFields}} artifact{${artifactFields}}}}`,
+    { grant, code, nonce })).storefrontArtifactPreview;
 }
 
 const productFields = 'id name slug featuredAsset{preview} variants{id name sku priceWithTax currencyCode stockLevel}';
