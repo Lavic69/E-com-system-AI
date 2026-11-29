@@ -12,7 +12,11 @@ import { backupSession, restoreSession } from '../../dev/backup.mjs';
 import { apiClient, freePort, startApi as startFoundation, createMember } from '../s10/runtime.mjs';
 import { seed } from '../s10/fixtures.mjs';
 
-const output = path.join(root, 'docs/livraisons/G1/preuves');
+// G2 rejoue ce scénario sur la composition intégrée ; `G1_OUTPUT_DIR` garde alors la preuve G1 d'origine intacte.
+const output = path.resolve(root, process.env.G1_OUTPUT_DIR ?? 'docs/livraisons/G1/preuves');
+// Les cinq migrations de G1, puis celles de la vague V2 dans l'ordre de leurs horodatages.
+const G1_MIGRATIONS = ['InitialSchema1792513149156', 'Operations1792513200000', 'CatalogueS101794309752560', 'ContentPages1794355200000', 'PlatformActionProjection1794390000000'];
+const V2_MIGRATIONS = ['CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919', 'SiteEntries1795982392540', 'SiteRelease1795986493729'];
 await mkdir(output, { recursive: true });
 const directory = await mkdtemp(path.join(root, '.data/g1-verify-'));
 const report = { startedAt: new Date().toISOString(), base_sha: '2b4c84e7f1e7187c2e1d18905cf6a3d723e5c086', status: 'running', cases: [] };
@@ -81,7 +85,7 @@ try {
     mediaHash = createHash('sha256').update(Buffer.from(await (await fetch(before.featuredAsset.preview)).arrayBuffer())).digest('hex');
     assert.equal((await sql('SELECT name FROM migrations')).rowCount, 1);
   });
-  await check('Copie froide G0 puis cinq migrations ordonnées et conservation des données', async () => {
+  await check('Copie froide G0 puis migrations ordonnées (G1, puis V2) et conservation des données', async () => {
     await stopService(server); server = undefined; await db.stop(); db = undefined;
     session = await restoreSession(await backupSession(source), target);
     db = await startPostgres(session); server = await apiStart(session);
@@ -89,7 +93,7 @@ try {
     be = apiClient(session, { channel: fixtures.channels.be.token }); await be.login();
     us = apiClient(session, { channel: fixtures.channels.us.token }); await us.login();
     report.migrations = (await sql('SELECT name FROM migrations ORDER BY id')).rows.map(r => r.name);
-    assert.deepEqual(report.migrations, ['InitialSchema1792513149156', 'Operations1792513200000', 'CatalogueS101794309752560', 'ContentPages1794355200000', 'PlatformActionProjection1794390000000']);
+    assert.deepEqual(report.migrations, [...G1_MIGRATIONS, ...V2_MIGRATIONS]);
     const after = (await be.query('query($id:ID!){product(id:$id){name variants{sku price stockOnHand} featuredAsset{id preview}}}', { id: witness })).product;
     assert.equal(createHash('sha256').update(Buffer.from(await (await fetch(after.featuredAsset.preview)).arrayBuffer())).digest('hex'), mediaHash);
     before.featuredAsset.preview = after.featuredAsset.preview; assert.deepEqual(after, before);
@@ -226,7 +230,7 @@ try {
   });
   await check('Aucune table de simulation S11/S12 dans la configuration intégrée', async () => {
     assert.equal((await sql("SELECT tablename FROM pg_tables WHERE schemaname='public' AND (tablename LIKE 's11_fixture%' OR tablename LIKE 's12_fixture%')")).rowCount,0);
-    assert.equal((await sql('SELECT name FROM migrations')).rowCount,5);
+    assert.equal((await sql('SELECT name FROM migrations')).rowCount,G1_MIGRATIONS.length+V2_MIGRATIONS.length);
   });
   await check('Restauration G1 dans une base renommée : identité boutique, dossiers et événements conservés', async () => {
     await stopService(server); server = undefined; await db.stop(); db = undefined;

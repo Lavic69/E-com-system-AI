@@ -2,9 +2,9 @@ require('reflect-metadata');
 const { randomUUID } = require('node:crypto');
 const path = require('node:path');
 const { LanguageCode, PaymentMethodHandler } = require('@vendure/core');
-// Composition de recette S20 : configuration intégrée G1, plus le plugin checkout. Le registre
-// commun n'est pas modifié ; son raccordement est décrit dans docs/livraisons/S20/RESULTAT.md.
-const { config: base } = require('../../../apps/commerce/dist/vendure-config');
+// Composition de recette S20 : composition G1, plus le plugin checkout. Depuis G2, le registre commun
+// (vendure-config) contient déjà le checkout : la recette du lot part de g1-config.
+const { config: base } = require('../../../apps/commerce/dist/g1-config');
 const { CheckoutPlugin } = require('../../../apps/commerce/dist/plugins/checkout/checkout.plugin');
 const { SimulatorPaymentProvider } = require('../../../apps/commerce/dist/plugins/checkout/payment-provider');
 const { LocalMailTransport } = require('../../../apps/commerce/dist/plugins/operations/local-mail');

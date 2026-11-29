@@ -1,0 +1,293 @@
+{
+  "startedAt": "2026-11-29T22:29:18.727Z",
+  "base_sha": "711511379f32bdca06307f95541f931d1c8ef5b5",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "Démarrage : PostgreSQL, API G1 + publication, deux marchés S10 et produits importés",
+      "status": "passed",
+      "evidence": {
+        "migrations": [
+          "InitialSchema1792513149156",
+          "Operations1792513200000",
+          "CatalogueS101794309752560",
+          "ContentPages1794355200000",
+          "PlatformActionProjection1794390000000",
+          "SiteEntries1795982392540",
+          "SiteRelease1795986493729"
+        ],
+        "theme": "boutique@1.3.0+sha256:2a5cdaddaa146a0c"
+      }
+    },
+    {
+      "name": "Identité du thème : stable, exposée par la santé et chaque réponse",
+      "status": "passed",
+      "evidence": {
+        "id": "boutique@1.3.0+sha256:2a5cdaddaa146a0c",
+        "digest": "sha256:2a5cdaddaa146a0c2aed91913b4fd260f599e44eee6f3979bd79a592646dcb45",
+        "contentSchemas": [
+          "local-preview-1",
+          "site-article-1"
+        ],
+        "settingsSchemas": [
+          "site-theme-1"
+        ],
+        "accents": [
+          "encre",
+          "foret",
+          "terre",
+          "prune"
+        ],
+        "fonts": [
+          "sans",
+          "serif"
+        ]
+      }
+    },
+    {
+      "name": "Page S11 Belgique avec produit S10 : rendu privé avec prix et stock lus au catalogue",
+      "status": "passed",
+      "evidence": {
+        "status": 200,
+        "price": "12,90 €",
+        "stockLevel": "IN_STOCK"
+      }
+    },
+    {
+      "name": "Page S11 États-Unis : même produit, prix USD et langue du marché",
+      "status": "passed",
+      "evidence": {
+        "status": 200,
+        "price": "$15.90"
+      }
+    },
+    {
+      "name": "Prix et stock changés au catalogue : rendu suivant à jour, contenu inchangé",
+      "status": "passed",
+      "evidence": {
+        "revisionUnchanged": 1,
+        "digest": "sha256:6262e4d590c070eda8af74b0ace1d284de14957dd21fdd7685eb13767cdf0339"
+      }
+    },
+    {
+      "name": "Accès sans droits refusé : anonyme, lien falsifié, expiré ou d’un autre secret",
+      "status": "passed",
+      "evidence": {
+        "anonymous": 401,
+        "tampered": "PREVIEW_INVALID",
+        "expired": 410
+      }
+    },
+    {
+      "name": "URL complète du lien sans session marchand : refusée sans contenu, code intercepté inutilisable",
+      "status": "passed",
+      "evidence": {
+        "anonymous": [
+          303,
+          303,
+          401
+        ],
+        "replay": 401,
+        "forgedNonce": 401
+      }
+    },
+    {
+      "name": "Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent",
+      "status": "passed",
+      "evidence": {
+        "revoked": 403,
+        "otherAccount": 403,
+        "afterLogout": 401
+      }
+    },
+    {
+      "name": "Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée",
+      "status": "passed",
+      "evidence": {
+        "staleStatus": 409,
+        "revisions": [
+          1,
+          2
+        ]
+      }
+    },
+    {
+      "name": "Bail expiré : rendu exact avec état explicite, écriture refusée par S11",
+      "status": "passed",
+      "evidence": {
+        "lease": "expired",
+        "save": "EDIT_LEASE_LOST"
+      }
+    },
+    {
+      "name": "Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché",
+      "status": "passed",
+      "evidence": {
+        "removed": "verre",
+        "unavailable": "bol"
+      }
+    },
+    {
+      "name": "API commerce injoignable : état lisible, aucun prix",
+      "status": "passed",
+      "evidence": {
+        "status": 503
+      }
+    },
+    {
+      "name": "S21b — langues du canal Belgique : fr et en, pages S11 dans chaque langue",
+      "status": "passed",
+      "evidence": {
+        "languages": [
+          "fr",
+          "en"
+        ],
+        "pages": [
+          "6",
+          "7"
+        ]
+      }
+    },
+    {
+      "name": "S21b — média, article, navigation et réglages du thème créés puis modifiés, avec leur historique",
+      "status": "passed",
+      "evidence": {
+        "media": [
+          "v2 validated sha256:e4757be133f3",
+          "v1 draft sha256:dce9995d2b0b"
+        ],
+        "article": [
+          "v2 validated sha256:71da495249dd",
+          "v1 draft sha256:a62913f2755f"
+        ],
+        "navigation": [
+          "v2 validated sha256:7c726dd1aee0",
+          "v1 draft sha256:0f2caa396423"
+        ],
+        "theme": [
+          "v2 validated sha256:4e143357a8ce",
+          "v1 draft sha256:eefb6ffb921c"
+        ]
+      }
+    },
+    {
+      "name": "S21b — rendu privé en fr et en : navigation, thème, logo et article, chacun depuis sa version",
+      "status": "passed",
+      "evidence": {
+        "fr": 200,
+        "en": 200,
+        "articleFr": 200,
+        "articleEn": 200,
+        "navigationAfterEdit": "v3"
+      }
+    },
+    {
+      "name": "S21b — deux éditeurs sur la même navigation : le second reçoit un conflit, rien n’est écrasé",
+      "status": "passed",
+      "evidence": {
+        "reserved": "EDIT_RESERVED",
+        "parallelSave": "TARGET_VERSION_CHANGED",
+        "staleRevision": "TARGET_VERSION_CHANGED",
+        "staleLease": "EDIT_LEASE_LOST",
+        "headVersion": 4
+      }
+    },
+    {
+      "name": "S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture",
+      "status": "passed",
+      "evidence": {
+        "checked": 6,
+        "save": "SITE_LINK_BROKEN",
+        "validate": "SITE_TRANSLATION_MISSING",
+        "missingEnglish": 422
+      }
+    },
+    {
+      "name": "S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié",
+      "status": "passed",
+      "evidence": {
+        "reader": "FORBIDDEN",
+        "otherChannel": "CONTENT_NOT_FOUND",
+        "publicRoutes": 404
+      }
+    }
+  ],
+  "pendingSchemaQueries": [],
+  "migrations": [
+    "InitialSchema1792513149156",
+    "Operations1792513200000",
+    "CatalogueS101794309752560",
+    "ContentPages1794355200000",
+    "PlatformActionProjection1794390000000",
+    "SiteEntries1795982392540",
+    "SiteRelease1795986493729"
+  ],
+  "theme": {
+    "id": "boutique@1.3.0+sha256:2a5cdaddaa146a0c",
+    "digest": "sha256:2a5cdaddaa146a0c2aed91913b4fd260f599e44eee6f3979bd79a592646dcb45",
+    "contentSchemas": [
+      "local-preview-1",
+      "site-article-1"
+    ],
+    "settingsSchemas": [
+      "site-theme-1"
+    ],
+    "accents": [
+      "encre",
+      "foret",
+      "terre",
+      "prune"
+    ],
+    "fonts": [
+      "sans",
+      "serif"
+    ]
+  },
+  "finishedAt": "2026-11-29T22:29:28.305Z",
+  "servicesStopped": true,
+  "sourceSha256": {
+    "apps/commerce/src/plugins/publication/artifact.ts": "ebf32cb632d67072cc9ec5c8d1967ab71e4ecf73680eb2b43728c1d58fdd0709",
+    "apps/commerce/src/plugins/publication/preview-grant.ts": "439934b7895a9ff09a4b62105b89dc5ff9e2004879adbe6f43bbe04f27228c53",
+    "apps/commerce/src/plugins/publication/publication.plugin.ts": "3481f6818aa18cf1c42785e19032c8cbccf4e48fdc666ed0f456be76de65e439",
+    "apps/commerce/src/plugins/publication/publication.service.ts": "ff114271685fe286ed6d79aa812ca9a480fa86dbeb094c7697fcc9498fb2cda0",
+    "apps/commerce/src/plugins/publication/release.entity.ts": "2d298e23d4d1757c402618478d635980f43d1eaca5886e13bd68ce1d756e44b6",
+    "apps/commerce/src/plugins/publication/release.service.ts": "72a96711f6c3287bcc7f94a4724ed12be8a5dbd5703c5e7ff5e0e49b74c121b8",
+    "apps/commerce/src/plugins/publication/site-document.ts": "8127d8364d79081254bc0cb9771514bdd103e9f356cc8bf41d5e92ad6ee1deaa",
+    "apps/commerce/src/plugins/publication/site.entity.ts": "06be1bffc585e787c54d9ce89ea05a943b54a0bb1e8dbb3bd2095ae9caf344b4",
+    "apps/commerce/src/plugins/publication/site.service.ts": "903b6379d56cd53fe691fd03607e15ffee98cbac22147d2de11d46a33375d7fc",
+    "apps/commerce/src/plugins/publication/migrations/1795982392540-SiteEntries.ts": "d5e6b0cd365aae2b223a108520337a13f2e75ffc59c34b3abfe11c5e7b4dce76",
+    "apps/commerce/src/plugins/publication/migrations/1795986493729-SiteRelease.ts": "8185c265f19b5071e15aa874f61dc8b0d2ee44cfb5c7d53a93a1e4d4da3b685f",
+    "apps/dashboard/src/extensions/publication/index.tsx": "f323edd1032aa54190f3fe5ee17b9c05849f9108385831ab6cadefedc4660628",
+    "apps/dashboard/src/extensions/publication/release.tsx": "e1fe80cce09ce07836dfc3db202f9f6960f75daa8a55b19737b68e083c9377d1",
+    "apps/dashboard/src/extensions/publication/site-editors.tsx": "27a30478866dade1b5983402af79a16df5a141d40480e877a9aa5dc21766af4f",
+    "apps/dashboard/src/extensions/publication/site-types.ts": "6b21b1a2b3ffd22823cf71cbebc7c1a9ec88083ff5d344f7f92f842bce57b46c",
+    "apps/dashboard/src/extensions/publication/site.tsx": "12bc61b70cb8570f59cdfc318c45bb91eb9cc91ddd10ed77696d0216b5ee6ff4",
+    "apps/dashboard/src/extensions/publication/style.css": "f8be3639f4baa599b62a9b296e34919b8d3cf0e0a8e41584860f3aae08209218",
+    "apps/storefront/src/api.ts": "269bc8ee8abaefd0b48a0fced8419521844f9f96598d35950be11447be2b7b74",
+    "apps/storefront/src/cache.ts": "270cfb65c6f3122e406530dc47d61db02aaf1ae67fc07cd24c2e7ae34a16c640",
+    "apps/storefront/src/html.ts": "45843c8e4d5cf3f3f655c79d07e97ad210f54b9ae0b9b90ff604f9676baf0b63",
+    "apps/storefront/src/preview.ts": "dee7830a537df67e0a49bcdf62559f683474cad892c29cd019e6e126c30085fb",
+    "apps/storefront/src/published.ts": "3a3da9ac7f151b2d95d8d643de51e1b63bfb8b86699245164667292a47e106d2",
+    "apps/storefront/src/purchase.ts": "c1bbebeb868b338066fe39f76171bfc352d0d1c8c8fdb84b08971ccef98638a8",
+    "apps/storefront/src/server.ts": "dc7e0a915469857872671e6210597a0d4447e9c426577ece3442b53f094752c5",
+    "apps/storefront/src/types.ts": "c034942078a6ba326150dff0948bcefb4016e05d44c1f3ff8986953da597b986",
+    "apps/storefront/src/view.ts": "dabb73f74ab38a7058ba5e033c7a4197a5e1dd06172ac124085a34cfa4906b92",
+    "apps/storefront/src/theme/identity.ts": "eb1e34d869fdd8656b679bf2f0ed632801a151d5a45ee2be96dd76936929b52c",
+    "apps/storefront/src/theme/labels.ts": "fabc12231836800a6d91c60b2cc21037badda0ebd003abd10bc82b3fa2eb2651",
+    "apps/storefront/src/theme/manifest.json": "df241f1f76c945068443c38690f5076cfb0a7cd949ac2b5436f5225a343bd2da",
+    "apps/storefront/src/theme/render.ts": "97ff026b2448afa57aa71c96d1e1c123866a538d3bc4ab984022f5835c59d24e",
+    "apps/storefront/src/theme/theme.css": "44c8d04c3ab42867d616ab37288a3874c46b7b31f0b29427f4917aded71aa26e",
+    "infra/tests/s21/README.md": "39b1c25209bd29dfcc31ca0abe3c23284d28038c76b02508543f1b5778e4afc6",
+    "infra/tests/s21/browser-release.mjs": "7a507ff49e76286e0da726c8ab44593b2f0b42e9e7af5483cd8c57c89fa4b293",
+    "infra/tests/s21/browser-site.mjs": "3964bb1b1c40b119e5ab0f85ef05606bbe82f4c2dbaeefe026a9754daa3af1b7",
+    "infra/tests/s21/browser.mjs": "04ab47055c2ac7f314722b97c758263b7ecca493cd185bd596541963a5fa5c1d",
+    "infra/tests/s21/generate-migration.mjs": "30e4572becd4b611597f973c3aa0cf468acd115ebcb90dcdf37d61abdcb44e44",
+    "infra/tests/s21/harness.mjs": "90edf568238a7b67d84614893d37559cc189cd434dbfe7a5eb65591697a59daf",
+    "infra/tests/s21/publication.mjs": "40b98dabe280127ce9d57e52850083be5fdfd7ea80ed715ab015d41c939a9efe",
+    "infra/tests/s21/server.cjs": "9d48afceedc5ec37a948bb5681d023ec95f655c910e7ef8e8b45b6693f183178",
+    "infra/tests/s21/tsconfig.json": "08bd3eb980e71a7c625c8d1e1232da883215b23f2d9d9a2b19a0c56448dac9ee",
+    "infra/tests/s21/vendure-config.ts": "a4f833fd8ae87615592e1b2df56ad80e9796fa6925a0626413aedbf20e66d43a",
+    "infra/tests/s21/verify.mjs": "4471c6b66e77d52edd8db3e7f83c9413070d5efe0a9ca22b6c574016161fb1c6",
+    "infra/tests/s21/vite.config.mts": "b5c4bb5b187d651807a75d88c5fb386af98ab0482de40e2893ea5a638bef4676"
+  }
+}

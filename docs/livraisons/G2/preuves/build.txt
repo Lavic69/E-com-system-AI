@@ -1,0 +1,7 @@
+$ ECOM_SESSION_FILE="$PWD/.data/v2-g2-a/session.json" npm run build
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.79s
+Extensions présentes dans le bundle : catalogue, contenu, opérations, checkout (Paiements), publication, mesure (Tunnel, Ventes).

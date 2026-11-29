@@ -5,7 +5,10 @@ export class ApiError extends Error {
   constructor(code: string, message: string) { super(message); this.code = code; }
 }
 
-async function shop<T>(apiUrl: string, query: string, variables: Record<string, unknown>, headers: Record<string, string> = {}, languageCode?: string): Promise<T> {
+export interface ShopSession { channelToken: string; languageCode: string; authToken?: string }
+
+/** One Shop API request. `authToken` carries the buyer's Vendure session; the API returns a new one when it opens a session. */
+async function request<T>(apiUrl: string, query: string, variables: Record<string, unknown>, headers: Record<string, string> = {}, languageCode?: string): Promise<{ data: T; authToken?: string }> {
   const url = new URL('/shop-api', apiUrl);
   if (languageCode) url.searchParams.set('languageCode', languageCode);
   let response: Response;
@@ -19,7 +22,19 @@ async function shop<T>(apiUrl: string, query: string, variables: Record<string, 
   try { body = await response.json() as typeof body; } catch { throw new ApiError('API_UNAVAILABLE', `Réponse illisible (HTTP ${response.status}).`); }
   if (body.errors?.length) throw new ApiError(body.errors[0].extensions?.code ?? 'API_ERROR', body.errors[0].message);
   if (!response.ok || !body.data) throw new ApiError('API_UNAVAILABLE', `HTTP ${response.status}`);
-  return body.data;
+  return { data: body.data, authToken: response.headers.get('vendure-auth-token') ?? undefined };
+}
+
+async function shop<T>(apiUrl: string, query: string, variables: Record<string, unknown>, headers: Record<string, string> = {}, languageCode?: string): Promise<T> {
+  return (await request<T>(apiUrl, query, variables, headers, languageCode)).data;
+}
+
+/** Shop API request of one buyer, in the market's channel. The session is updated in place when the API opens one. */
+export async function shopAs<T>(apiUrl: string, session: ShopSession, query: string, variables: Record<string, unknown> = {}): Promise<T> {
+  const result = await request<T>(apiUrl, query, variables,
+    { 'vendure-token': session.channelToken, ...(session.authToken ? { authorization: `Bearer ${session.authToken}` } : {}) }, session.languageCode);
+  if (result.authToken) session.authToken = result.authToken;
+  return result.data;
 }
 
 const previewQuery = `query($grant:String!,$code:String!,$nonce:String!){storefrontPreview(grant:$grant,code:$code,nonce:$nonce){
@@ -73,4 +88,9 @@ export async function readProducts(apiUrl: string, channelToken: string, languag
   const data = await shop<Record<string, ShopProduct | null>>(apiUrl, query, variables, { 'vendure-token': channelToken }, languageCode);
   unique.forEach((id, index) => result.set(id, data[`p${index}`] ?? null));
   return result;
+}
+
+/** S22: one navigation step of a browser session, counted in the market's channel. Four fields, no address, no personal data. */
+export async function collectNavigation(apiUrl: string, channelToken: string, input: { v: 1; eventKey: string; sessionId: string; step: string }) {
+  return (await shop<{ collectNavigation: { status: string } }>(apiUrl, 'mutation($input:JSON!){collectNavigation(input:$input)}', { input }, { 'vendure-token': channelToken })).collectNavigation;
 }

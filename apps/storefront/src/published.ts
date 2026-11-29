@@ -96,10 +96,12 @@ export interface PublishedInput {
   base: string;
   /** Private rendering only: shown above the page, and the page is kept out of indexes. */
   banner?: string;
+  /** Published shop with its purchase path connected: product blocks carry a buy form. Never set for a private rendering. */
+  checkout?: boolean;
 }
 
 /** Renders one route of an artifact with the catalogue read for this request. Null: the route has nothing to show (unknown product). Pure. */
-export function renderPublished({ artifact, route, language, products, theme, base, banner }: PublishedInput): string | null {
+export function renderPublished({ artifact, route, language, products, theme, base, banner, checkout }: PublishedInput): string | null {
   const { manifest } = artifact;
   const labels = labelsFor(language);
   const frame = buildFrame(artifact, language, products, theme, base);
@@ -150,7 +152,7 @@ ${banner ? '<meta name="robots" content="noindex, nofollow">\n' : ''}<meta name=
 <link rel="stylesheet" href="${theme.cssPath}">
 ${artifact.code ? `<link rel="stylesheet" href="${artifact.code.cssPath}">\n` : ''}</head>
 <body${Object.entries(attributes).map(([key, value]) => ` data-${key}="${escape(value)}"`).join('')}>
-${banner ? `<header class="preview" role="region" aria-label="Aperçu privé"><div class="preview__line"><span class="preview__badge">${escape(banner)}</span><span class="preview__ref">${escape(artifact.id)} · ${escape(artifact.digest.slice(0, 19))}</span></div></header>\n` : ''}${renderContent(title, blocks, language, frame, article, 'not-connected', artifact.code?.layout)}
+${banner ? `<header class="preview" role="region" aria-label="Aperçu privé"><div class="preview__line"><span class="preview__badge">${escape(banner)}</span><span class="preview__ref">${escape(artifact.id)} · ${escape(artifact.digest.slice(0, 19))}</span></div></header>\n` : ''}${renderContent(title, blocks, language, frame, article, !checkout ? 'not-connected' : banner ? 'preview-disabled' : { action: `${base}/${language}/commande/ajout` }, artifact.code?.layout)}
 </body>
 </html>`;
 }

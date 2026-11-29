@@ -45,7 +45,7 @@ function assertServicesRunning() {
 for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, stopRequested);
 
 try {
-  await assertPortsFree([session.apiPort, session.dashboardPort, session.postgresPort]);
+  await assertPortsFree([session.apiPort, session.dashboardPort, session.postgresPort, ...(session.storefrontPort ? [session.storefrontPort] : [])]);
   await access(path.join(root, 'apps/commerce/dist/server.js'));
   postgres = watchService(await startService(session, 'postgres', { detached: true }), 'postgres');
   assertServicesRunning();
@@ -59,12 +59,18 @@ try {
     assertServicesRunning();
     children.push(watchService(await startService(session, 'worker', { detached: true }), 'worker'));
     assertServicesRunning();
+    // Une session antérieure à G2 sans port de storefront démarre sans boutique.
+    if (session.storefrontPort) {
+      children.push(watchService(await startService(session, 'storefront', { detached: true }), 'storefront'));
+      assertServicesRunning();
+    }
     const dashboard = spawn(process.execPath, [path.join(root, 'node_modules/vite/bin/vite.js'), '--config', 'vite.config.mts'], {
       cwd: path.join(root, 'apps/dashboard'), env: childEnvironment(session), stdio: 'inherit', detached: true,
     });
     children.push(watchService(dashboard, 'dashboard'));
     assertServicesRunning();
     console.log(`Administration : http://127.0.0.1:${session.dashboardPort}/dashboard/`);
+    if (session.storefrontPort) console.log(`Boutique locale : http://127.0.0.1:${session.storefrontPort}/ (adresses /<marché>/<langue> une fois le site publié)`);
     console.log('Ctrl+C arrête les processus de cette session et conserve ses données.');
     process.send?.({
       ready: true, role: 'dev',

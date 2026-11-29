@@ -1,0 +1,9 @@
+Contre-épreuves du 29 novembre 2026 : le scénario infra/tests/g2/verify.mjs doit échouer quand le raccordement est faussé.
+Chaque variante modifie seulement le serveur compilé (apps/commerce/dist), restauré ensuite par npm run build.
+
+1. Pont checkout -> mesure non déterministe (identifiant dérivé horodaté) : code de sortie 1
+   AssertionError [ERR_ASSERTION]: le rejeu n’écrit aucun événement de plus
+   G2 : failed, 8/9
+2. Pont checkout -> mesure désactivé (événements du checkout acquittés sans traduction) : code de sortie 1
+   AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+   G2 : failed, 6/7

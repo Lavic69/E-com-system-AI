@@ -18,6 +18,12 @@ export interface LocalSession {
   adminUsername: string;
   adminPassword: string;
   cookieSecret: string;
+  /** Port du storefront local de la session (G2). */
+  storefrontPort?: number;
+  /** Secret des aperçus privés du storefront. Absent d'une session antérieure à G2 : dérivé du secret de cookie. */
+  storefrontPreviewSecret?: string;
+  /** Secret de signature des webhooks du simulateur de paiement local. Absent : paiement par prestataire indisponible. */
+  paymentWebhookSecret?: string;
 }
 
 export function readSession(): LocalSession {
@@ -33,7 +39,12 @@ export function readSession(): LocalSession {
   if (!/^[a-z0-9_-]+$/.test(session.id) || !/^[a-z0-9_]+$/.test(session.database)) {
     throw new Error('Identifiant de session ou de base invalide.');
   }
-  for (const port of [session.apiPort, session.dashboardPort, session.postgresPort]) {
+  for (const key of ['storefrontPreviewSecret', 'paymentWebhookSecret'] as const) {
+    if (session[key] !== undefined && (typeof session[key] !== 'string' || session[key].length < 32)) {
+      throw new Error(`Secret local trop court : ${key}.`);
+    }
+  }
+  for (const port of [session.apiPort, session.dashboardPort, session.postgresPort, ...(session.storefrontPort === undefined ? [] : [session.storefrontPort])]) {
     if (!Number.isInteger(port) || port < 1024 || port > 65535) throw new Error('Port local invalide.');
   }
   return session;

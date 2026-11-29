@@ -1,0 +1,18 @@
+$ npm run typecheck
+
+> e-com-system-ai@0.0.0 typecheck
+> npm run typecheck --workspace @ecom/commerce && npm run typecheck --workspace @ecom/dashboard && npm run typecheck --workspace @ecom/storefront
+
+
+> @ecom/commerce@0.0.0 typecheck
+> tsc -p tsconfig.json --noEmit
+
+
+> @ecom/dashboard@0.0.0 typecheck
+> tsc --noEmit
+
+
+> @ecom/storefront@0.0.0 typecheck
+> tsc -p tsconfig.json
+
+Code de sortie : 0
