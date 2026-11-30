@@ -1,0 +1,9 @@
+$ ECOM_SESSION_FILE="$PWD/.data/v2-g2-a/session.json" npm run build
+Code de sortie : 0 (30 novembre 2026, tête 67a5400).
+Found 7 plugins (7 active in runtime config): CataloguePlugin (local), CheckoutPlugin (local), ContentPlugin (local), FoundationPlugin (local), MeasurementPlugin (local), OperationsPlugin (local), PublicationPlugin (local)
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 8.52s
+Extensions présentes dans le bundle : catalogue, contenu, opérations, checkout (Paiements), publication (dont « Modifier par conversation » et « Code du thème »), mesure (Tunnel, Ventes).

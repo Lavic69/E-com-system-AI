@@ -1,0 +1,343 @@
+{
+  "startedAt": "2026-11-29T19:48:34.062Z",
+  "vendure": "3.8.0",
+  "observations": {
+    "quoteBE": {
+      "orderId": "1",
+      "orderCode": "KEX6L3772KZ5NWMY",
+      "orderState": "AddingItems",
+      "marketId": "vendure-channel:2",
+      "channelId": "2",
+      "languageCode": "fr",
+      "currencyCode": "EUR",
+      "shippingCountryCode": "BE",
+      "fingerprint": "sha256:c4e1b77b3d21ae6f9833996b4b169e7f3532c221c9f61c970c4cdcc71c7bd01d",
+      "netMinor": 4500,
+      "taxMinor": 945,
+      "totalMinor": 5445,
+      "scale": 2,
+      "lines": [
+        {
+          "orderLineId": "1",
+          "productVariantId": "1",
+          "sku": "S20-1-48c834",
+          "quantity": 2,
+          "unitNetMinor": 2000,
+          "unitTotalMinor": 2420,
+          "netMinor": 4000,
+          "taxMinor": 840,
+          "totalMinor": 4840,
+          "taxRate": 21
+        }
+      ],
+      "shipping": [
+        {
+          "shippingMethodId": "1",
+          "netMinor": 500,
+          "taxMinor": 105,
+          "totalMinor": 605
+        }
+      ]
+    },
+    "quoteUS": {
+      "orderId": "2",
+      "orderCode": "PKZDUG4P7ZBLD1FS",
+      "orderState": "AddingItems",
+      "marketId": "vendure-channel:3",
+      "channelId": "3",
+      "languageCode": "en",
+      "currencyCode": "USD",
+      "shippingCountryCode": "US",
+      "fingerprint": "sha256:4b9c809e6f625743db3bf493d48e3a14f2c3e7741a93ab26ddf34229d344cff2",
+      "netMinor": 5200,
+      "taxMinor": 364,
+      "totalMinor": 5564,
+      "scale": 2,
+      "lines": [
+        {
+          "orderLineId": "2",
+          "productVariantId": "2",
+          "sku": "S20-2-432e02",
+          "quantity": 3,
+          "unitNetMinor": 1500,
+          "unitTotalMinor": 1605,
+          "netMinor": 4500,
+          "taxMinor": 315,
+          "totalMinor": 4815,
+          "taxRate": 7
+        }
+      ],
+      "shipping": [
+        {
+          "shippingMethodId": "2",
+          "netMinor": 700,
+          "taxMinor": 49,
+          "totalMinor": 749
+        }
+      ]
+    },
+    "paymentOnStaleQuoteWithoutChecker": {
+      "result": {
+        "state": "ArrangingPayment"
+      },
+      "payments": [
+        {
+          "state": "Settled",
+          "amount": 5445
+        }
+      ]
+    },
+    "sc01OneUnit": [
+      {
+        "paths": [
+          "checkout",
+          "checkout"
+        ],
+        "winner": 0,
+        "refusal": "CHECKOUT_STOCK_UNAVAILABLE",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      },
+      {
+        "paths": [
+          "native",
+          "native"
+        ],
+        "winner": 0,
+        "refusal": "ORDER_STATE_TRANSITION_ERROR: Cannot transition Order from \"AddingItems\" to \"Arr",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      },
+      {
+        "paths": [
+          "checkout",
+          "native"
+        ],
+        "winner": 1,
+        "refusal": "CHECKOUT_STOCK_UNAVAILABLE",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      },
+      {
+        "paths": [
+          "native",
+          "checkout"
+        ],
+        "winner": 0,
+        "refusal": "CHECKOUT_STOCK_UNAVAILABLE",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      },
+      {
+        "paths": [
+          "checkout",
+          "checkout"
+        ],
+        "winner": 0,
+        "refusal": "CHECKOUT_STOCK_UNAVAILABLE",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      },
+      {
+        "paths": [
+          "native",
+          "native"
+        ],
+        "winner": 0,
+        "refusal": "ORDER_STATE_TRANSITION_ERROR: Cannot transition Order from \"AddingItems\" to \"Arr",
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      }
+    ],
+    "sc01AfterPayment": {
+      "onHand": 1,
+      "allocated": 1,
+      "available": 0,
+      "allocations": 1,
+      "releases": 0,
+      "reservations": 1,
+      "reserved": 1
+    },
+    "sc01TwoUnits_checkout": {
+      "onHand": 2,
+      "allocated": 2,
+      "available": 0,
+      "allocations": 2,
+      "releases": 0,
+      "reservations": 2,
+      "reserved": 2
+    },
+    "sc01TwoUnits_native": {
+      "onHand": 2,
+      "allocated": 2,
+      "available": 0,
+      "allocations": 2,
+      "releases": 0,
+      "reservations": 2,
+      "reserved": 2
+    },
+    "stockAdjustmentRace": [
+      {
+        "onHand": 0,
+        "allocated": 0,
+        "available": 0,
+        "allocations": 0,
+        "releases": 0,
+        "reservations": 0,
+        "reserved": 0
+      },
+      {
+        "onHand": 0,
+        "allocated": 0,
+        "available": 0,
+        "allocations": 0,
+        "releases": 0,
+        "reservations": 0,
+        "reserved": 0
+      },
+      {
+        "onHand": 0,
+        "allocated": 0,
+        "available": 0,
+        "allocations": 0,
+        "releases": 0,
+        "reservations": 0,
+        "reserved": 0
+      },
+      {
+        "onHand": 0,
+        "allocated": 0,
+        "available": 0,
+        "allocations": 0,
+        "releases": 0,
+        "reservations": 0,
+        "reserved": 0
+      }
+    ],
+    "crashDuringReservation": [
+      {
+        "pause": 5,
+        "states": [
+          "AddingItems",
+          "AddingItems"
+        ],
+        "stock": {
+          "onHand": 1,
+          "allocated": 0,
+          "available": 1,
+          "allocations": 0,
+          "releases": 0,
+          "reservations": 0,
+          "reserved": 0
+        }
+      },
+      {
+        "pause": 40,
+        "states": [
+          "AddingItems",
+          "AddingItems"
+        ],
+        "stock": {
+          "onHand": 1,
+          "allocated": 0,
+          "available": 1,
+          "allocations": 0,
+          "releases": 0,
+          "reservations": 0,
+          "reserved": 0
+        }
+      },
+      {
+        "pause": 120,
+        "states": [
+          "ArrangingPayment",
+          "AddingItems"
+        ],
+        "stock": {
+          "onHand": 1,
+          "allocated": 1,
+          "available": 0,
+          "allocations": 1,
+          "releases": 0,
+          "reservations": 1,
+          "reserved": 1
+        }
+      }
+    ],
+    "expiration": {
+      "reservation": {
+        "id": 20,
+        "state": "expired",
+        "resolution": "expired",
+        "expiresAt": "2026-11-29T19:48:57.572Z",
+        "resolvedAt": "2026-11-29T19:48:57.932Z"
+      },
+      "concurrent": [
+        1,
+        0,
+        "ORDER_STATE_TRANSITION_ERROR: Cannot transition Order from \"ArrangingPayment\" to \"AddingItems\""
+      ]
+    },
+    "finalReservationStates": [
+      {
+        "state": "confirmed",
+        "count": 6
+      },
+      {
+        "state": "expired",
+        "count": 4
+      },
+      {
+        "state": "held",
+        "count": 8
+      },
+      {
+        "state": "released",
+        "count": 6
+      }
+    ]
+  },
+  "finishedAt": "2026-11-29T19:49:07.494Z"
+}

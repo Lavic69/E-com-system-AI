@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "description": "Jeu de calcul manuel S22. Les entrées décrivent ce que le test crée dans Vendure ; les valeurs attendues sont posées à la main dans JEU_DE_CALCUL.md et recopiées ici. Aucune n'est produite par le code testé.",
+  "markets": {
+    "be": { "currency": "EUR", "unitPriceMinor": 1290, "shippingMinor": 500 },
+    "us": { "currency": "USD", "unitPriceMinor": 1590, "shippingMinor": 500 }
+  },
+  "orders": [
+    { "key": "A", "market": "be", "quantity": 1, "payment": "auto", "totalMinor": 1790 },
+    { "key": "B", "market": "be", "quantity": 2, "payment": "auto", "totalMinor": 3080 },
+    { "key": "C", "market": "be", "quantity": 1, "payment": "manual", "totalMinor": 1790 },
+    { "key": "G", "market": "be", "quantity": 3, "payment": "manual", "totalMinor": 4370 },
+    { "key": "F", "market": "be", "quantity": 1, "payment": "auto", "totalMinor": 1790 },
+    { "key": "D", "market": "us", "quantity": 1, "payment": "auto", "totalMinor": 2090 },
+    { "key": "E", "market": "us", "quantity": 3, "payment": "auto", "totalMinor": 5270 }
+  ],
+  "navigation": {
+    "be": [
+      { "session": "s1", "steps": ["page_view", "product_view", "cart_add", "checkout_start"] },
+      { "session": "s2", "steps": ["page_view", "product_view"] },
+      { "session": "s3", "steps": ["page_view", "page_view"] },
+      { "session": "s4", "steps": ["product_view"] },
+      { "session": "s5", "steps": ["page_view", "page_view", "page_view", "page_view", "page_view", "page_view"] }
+    ],
+    "us": [{ "session": "u1", "steps": ["page_view"] }]
+  },
+  "expected": {
+    "phase1": {
+      "comment": "A, B, D, E réglées ; C autorisée ; G passée, règlement annoncé trop tôt ; événements de F perdus.",
+      "projection": {
+        "be": { "currency": "EUR", "ordersPlaced": 4, "placedMinor": 11030, "settledMinor": 4870, "authorizedPendingMinor": 1790, "ordersSettled": 2 },
+        "us": { "currency": "USD", "ordersPlaced": 2, "placedMinor": 7360, "settledMinor": 7360, "authorizedPendingMinor": 0, "ordersSettled": 2 }
+      },
+      "authority": {
+        "be": { "currency": "EUR", "orders": 5, "placedMinor": 12820, "settledMinor": 6660 },
+        "us": { "currency": "USD", "orders": 2, "placedMinor": 7360, "settledMinor": 7360 }
+      },
+      "differences": { "be": [{ "kind": "missing_in_projection", "order": "F" }], "us": [] }
+    },
+    "final": {
+      "comment": "C et G réglées dans Vendure puis rapprochées ; événements de F reçus.",
+      "projection": {
+        "be": { "currency": "EUR", "ordersPlaced": 5, "placedMinor": 12820, "settledMinor": 12820, "authorizedPendingMinor": 0, "ordersSettled": 5 },
+        "us": { "currency": "USD", "ordersPlaced": 2, "placedMinor": 7360, "settledMinor": 7360, "authorizedPendingMinor": 0, "ordersSettled": 2 }
+      },
+      "authority": {
+        "be": { "currency": "EUR", "orders": 5, "placedMinor": 12820, "settledMinor": 12820 },
+        "us": { "currency": "USD", "orders": 2, "placedMinor": 7360, "settledMinor": 7360 }
+      }
+    },
+    "funnel": {
+      "be": { "funnel.sessions": 5, "funnel.product_views": 3, "funnel.cart_adds": 1, "funnel.checkout_starts": 1 },
+      "us": { "funnel.sessions": 1, "funnel.product_views": 0, "funnel.cart_adds": 0, "funnel.checkout_starts": 0 },
+      "accepted": { "be": 14, "us": 1 },
+      "capped": { "be": 1, "us": 0 }
+    }
+  }
+}

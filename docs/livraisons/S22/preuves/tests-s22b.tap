@@ -1,0 +1,34 @@
+npm warn Unknown env config "cache-dir". This will stop working in the next major version of npm.
+npm warn Unknown env config "store-dir". This will stop working in the next major version of npm.
+
+> e-com-system-ai@0.0.0 test:s22
+> node --test infra/tests/s22/measurement.test.mjs
+
+S22 ports API=4103, PostgreSQL=5543, données=.data/v2-s22-c/tests-7Huxiq
+▶ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
+  ✔ Droits : lecture réservée, écriture publique limitée à la navigation (1634.533333ms)
+  ✔ Collecte absente : aucune valeur, pas un zéro (6.194875ms)
+  ✔ Zéro observé, période incomplète et retard sont des états distincts (1702.715458ms)
+  ✔ Navigation : collecte minimale, bornée et dédupliquée (61.140584ms)
+  ✔ Commandes Vendure réelles pour le jeu de calcul (669.597834ms)
+  ✔ Ordre nominal, doublon de transport et événement ancien (SC03) (1077.205083ms)
+  ✔ Source sans séquence, conflit de contenu et marché étranger (1920.902083ms)
+  ✔ Provenance : un événement absent du journal de sortie est refusé (1486.92ms)
+  ✔ Trou : règlement annoncé avant Vendure, anomalie visible et aucun revenu (428.617709ms)
+  ✔ En avance, dans l’ordre : règlement à la séquence attendue avant Vendure, réception rejouable (335.009209ms)
+  ✔ Jeu de calcul, phase 1 : projection, Vendure et écart attendu (51.510709ms)
+  ✔ Reprise : processus tué après réception et avant accusé, aucun double revenu (1862.624583ms)
+  ✔ Règlements tardifs dans Vendure : rapprochement et clôture des anomalies (174.605834ms)
+  ✔ Jeu de calcul, état final : mêmes chiffres par marché et par devise (26.751875ms)
+  ✔ Reconstruction complète des projections sans écart, bornée au marché de l’appelant (1055.894ms)
+  ✔ Redémarrage de PostgreSQL, de l’API et de la remise : mêmes chiffres, rejeu sans effet (2537.858625ms)
+  ✔ État de collecte final : anomalies conservées et migrations appliquées (38.087667ms)
+✔ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels (20656.004208ms)
+ℹ tests 18
+ℹ suites 0
+ℹ pass 18
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20880.272

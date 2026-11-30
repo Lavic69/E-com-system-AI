@@ -55,6 +55,7 @@ async function createSession(slot) {
   session.apiPort = await freePort();
   session.dashboardPort = await freePort();
   session.postgresPort = await freePort();
+  session.storefrontPort = await freePort();
   secrets.push(session.databasePassword, session.adminPassword, session.cookieSecret);
   await writeFile(session.file, JSON.stringify(session), { mode: 0o600 });
   return session;
@@ -98,6 +99,9 @@ try {
     assert.deepEqual(first.rows.map(row => row.name).sort(), [
       'InitialSchema1792513149156', 'Operations1792513200000', 'CatalogueS101794309752560',
       'ContentPages1794355200000', 'PlatformActionProjection1794390000000',
+      'CheckoutS201795978715265', 'MeasurementS221795979173000', 'CheckoutPaymentS201795980577919',
+      'SiteEntries1795982392540', 'SiteRelease1795986493729',
+      'PageEditProposals1795989252468', 'ThemeCode1795989360855',
     ].sort());
     await migrate(a);
     assert.deepEqual((await sql(a, 'SELECT name FROM migrations')).rows, first.rows);
@@ -189,7 +193,7 @@ try {
     const limited = clientFor(restored);
     await limited.login('catalogue-reader@local.test', password);
     await forbidden(() => limited.query(statusQuery));
-    assert.equal((await sql(restored, 'SELECT name FROM migrations')).rows.length, 5);
+    assert.equal((await sql(restored, 'SELECT name FROM migrations')).rows.length, 12);
     await serviceStop(api);
     await dbStop(db);
   });

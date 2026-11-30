@@ -1,0 +1,16 @@
+
+> @ecom/commerce@0.0.0 build
+> tsc -p tsconfig.json
+
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/fa-EbtiXtxy.js                                                          90.79 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/uk-zYY-1WZh.js                                                         100.11 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/ru-Bg7tc0G-.js                                                         100.47 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/bg-BVIi9T3C.js                                                         104.54 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/ne-B9bbn2bO.js                                                         129.14 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/index-0lOs0WGJ.js                                                    2,826.46 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.21s

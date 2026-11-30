@@ -1,0 +1,160 @@
+{
+  "ports": {
+    "api": 4103,
+    "postgres": 5543
+  },
+  "observed": {
+    "states": [
+      "absent",
+      "incomplete",
+      "zero_observed",
+      "late",
+      "current"
+    ],
+    "funnel.be": {
+      "funnel.sessions": 5,
+      "funnel.product_views": 3,
+      "funnel.cart_adds": 1,
+      "funnel.checkout_starts": 1
+    },
+    "funnel.us": {
+      "funnel.sessions": 1,
+      "funnel.product_views": 0,
+      "funnel.cart_adds": 0,
+      "funnel.checkout_starts": 0
+    },
+    "phase1.be": {
+      "projection": {
+        "currency": "EUR",
+        "ordersPlaced": 4,
+        "placedMinor": 11030,
+        "settledMinor": 4870,
+        "authorizedPendingMinor": 1790,
+        "ordersSettled": 2
+      },
+      "authority": [
+        {
+          "day": "2026-11-29",
+          "currency": "EUR",
+          "orders": 5,
+          "placedMinor": 12820,
+          "settledMinor": 6660
+        }
+      ],
+      "differences": 1
+    },
+    "phase1.us": {
+      "projection": {
+        "currency": "USD",
+        "ordersPlaced": 2,
+        "placedMinor": 7360,
+        "settledMinor": 7360,
+        "authorizedPendingMinor": 0,
+        "ordersSettled": 2
+      },
+      "authority": [
+        {
+          "day": "2026-11-29",
+          "currency": "USD",
+          "orders": 2,
+          "placedMinor": 7360,
+          "settledMinor": 7360
+        }
+      ],
+      "differences": 0
+    },
+    "final.be": {
+      "projection": {
+        "currency": "EUR",
+        "ordersPlaced": 5,
+        "placedMinor": 12820,
+        "settledMinor": 12820,
+        "authorizedPendingMinor": 0,
+        "ordersSettled": 5
+      },
+      "authority": [
+        {
+          "day": "2026-11-29",
+          "currency": "EUR",
+          "orders": 5,
+          "placedMinor": 12820,
+          "settledMinor": 12820
+        }
+      ]
+    },
+    "final.us": {
+      "projection": {
+        "currency": "USD",
+        "ordersPlaced": 2,
+        "placedMinor": 7360,
+        "settledMinor": 7360,
+        "authorizedPendingMinor": 0,
+        "ordersSettled": 2
+      },
+      "authority": [
+        {
+          "day": "2026-11-29",
+          "currency": "USD",
+          "orders": 2,
+          "placedMinor": 7360,
+          "settledMinor": 7360
+        }
+      ]
+    },
+    "receptions": [
+      {
+        "status": "applied",
+        "count": 20
+      },
+      {
+        "status": "conflict",
+        "count": 1
+      },
+      {
+        "status": "duplicate",
+        "count": 5
+      },
+      {
+        "status": "gap",
+        "count": 3
+      },
+      {
+        "status": "needs_reconciliation",
+        "count": 8
+      },
+      {
+        "status": "quarantined",
+        "count": 3
+      },
+      {
+        "status": "stale",
+        "count": 1
+      }
+    ],
+    "rebuildScope": {
+      "be": 5,
+      "us": 2,
+      "shop": 7
+    },
+    "replayedAfterRestart": {
+      "events": 28,
+      "statuses": [
+        "conflict",
+        "duplicate",
+        "needs_reconciliation",
+        "quarantined"
+      ]
+    },
+    "anomalyKinds": [
+      "authority_mismatch",
+      "event_conflict",
+      "event_needs_reconciliation",
+      "event_quarantined",
+      "nav_capped",
+      "nav_conflict",
+      "provenance_refused"
+    ]
+  },
+  "calculationSet": "docs/livraisons/S22/jeu-de-calcul.json",
+  "fixtures": "Événements émis par le test (source s20-fixture) ; commandes et paiements Vendure réels avec dummyPaymentHandler."
+}

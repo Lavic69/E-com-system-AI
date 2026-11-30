@@ -1,0 +1,223 @@
+{
+  "startedAt": "2026-11-29T23:05:25.778Z",
+  "status": "passed",
+  "provider": "simulation-regles-fr-1 (simulation déterministe, aucun modèle)",
+  "cases": [
+    {
+      "name": "Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts",
+      "status": "passed",
+      "evidence": {
+        "migrations": 9,
+        "assistant": {
+          "state": "available",
+          "simulated": true,
+          "message": "Simulation déterministe : des règles locales interprètent quelques formulations. Aucun modèle n’est appelé.",
+          "provider": {
+            "id": "simulation-regles-fr-1",
+            "label": "Simulation locale (règles déterministes)",
+            "kind": "simulated",
+            "billing": "none"
+          },
+          "examples": [
+            "Titre : « Notre table d’hiver »",
+            "Remplace « carafe » par « carafe soufflée »",
+            "Ajoute à la fin : « Livraison offerte dès 50 €. »",
+            "Remplace le paragraphe 1 par : « … »",
+            "Supprime le bloc 3",
+            "Déplace le bloc 2 en premier",
+            "Texte alternatif de l’image 1 : « … »"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Demande → proposition versionnée et diff ; la page n’est pas modifiée",
+      "status": "passed",
+      "evidence": {
+        "proposal": "2",
+        "sequence": 2,
+        "digest": "sha256:eaecb8a5b3c4608e4009e2ab50c8cb3c2d179dc0739b2bc84384dab3175241e2",
+        "proposedDigest": "sha256:7b6a2eec80d94c75a78efd60fb3812b097436ffb608fa3b7190b07bd39fcf6a5",
+        "diff": {
+          "added": 1,
+          "removed": 0,
+          "modified": 1,
+          "moved": 0,
+          "unchanged": 2,
+          "titleChanged": true
+        },
+        "explanation": [
+          "Titre remplacé par « Notre table d’hiver ».",
+          "« à la main » remplacé par « à la bouche » (1 occurrence).",
+          "Paragraphe ajouté à la fin."
+        ],
+        "supersededDigest": "sha256:d3bdd048179db0a5fafaf362208cf4c3ea21f4e5912befbf64535bb9708074ac"
+      }
+    },
+    {
+      "name": "Approbation liée au contenu exact : empreinte fausse, proposition remplacée, proposition figée en base",
+      "status": "passed",
+      "evidence": {
+        "refused": [
+          "APPROVAL_BINDING_CHANGED",
+          "PROPOSAL_SUPERSEDED"
+        ],
+        "trigger": "document, suppression et état réglé refusés en SQL"
+      }
+    },
+    {
+      "name": "Approbation → action S12 → nouvelle version, visible dans le rendu privé, avec sa trace",
+      "status": "passed",
+      "evidence": {
+        "proposal": "2",
+        "action": "13321066-cd19-44d9-86e7-a25d875c0309",
+        "approval": "df0e6851-1e55-4735-816e-e77dcd646e18",
+        "evidence": "content-version:1:2",
+        "events": [
+          "operations.proposed",
+          "operations.approved",
+          "operations.succeeded"
+        ],
+        "preview": [
+          303,
+          303,
+          303,
+          200
+        ],
+        "leaseEvents": [
+          "acquired",
+          "released"
+        ]
+      }
+    },
+    {
+      "name": "Approbation rejouée et approbations simultanées : une seule action, une seule version",
+      "status": "passed",
+      "evidence": {
+        "states": [
+          "approved",
+          "applied",
+          "applied"
+        ],
+        "versions": 3,
+        "actions": 1
+      }
+    },
+    {
+      "name": "Page modifiée par un autre éditeur après la proposition : application refusée, rien n’est écrasé",
+      "status": "passed",
+      "evidence": {
+        "refused": "TARGET_VERSION_CHANGED",
+        "reserved": "EDIT_RESERVED",
+        "head": 4
+      }
+    },
+    {
+      "name": "Droits : refus serveur sans permission, hors canal et anonyme ; rien n’est écrit",
+      "status": "passed",
+      "evidence": {
+        "refused": [
+          "lecteur : demande",
+          "éditeur sans droits S12",
+          "sans ProposeOperations seul",
+          "sans ApproveOperations seul",
+          "sans ExecuteOperations seul",
+          "sans EditContent seul",
+          "lecteur",
+          "anonyme",
+          "autre canal"
+        ],
+        "declined": true
+      }
+    },
+    {
+      "name": "Demande non comprise : rien n’est enregistré ; demande partielle : la partie ignorée est affichée",
+      "status": "passed",
+      "evidence": {
+        "unrecognized": [
+          "« rends le ton plus chaleureux » : formulation non reconnue par la simulation"
+        ]
+      }
+    },
+    {
+      "name": "Interruption après l’approbation, avant l’exécution S12 : reprise, une seule version",
+      "status": "passed",
+      "evidence": {
+        "step": "edit-before-execute",
+        "actionStateAfterCrash": "queued",
+        "versionsBefore": 4,
+        "versionsAfterCrash": 4,
+        "versionsAfterResume": 5,
+        "events": [
+          "operations.proposed",
+          "operations.approved",
+          "operations.succeeded"
+        ]
+      }
+    },
+    {
+      "name": "Interruption dans la transaction S12, version S11 écrite non validée : annulée, reprise, une seule version",
+      "status": "passed",
+      "evidence": {
+        "step": "edit-apply",
+        "actionStateAfterCrash": "queued",
+        "versionsBefore": 5,
+        "versionsAfterCrash": 5,
+        "versionsAfterResume": 6,
+        "events": [
+          "operations.proposed",
+          "operations.approved",
+          "operations.succeeded"
+        ]
+      }
+    },
+    {
+      "name": "Interruption après l’exécution S12 : version présente une fois, la reprise ne la recrée pas",
+      "status": "passed",
+      "evidence": {
+        "step": "edit-after-execute",
+        "actionStateAfterCrash": "succeeded",
+        "versionsBefore": 6,
+        "versionsAfterCrash": 7,
+        "versionsAfterResume": 7,
+        "events": [
+          "operations.proposed",
+          "operations.approved",
+          "operations.succeeded"
+        ]
+      }
+    },
+    {
+      "name": "Approuvée puis page modifiée avant l’exécution (bail expiré, autre éditeur) : action bloquée, rien n’est écrasé",
+      "status": "passed",
+      "evidence": {
+        "refused": "TARGET_VERSION_CHANGED",
+        "action": "awaiting_approval",
+        "events": [
+          "operations.proposed",
+          "operations.approved",
+          "operations.blocked"
+        ]
+      }
+    },
+    {
+      "name": "Fournisseur payant : détecté et refusé avant tout appel",
+      "status": "passed",
+      "evidence": {
+        "state": "paid",
+        "message": "Le fournisseur « Fournisseur payant fictif (recette) » est payant. Aucun appel payant n’est autorisé dans cette version : rien n’a été envoyé.",
+        "providerCalls": 0
+      }
+    },
+    {
+      "name": "Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible",
+      "status": "passed",
+      "evidence": {
+        "state": "missing",
+        "message": "Aucun fournisseur de modèle n’est configuré sur ce serveur. Aucune demande ne peut être traitée ; modifiez la page dans son dossier."
+      }
+    }
+  ],
+  "finishedAt": "2026-11-29T23:06:15.471Z",
+  "servicesStopped": true
+}

@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "docs/livraisons/S20/evenements.schema.json",
+  "title": "Charges utiles des événements du checkout (S20), version 1",
+  "description": "Chaque définition décrit le champ `payload` d'un `Event` du contrat commun, écrit dans `s12_outbox`. Source : kind `server`, module `checkout`, accountId `null`. payloadVersion : 1. Les montants sont en unités mineures. La clé de chaque définition est le `type` de l'événement.",
+  "$defs": {
+    "Money": {
+      "type": "object", "additionalProperties": false, "required": ["minor", "currency", "scale"],
+      "properties": { "minor": { "type": "integer", "minimum": 0, "maximum": 2147483647 }, "currency": { "enum": ["EUR", "USD"] }, "scale": { "const": 2 } }
+    },
+    "Amounts": {
+      "type": "object", "required": ["netMinor", "taxMinor", "totalMinor"],
+      "properties": {
+        "netMinor": { "type": "integer", "minimum": 0 }, "taxMinor": { "type": "integer", "minimum": 0 },
+        "totalMinor": { "type": "integer", "minimum": 0, "description": "netMinor + taxMinor" }
+      }
+    },
+    "checkout.payment.updated": {
+      "description": "Agrégat { kind: PaymentAttempt, id: attemptId }. sequence = révision de la tentative, de 1 en 1. Un événement par changement d'état, de référence ou d'incident. `settled` n'est émis qu'avec le paiement Vendure créé dans la même transaction.",
+      "type": "object", "additionalProperties": false,
+      "required": ["attemptId", "orderId", "orderCode", "state", "amount", "reservationId", "reservationState", "providerPaymentId", "vendurePaymentId", "incident"],
+      "properties": {
+        "attemptId": { "type": "string" }, "orderId": { "type": "string" }, "orderCode": { "type": "string" },
+        "state": { "enum": ["prepared", "submitted", "pending", "authorized", "settled", "declined", "cancel_pending", "cancelled", "unknown"] },
+        "amount": { "$ref": "#/$defs/Money" },
+        "reservationId": { "type": "string" },
+        "reservationState": { "enum": ["held", "payment_pending", "uncertain", "confirmed", "expired", "released"] },
+        "providerPaymentId": { "type": ["string", "null"] },
+        "vendurePaymentId": { "type": ["string", "null"] },
+        "incident": { "type": ["string", "null"], "description": "PROVIDER_MISMATCH, ORDER_CHANGED_AFTER_PAYMENT, SETTLED_AFTER_CLOSE ou CONTRADICTORY_PROVIDER_STATE. Non nul : aucune vente à compter, traitement humain requis." }
+      }
+    },
+    "checkout.order.confirmed": {
+      "description": "Agrégat { kind: Order, id: orderId }. sequence = 1. Émis une seule fois, dans la transaction qui fait sortir la commande payée de ArrangingPayment, quel que soit le moyen de paiement. Seul événement qui vaut vente. Montants du moteur, taxes et livraison comprises.",
+      "type": "object", "additionalProperties": false,
+      "required": ["orderId", "orderCode", "orderState", "attemptId", "vendurePaymentId", "confirmedAt", "total", "netMinor", "taxMinor", "shippingCountryCode", "customerRef", "lines", "shipping"],
+      "properties": {
+        "orderId": { "type": "string" }, "orderCode": { "type": "string" },
+        "orderState": { "enum": ["PaymentSettled", "PaymentAuthorized"], "description": "PaymentSettled pour le prestataire de S20 (capture directe). PaymentAuthorized ne vient que d'un moyen natif à autorisation seule : pas encore un encaissement." },
+        "attemptId": { "type": ["string", "null"], "description": "Tentative du prestataire qui a réglé ; null pour un moyen de paiement natif (paiement manuel, moyen fictif de recette)." },
+        "vendurePaymentId": { "type": "string" },
+        "confirmedAt": { "type": "string", "format": "date-time", "pattern": "Z$" },
+        "total": { "$ref": "#/$defs/Money", "description": "total.minor = netMinor + taxMinor" },
+        "netMinor": { "type": "integer", "minimum": 0 }, "taxMinor": { "type": "integer", "minimum": 0 },
+        "shippingCountryCode": { "type": "string", "pattern": "^[A-Z]{2}$" },
+        "customerRef": { "type": "string", "pattern": "^customer:", "description": "Identifiant interne du client. Aucune adresse email dans l'événement." },
+        "lines": {
+          "type": "array", "minItems": 1,
+          "items": {
+            "allOf": [{ "$ref": "#/$defs/Amounts" }], "type": "object", "unevaluatedProperties": false,
+            "required": ["orderLineId", "productVariantId", "sku", "quantity", "netMinor", "taxMinor", "totalMinor"],
+            "properties": { "orderLineId": { "type": "string" }, "productVariantId": { "type": "string" }, "sku": { "type": "string" }, "quantity": { "type": "integer", "minimum": 1 } }
+          }
+        },
+        "shipping": { "allOf": [{ "$ref": "#/$defs/Amounts" }], "unevaluatedProperties": false }
+      }
+    },
+    "checkout.confirmation.sent": {
+      "description": "Agrégat { kind: Order, id: orderId }. sequence = 2, causationId = eventId de la confirmation. Le transport local a accusé réception du message ; ce n'est pas une preuve de remise dans une boîte réelle.",
+      "type": "object", "additionalProperties": false,
+      "required": ["orderId", "orderCode", "notificationId", "kind", "evidenceRef"],
+      "properties": {
+        "orderId": { "type": "string" }, "orderCode": { "type": "string" }, "notificationId": { "type": "string" },
+        "kind": { "const": "order_confirmation" }, "evidenceRef": { "type": "string" }
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
+✓ Création et relecture d’une page brouillon
+✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
+✓ Acquisitions concurrentes par deux membres : un seul détenteur
+✓ Réservation requise et non transférable à un autre membre
+✓ Deux sauvegardes simultanées : une version créée, un conflit de révision
+✓ Immutabilité imposée en base pour une version validée et son parent
+✓ Renouvellement : jeton croissant et ancien jeton refusé
+✓ Sélection pour publication : version validée, révision atomique et droits propres
+✓ Expiration, reprise par un autre membre et refus de l’ancien détenteur
+✓ Références catalogue réelles, produit absent et données commerciales interdites
+✓ Lecture seule et anonyme : toutes les mutations refusées, mutation native également
+✓ Image importée via Vendure, référence persistée et aperçu servi
+✓ Canaux distincts : lecture, écriture et références hors canal refusées
+✓ Protection d’expérience de recette : lecture permise, écriture et sélection bloquées après expiration
+✓ Produit supprimé : aperçu explicite et sélection refusée sans changer l’historique
+✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
+✓ Journal durable des acquisitions, renouvellement et libérations
+✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
+S11 : 19 cas réussis, sortie 0

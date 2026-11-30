@@ -1,4 +1,5 @@
 import { OnApplicationBootstrap, OnModuleDestroy } from '@nestjs/common';
+import { ModuleRef } from '@nestjs/core';
 import { Logger, PluginCommonModule, ProcessContext, RequestContext, VendurePlugin } from '@vendure/core';
 import type { EntityManager } from 'typeorm';
 import { OperationsPlugin } from '../operations/operations.plugin';
@@ -6,6 +7,10 @@ import { OperationsService } from '../operations/operations.service';
 import { eventDigest, receiveEvent } from '../operations/journal';
 import type { Consumer } from '../operations/types';
 import type { Event } from '../operations/contracts';
+import { isCheckoutEvent } from '../checkout/events';
+import { COMMERCE_TYPES } from '../measurement/commerce';
+import { MeasurementService } from '../measurement/measurement.service';
+import { bridgeCheckoutEvent } from './sales-bridge';
 
 const states = new Set(['awaiting_approval', 'queued', 'running', 'succeeded', 'uncertain', 'awaiting_provider']);
 const eventTypes = new Set(['proposed', 'approved', 'blocked', 'dispatched', 'succeeded', 'uncertain', 'reconciled'].map(type => `operations.${type}`));
@@ -54,9 +59,13 @@ export class PlatformPlugin implements OnApplicationBootstrap, OnModuleDestroy {
   private timer?: ReturnType<typeof setTimeout>;
   private active: Promise<void> = Promise.resolve();
 
-  constructor(private processContext: ProcessContext, private operations: OperationsService) {}
+  private measurement?: MeasurementService;
+
+  constructor(private processContext: ProcessContext, private operations: OperationsService, private moduleRef: ModuleRef) {}
 
   onApplicationBootstrap() {
+    // La mesure est absente de la composition G1 : le journal est alors remis comme en G1.
+    try { this.measurement = this.moduleRef.get(MeasurementService, { strict: false }); } catch { this.measurement = undefined; }
     if (this.processContext.isWorker) this.schedule();
   }
   private schedule() {
@@ -76,9 +85,40 @@ export class PlatformPlugin implements OnApplicationBootstrap, OnModuleDestroy {
       try { await this.operations.execute(row.id); }
       catch { Logger.error('Action locale non appliquée ; transaction annulée.', 'G1'); }
     }
+    let drained = false;
     for (let count = 0; count < 100 && !this.stopped; count++) {
-      if (!await this.operations.deliverOne(event => receiveLocalAction(this.operations, event))) break;
+      try {
+        if (!await this.operations.deliverOne(event => this.route(event))) { drained = true; break; }
+      } catch {
+        // L'événement refusé reste à remettre après son bail ; il ne retient pas les suivants.
+        Logger.error('Événement du journal non remis ; nouvelle tentative après son bail.', 'G2');
+      }
     }
+    // Journal vidé : la mesure date sa collecte, pour distinguer un jour sans vente d'une remise arrêtée.
+    if (drained && !this.stopped) await this.measurement?.markCaughtUp();
+  }
+
+  /**
+   * Aiguillage du journal de sortie par domaine. Une exception laisse l'événement à remettre ; un retour
+   * l'acquitte. Les réceptions sont dédupliquées par leur consommateur : une remise répétée est sans effet.
+   */
+  private async route(event: Event) {
+    if (isCheckoutEvent(event)) {
+      // Vente confirmée : traduite pour la mesure dans le journal. Les autres événements du checkout
+      // (tentatives de paiement, message remis) n'ont pas de consommateur en G2.
+      if (this.measurement) await this.operations.transaction(RequestContext.empty(), manager => bridgeCheckoutEvent(manager, event));
+      return;
+    }
+    if (COMMERCE_TYPES.has(event.type)) {
+      // Sans mesure, l'événement reste dans le journal. Un refus de la mesure est une anomalie qu'elle consigne.
+      if (!this.measurement) throw new Error('EVENT_DELIVERY_REFUSED');
+      await this.measurement.receive(event);
+      return;
+    }
+    // Publications et retours arrière du site : écrits par S21, sans consommateur en G2.
+    if (event.source.kind === 'server' && event.source.module === 'publication' && event.source.accountId === null &&
+      (event.type === 'site.published' || event.type === 'site.rolled_back')) return;
+    await receiveLocalAction(this.operations, event);
   }
   async onModuleDestroy() {
     this.stopped = true;

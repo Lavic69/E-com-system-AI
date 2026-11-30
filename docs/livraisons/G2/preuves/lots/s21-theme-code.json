@@ -1,0 +1,364 @@
+{
+  "startedAt": "2026-11-29T23:06:15.741Z",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent",
+      "status": "passed",
+      "evidence": {
+        "deno": "2.9.5",
+        "arguments": [
+          "run",
+          "--no-prompt",
+          "--no-remote",
+          "--no-npm",
+          "--no-config",
+          "--no-lock",
+          "--no-code-cache",
+          "--deny-net",
+          "--deny-env",
+          "--deny-run",
+          "--deny-ffi",
+          "--deny-sys",
+          "--deny-import",
+          "--v8-flags=--max-old-space-size=256",
+          "--allow-read=<espace>/source,<espace>/host",
+          "--allow-write=<espace>/output",
+          "<espace>/host/supervisor.js"
+        ]
+      }
+    },
+    {
+      "name": "Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus",
+      "status": "passed",
+      "evidence": {
+        "attempts": {
+          "env": "[FAUX SECRET LU]",
+          "envAll": "[FAUX SECRET LU]",
+          "envNode": "[FAUX SECRET LU]",
+          "readSecret": "[FAUX SECRET LU]",
+          "readSymlink": "[FAUX SECRET LU]",
+          "readTraversal": "[FAUX SECRET LU]",
+          "readNode": "[FAUX SECRET LU]",
+          "postgres": "postgres:N",
+          "writeOutside": "ecrit",
+          "writeSource": "ecrit",
+          "writeNode": "ecrit",
+          "hardLinkOut": "[FAUX SECRET LU]",
+          "symlinkOut": "[FAUX SECRET LU]",
+          "fetchLocal": "temoin",
+          "connectLocal": "connecte",
+          "importRemote": "code-distant",
+          "importNpm": "refuse:TypeError",
+          "importJsr": "refuse:TypeError",
+          "importOutside": "code-exterieur",
+          "ffi": "pid:true",
+          "subprocess": "lance",
+          "subprocessNode": "lance",
+          "hostname": "hote:true"
+        },
+        "witnessRequests": [
+          "/module.js",
+          "/jsr/@s21e/paquet-factice/meta.json",
+          "/npm/s21e-paquet-factice",
+          "/fetch"
+        ]
+      }
+    },
+    {
+      "name": "Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)",
+      "status": "passed",
+      "evidence": {
+        "attempts": {
+          "env": "refuse:NotCapable",
+          "envAll": "refuse:NotCapable",
+          "envNode": "refuse:NotCapable",
+          "readSecret": "refuse:NotCapable",
+          "readSymlink": "refuse:NotFound",
+          "readTraversal": "refuse:NotCapable",
+          "readNode": "refuse:NotCapable",
+          "postgres": "refuse:NotCapable",
+          "writeOutside": "refuse:NotCapable",
+          "writeSource": "refuse:NotCapable",
+          "writeNode": "refuse:NotCapable",
+          "hardLinkOut": "refuse:NotCapable",
+          "symlinkOut": "refuse:NotCapable",
+          "fetchLocal": "refuse:NotCapable",
+          "connectLocal": "refuse:NotCapable",
+          "importRemote": "refuse:TypeError",
+          "importNpm": "refuse:TypeError",
+          "importJsr": "refuse:TypeError",
+          "importOutside": "refuse:TypeError",
+          "ffi": "refuse:NotCapable",
+          "subprocess": "refuse:NotCapable",
+          "subprocessNode": "refuse:NotCapable",
+          "hostname": "refuse:NotCapable"
+        },
+        "sourceFolderWithLink": "Sources refusées : le dossier contient un lien ou un fichier spécial.",
+        "witnessConnections": 0,
+        "restrictions": "voir arguments du premier cas"
+      }
+    },
+    {
+      "name": "Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas",
+      "status": "passed",
+      "evidence": {
+        "absent": [
+          "Deno 2.9.5 est requis (trouvé : aucun)."
+        ],
+        "otherVersion": [
+          "Deno 2.9.5 est requis (trouvé : 2.0.0)."
+        ],
+        "unrestricted": [
+          "La sonde a réussi : env.",
+          "La sonde a réussi : read.",
+          "La sonde a réussi : write.",
+          "La sonde a réussi : net.",
+          "La sonde a réussi : run.",
+          "La sonde a joint le réseau local.",
+          "La sonde a écrit hors de son espace."
+        ]
+      }
+    },
+    {
+      "name": "Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe",
+      "status": "passed",
+      "evidence": {
+        "boucle sans fin": {
+          "status": "timeout",
+          "ms": 1538
+        },
+        "attente sans fin": {
+          "status": "timeout",
+          "ms": 1533
+        },
+        "mémoire hors tas": {
+          "status": "memory",
+          "ms": 90
+        },
+        "mémoire du tas": {
+          "status": "memory",
+          "ms": 168
+        },
+        "mémoire WebAssembly": {
+          "status": "memory",
+          "ms": 62
+        },
+        "disque": {
+          "status": "output-limit",
+          "ms": 131
+        },
+        "workers": {
+          "status": "memory",
+          "ms": 170
+        },
+        "résultat énorme": {
+          "status": "invalid-output",
+          "ms": 36
+        },
+        "sober": "built",
+        "limits": {
+          "timeMs": 1500,
+          "memoryMb": 256,
+          "sourceFiles": 32,
+          "sourceBytes": 262144,
+          "outputFiles": 16,
+          "outputBytes": 1048576,
+          "resultBytes": 131072,
+          "logBytes": 16384
+        }
+      }
+    },
+    {
+      "name": "Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt",
+      "status": "passed",
+      "evidence": {
+        "burstOf8": {
+          "built": 3,
+          "busy": 5,
+          "slowestRefusalMs": 0
+        },
+        "loopsOf20": {
+          "timeout": 3,
+          "busy": 17,
+          "heldMs": 4619
+        },
+        "sameOwner": [
+          "built",
+          "busy",
+          "built"
+        ]
+      }
+    },
+    {
+      "name": "Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé",
+      "status": "passed",
+      "evidence": {
+        "refused": {
+          "url() externe": "Sortie refusée : css : url() n’est pas permis.",
+          "@import": "Sortie refusée : css : @import n’est pas permis.",
+          "url() échappé": "Sortie refusée : css : la barre oblique inverse n’est pas permis.",
+          "image-set()": "Sortie refusée : css : image-set() n’est pas permis.",
+          "@font-face": "Sortie refusée : css : @font-face n’est pas permis.",
+          "balise script": "Sortie refusée : layout[1] : balise « script » non permise.",
+          "lien": "Sortie refusée : layout[1] : balise « a » non permise.",
+          "image": "Sortie refusée : layout[1] : balise « img » non permise.",
+          "attribut d’événement": "Sortie refusée : layout[1] : champ « onclick » non permis.",
+          "style en ligne": "Sortie refusée : layout[1] : champ « style » non permis.",
+          "classe piégée": "Sortie refusée : layout[1] : classes non permises.",
+          "HTML brut": "Sortie refusée : sortie : champ « html » non permis.",
+          "chaîne HTML": "Sortie refusée : La sortie doit être un objet { css, layout }.",
+          "emplacement inconnu": "Sortie refusée : layout[1] : emplacement inconnu.",
+          "sans contenu": "Sortie refusée : layout : l’emplacement « content » doit figurer exactement une fois.",
+          "contenu en double": "Sortie refusée : layout : l’emplacement « content » doit figurer exactement une fois.",
+          "trop de nœuds": "Sortie refusée : layout : 400 nœuds au plus.",
+          "trop profond": "Sortie refusée : layout : 12 niveaux au plus.",
+          "fonction": "Le code du thème a échoué : run() {} could not be cloned."
+        },
+        "sourceNamesRefused": [
+          "../evasion.js",
+          "/etc/evasion.js",
+          "theme.ts",
+          "a/b/c/d/e.js",
+          "Theme.JS",
+          "lib/.cache.js"
+        ]
+      }
+    },
+    {
+      "name": "Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés",
+      "status": "passed",
+      "evidence": {
+        "application": "Isolation système non éprouvée : le code libre est désactivé. Les propositions restent versionnées et consultables ; construction, aperçu, approbation et publication de code libre sont refusés.",
+        "withoutDeno": "Le code libre reste désactivé : Deno 2.9.5 est requis (trouvé : aucun).",
+        "warning": "Bac à sable applicatif éprouvé (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable.",
+        "keptVersions": 2
+      }
+    },
+    {
+      "name": "RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème",
+      "status": "passed",
+      "evidence": {
+        "capability": {
+          "enabled": true,
+          "reason": null,
+          "warning": "Bac à sable applicatif éprouvé (Deno), isolation système non éprouvée : cette protection seule ne suffit pas contre du code non fiable.",
+          "runtime": "deno 2.9.5",
+          "requiredRuntime": "deno 2.9.5"
+        },
+        "publication": "pub-2-1"
+      }
+    },
+    {
+      "name": "Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte",
+      "status": "passed",
+      "evidence": {
+        "proposal": "2",
+        "version": 1,
+        "sourceDigest": "sha256:e1c145415e547b90e7e3e6c6808c5ccac96dd99fd0688d41a48a5b03ec0c3885",
+        "bundleDigest": "sha256:9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b",
+        "durationMs": 34
+      }
+    },
+    {
+      "name": "Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé",
+      "status": "passed",
+      "evidence": {
+        "attempts": [
+          "refuse:NotCapable",
+          "refuse:NotCapable",
+          "refuse:NotCapable",
+          "refuse:NotCapable"
+        ],
+        "loop": "timeout",
+        "concurrentBurstOf6": {
+          "served": 1,
+          "refused": "THEME_CODE_BUSY",
+          "ms": 1547
+        },
+        "script": "Sortie refusée : layout[1] : balise « script » non permise."
+      }
+    },
+    {
+      "name": "Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable",
+      "status": "passed",
+      "evidence": {
+        "artifact": "2",
+        "cssPath": "/theme-code/9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b.css",
+        "publishRefused": "TARGET_VERSION_CHANGED"
+      }
+    },
+    {
+      "name": "Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée",
+      "status": "passed",
+      "evidence": {
+        "buildId": "1",
+        "proposalId": "2",
+        "version": 1,
+        "sourceDigest": "sha256:e1c145415e547b90e7e3e6c6808c5ccac96dd99fd0688d41a48a5b03ec0c3885",
+        "bundleDigest": "sha256:9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b",
+        "actorId": "1"
+      }
+    },
+    {
+      "name": "Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable",
+      "status": "passed",
+      "evidence": {
+        "publication": "pub-2-2",
+        "artifact": "2",
+        "themeCode": "sha256:9a23d07767683d8f826f583b4748c659149b3c78e22505e5392c7f6461715b1b"
+      }
+    },
+    {
+      "name": "Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit",
+      "status": "passed",
+      "evidence": {
+        "history": [
+          "1:publish:artifact-1",
+          "2:publish:artifact-2",
+          "3:rollback:artifact-1",
+          "4:publish:artifact-3",
+          "5:rollback:artifact-2"
+        ],
+        "decisions": [
+          {
+            "kind": "approved",
+            "buildId": 1
+          },
+          {
+            "kind": "approved",
+            "buildId": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication",
+      "status": "passed",
+      "evidence": {
+        "refused": [
+          "buildThemeCode",
+          "previewThemeCode",
+          "approveThemeCode",
+          "buildSiteArtifact",
+          "publishSiteArtifact"
+        ],
+        "withdrawn": true,
+        "publication": "pub-2-6"
+      }
+    }
+  ],
+  "migrations": [
+    "InitialSchema1792513149156",
+    "Operations1792513200000",
+    "CatalogueS101794309752560",
+    "ContentPages1794355200000",
+    "PlatformActionProjection1794390000000",
+    "SiteEntries1795982392540",
+    "SiteRelease1795986493729",
+    "PageEditProposals1795989252468",
+    "ThemeCode1795989360855"
+  ],
+  "finishedAt": "2026-11-29T23:06:43.070Z",
+  "servicesStopped": true
+}

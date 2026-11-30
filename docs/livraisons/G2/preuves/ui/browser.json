@@ -1,0 +1,347 @@
+{
+  "startedAt": "2026-11-29T23:08:22.000Z",
+  "engine": "Chromium (Playwright), navigateur isolé",
+  "status": "passed",
+  "journeys": [
+    {
+      "market": "belgique",
+      "viewport": "1440×900",
+      "order": "U4E11LKBBWQ1CWTZ",
+      "totalMinor": 2166,
+      "currency": "EUR"
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "1024×768",
+      "order": "F61A8956X4WP47DB",
+      "totalMinor": 2450,
+      "currency": "USD"
+    },
+    {
+      "market": "belgique",
+      "viewport": "390×844",
+      "order": "MRHPQ4UKKREN8BLY",
+      "totalMinor": 2166,
+      "currency": "EUR"
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "360×800",
+      "order": "9Y3BCEMD4PPPWTER",
+      "totalMinor": 2450,
+      "currency": "USD"
+    }
+  ],
+  "screens": [
+    {
+      "market": "belgique",
+      "viewport": "1440×900",
+      "sales": {
+        "orders": 4,
+        "placedMinor": 8664,
+        "settledMinor": 8664,
+        "currency": "EUR"
+      }
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "1440×900",
+      "sales": {
+        "orders": 3,
+        "placedMinor": 7350,
+        "settledMinor": 7350,
+        "currency": "USD"
+      }
+    },
+    {
+      "market": "belgique",
+      "viewport": "1024×768",
+      "sales": {
+        "orders": 4,
+        "placedMinor": 8664,
+        "settledMinor": 8664,
+        "currency": "EUR"
+      }
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "1024×768",
+      "sales": {
+        "orders": 3,
+        "placedMinor": 7350,
+        "settledMinor": 7350,
+        "currency": "USD"
+      }
+    },
+    {
+      "market": "belgique",
+      "viewport": "390×844",
+      "sales": {
+        "orders": 4,
+        "placedMinor": 8664,
+        "settledMinor": 8664,
+        "currency": "EUR"
+      }
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "390×844",
+      "sales": {
+        "orders": 3,
+        "placedMinor": 7350,
+        "settledMinor": 7350,
+        "currency": "USD"
+      }
+    },
+    {
+      "market": "belgique",
+      "viewport": "360×800",
+      "sales": {
+        "orders": 4,
+        "placedMinor": 8664,
+        "settledMinor": 8664,
+        "currency": "EUR"
+      }
+    },
+    {
+      "market": "etats-unis",
+      "viewport": "360×800",
+      "sales": {
+        "orders": 3,
+        "placedMinor": 7350,
+        "settledMinor": 7350,
+        "currency": "USD"
+      }
+    }
+  ],
+  "captures": [
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-1440-1-produit.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-1440-2-commande.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-1440-3-paiement.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-1440-4-confirmation.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-1024-1-produit.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-1024-2-commande.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-1024-3-paiement.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-1024-4-confirmation.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-390-1-produit.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-390-2-commande.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-390-3-paiement.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-390-3b-paiement-refuse.png",
+    "docs/livraisons/G2/preuves/ui/boutique-belgique-390-4-confirmation.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-360-1-produit.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-360-2-commande.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-360-3-paiement.png",
+    "docs/livraisons/G2/preuves/ui/boutique-etats-unis-360-4-confirmation.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-belgique-1440.png",
+    "docs/livraisons/G2/preuves/ui/admin-tunnel-belgique-1440.png",
+    "docs/livraisons/G2/preuves/ui/admin-paiements-belgique-1440.png",
+    "docs/livraisons/G2/preuves/ui/admin-publication-belgique-1440.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-etats-unis-1440.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-belgique-1024.png",
+    "docs/livraisons/G2/preuves/ui/admin-tunnel-belgique-1024.png",
+    "docs/livraisons/G2/preuves/ui/admin-paiements-belgique-1024.png",
+    "docs/livraisons/G2/preuves/ui/admin-publication-belgique-1024.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-etats-unis-1024.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-belgique-390.png",
+    "docs/livraisons/G2/preuves/ui/admin-tunnel-belgique-390.png",
+    "docs/livraisons/G2/preuves/ui/admin-paiements-belgique-390.png",
+    "docs/livraisons/G2/preuves/ui/admin-publication-belgique-390.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-etats-unis-390.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-belgique-360.png",
+    "docs/livraisons/G2/preuves/ui/admin-tunnel-belgique-360.png",
+    "docs/livraisons/G2/preuves/ui/admin-paiements-belgique-360.png",
+    "docs/livraisons/G2/preuves/ui/admin-publication-belgique-360.png",
+    "docs/livraisons/G2/preuves/ui/admin-ventes-etats-unis-360.png"
+  ],
+  "overflow": [
+    {
+      "capture": "boutique-belgique-1440-1-produit",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-1440-2-commande",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-1440-3-paiement",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-1440-4-confirmation",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-1024-1-produit",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-1024-2-commande",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-1024-3-paiement",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-1024-4-confirmation",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-390-1-produit",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-390-2-commande",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-390-3-paiement",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-390-3b-paiement-refuse",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-belgique-390-4-confirmation",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-360-1-produit",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-360-2-commande",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-360-3-paiement",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "boutique-etats-unis-360-4-confirmation",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-belgique-1440",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-tunnel-belgique-1440",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-paiements-belgique-1440",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-publication-belgique-1440",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-etats-unis-1440",
+      "width": 1440,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-belgique-1024",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-tunnel-belgique-1024",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-paiements-belgique-1024",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-publication-belgique-1024",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-etats-unis-1024",
+      "width": 1024,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-belgique-390",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-tunnel-belgique-390",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-paiements-belgique-390",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-publication-belgique-390",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-etats-unis-390",
+      "width": 390,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-belgique-360",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-tunnel-belgique-360",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-paiements-belgique-360",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-publication-belgique-360",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    },
+    {
+      "capture": "admin-ventes-etats-unis-360",
+      "width": 360,
+      "horizontalOverflowPx": 0
+    }
+  ],
+  "errors": [],
+  "portsFreed": true,
+  "finishedAt": "2026-11-29T23:09:13.756Z",
+  "note": "Validation UI en attente dans Responsively App : ces captures Chromium ne la remplacent pas."
+}

@@ -1,0 +1,23 @@
+API 4103, PostgreSQL 5543, Dashboard 5103, données .data/v2-s22-c/tests-Al5KJM
+ok - Collecte absente : tirets et « Collecte absente », aucun zéro, ventes et tunnel
+ok - Phase 1 : chiffres du jeu de calcul pour be/EUR et us/USD, tunnel et taux 4/5
+ok - États incohérence et période incomplète visibles, fixtures signalées
+ok - État final : chiffres du jeu de calcul pour chaque marché et devise, ventes et tunnel
+ok - Quatre dimensions sans débordement horizontal
+ok - Chaque chiffre renvoie à sa définition versionnée et datée
+ok - Canal transversal : EUR et USD en deux cartes, jamais additionnés ; filtre de devise
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+locator.getAttribute: Timeout 30000ms exceeded.
+Call log:
+  - waiting for locator('.msr-currency[data-currency="EUR"] .msr-figure[data-metric="sales.orders_placed"]').locator('.msr-value').first()
+
+    at value (<worktree>/infra/tests/s22/verify-ui.mjs:97:74)
+    at expectSales (<worktree>/infra/tests/s22/verify-ui.mjs:101:24)
+    at <worktree>/infra/tests/s22/verify-ui.mjs:221:9 {
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.0

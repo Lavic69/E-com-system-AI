@@ -1,0 +1,12 @@
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/index-B0i5GX00.js                                                       92.46 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/uk-zYY-1WZh.js                                                         100.11 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/ru-Bg7tc0G-.js                                                         100.47 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/bg-BVIi9T3C.js                                                         104.54 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/ne-B9bbn2bO.js                                                         129.14 kB
+<worktree>/apps/dashboard/dist/v0-s00-a/assets/index-oTatZuw2.js                                                    2,835.88 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 11.79s

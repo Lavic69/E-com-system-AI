@@ -1,0 +1,29 @@
+✔ clé de cache : chaque dimension S02 la change, sans ambiguïté entre champs voisins (0.77425ms)
+✔ cache : un rendu n’est rendu qu’à sa partition ; publication et retour arrière invalident le marché concerné (0.125375ms)
+✔ deux marchés, deux langues, deux versions : aucun rendu, prix ni version d’un autre contexte depuis le cache (86.332208ms)
+✔ le même contrôle échoue dès que la clé mélange des partitions (130.952916ms)
+✔ boutique publiée : routes de l’artefact seulement, prix lus au catalogue, aucune réponse privée (5.421166ms)
+✔ artefact : empreinte vérifiée avant tout rendu, route inconnue sans rendu (0.222417ms)
+✔ code de thème : seule une sortie inerte conforme est rendue, textes échappés, aucun code exécuté (0.845583ms)
+✔ identité de thème stable et rattachée aux fichiers de rendu (2.031583ms)
+✔ prix et stock viennent du produit lu, le texte est échappé (10.736ms)
+✔ référence supprimée : avertissement, aucun prix (0.362791ms)
+✔ produit non vendable sur ce marché : état distinct de la suppression (0.204583ms)
+✔ révision changée : aucun contenu rendu (0.140125ms)
+✔ bail expiré : rendu exact accompagné de son état (0.176125ms)
+✔ schéma de contenu inconnu : refus de rendu (0.090083ms)
+✔ formats monétaires par langue et devise (0.266791ms)
+✔ le lien seul ne rend rien : nonce gardé par le navigateur, défi envoyé à l’API, refus sans liaison (44.500125ms)
+✔ cadre : navigation, réglages du thème et logo lus de leurs propres versions (0.791084ms)
+✔ réglage inconnu du thème : présentation par défaut et avertissement (0.189375ms)
+✔ article : traduction de la langue demandée, couverture, média non traduit signalé, prix lus au catalogue (0.271708ms)
+✔ article sans traduction dans la langue demandée : aucun texte d’une autre langue (0.120292ms)
+✔ aucun achat simulé : le bloc produit annonce l’achat désactivé, sans panier ni commande (0.155791ms)
+ℹ tests 21
+ℹ suites 0
+ℹ pass 21
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 362.349292

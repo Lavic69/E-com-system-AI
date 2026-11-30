@@ -125,7 +125,7 @@ Le [paquet de contrats](../../packages/contracts/README.md) décrit le prérequi
 - `FoundationPlugin` déclare la permission serveur `ReadPlatformFoundation`, le resolver et le chemin de l'extension Dashboard.
 - `apps/dashboard/src/extensions/foundation.tsx` utilise les exports publics de Vendure. La navigation masque l'entrée selon les droits ; le resolver protège réellement la lecture.
 - Le worker utilise la file SQL de Vendure. Le planificateur périodique n'est pas encore configuré ; Vendure émet un avertissement explicite. La reprise après crash d'une tâche reste à traiter dans les lots concernés.
-- `apps/storefront/` réserve le futur site Next.js. Il n'existe pas encore de checkout.
+- `apps/storefront/` est le site de vente local (serveur Node sans dépendance). Depuis G2, `npm run dev` le démarre sur le port « site » de la session.
 
 L'alignement de React Query évite deux contextes de requête entre Vendure et l'extension. `react-hook-form` est fixé à 7.71.0, version compatible avec les types de Vendure 3.8.0 vérifiés ici. Le contrôle TypeScript reste strict.
 
@@ -134,3 +134,23 @@ La configuration suit le [guide officiel Dashboard de Vendure 3.8.0](https://git
 ## G1
 
 `npm run test:all` vérifie le socle et les trois modules, puis le parcours commun G1. `npm run demo:g1` ouvre la base de démonstration issue du dernier `test:g1`. Pour une base vide, `npm run dev -- --mission=G1 --session=A`. Les identifiants et la base restent dans `.data/`. Le `shopId` est conservé par sauvegarde/restauration même si le nom de la base change.
+
+## G2
+
+`apps/commerce/src/vendure-config.ts` compose G1, puis le checkout (S20), la publication (S21) et la mesure (S22). `g1-config.ts` garde la composition G1 pour les recettes des lots et l'essai de montée de version. Les missions `S20`, `S21`, `S22` et `G2` préparent des sessions `v2-…` ; une session créée depuis G2 porte deux secrets de plus (aperçus du storefront, webhooks du simulateur de paiement).
+
+`npm run dev -- --mission=G2 --session=A` démarre PostgreSQL, l'API, le worker, le storefront (`http://127.0.0.1:3101/`) et l'administration. La boutique publiée d'un marché est servie sous `/<marché>/<langue>` ; elle propose l'achat et envoie ses étapes de navigation à la mesure.
+
+Aucun fournisseur réel n'est raccordé. Deux simulateurs locaux, lancés par les recettes, sont déclarés à l'API par son environnement ; sans eux, le paiement est refusé et la commande est confirmée sans message.
+
+| Variable | Rôle |
+|---|---|
+| `ECOM_PAYMENT_SIMULATOR_URL` | Simulateur de paiement (`infra/tests/s20/provider.mjs`), sur `127.0.0.1` seulement. Le secret de signature des webhooks est `paymentWebhookSecret` dans le fichier de session |
+| `ECOM_LOCAL_MAIL_URL` | Récepteur email local (`infra/tests/s12/receiver.mjs`), sur `127.0.0.1` seulement |
+
+```sh
+npm run test:g2     # parcours commun : montée de version G1, achat sur deux marchés, redémarrages, retour arrière
+npm run demo:g2     # rouvre la base vérifiée sur les ports de la session A, simulateurs compris
+```
+
+`test:g2` travaille sur des ports libres sous `.data/g2-verify-*` et laisse une copie froide de sa base pour `demo:g2`, qui la restaure dans `.data/v2-g2-a/` au premier lancement. La recette navigateur `infra/tests/g2/browser.mjs` demande un Playwright déjà installé (`PLAYWRIGHT_MODULE`), hors des dépendances du dépôt.

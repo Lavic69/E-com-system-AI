@@ -1,0 +1,128 @@
+{
+  "browser": "Chromium isolé (Playwright), distinct de Responsively",
+  "checks": [
+    {
+      "name": "Collecte absente : tirets et « Collecte absente », aucun zéro, ventes et tunnel"
+    },
+    {
+      "name": "Phase 1 : chiffres du jeu de calcul pour be/EUR et us/USD, tunnel et taux 4/5",
+      "detail": {
+        "be": {
+          "currency": "EUR",
+          "ordersPlaced": 4,
+          "placedMinor": 11030,
+          "settledMinor": 4870,
+          "authorizedPendingMinor": 1790,
+          "ordersSettled": 2
+        },
+        "us": {
+          "currency": "USD",
+          "ordersPlaced": 2,
+          "placedMinor": 7360,
+          "settledMinor": 7360,
+          "authorizedPendingMinor": 0,
+          "ordersSettled": 2
+        }
+      }
+    },
+    {
+      "name": "États incohérence et période incomplète visibles, fixtures signalées"
+    },
+    {
+      "name": "État final : chiffres du jeu de calcul pour chaque marché et devise, ventes et tunnel",
+      "detail": {
+        "be": {
+          "currency": "EUR",
+          "ordersPlaced": 5,
+          "placedMinor": 12820,
+          "settledMinor": 12820,
+          "authorizedPendingMinor": 0,
+          "ordersSettled": 5
+        },
+        "us": {
+          "currency": "USD",
+          "ordersPlaced": 2,
+          "placedMinor": 7360,
+          "settledMinor": 7360,
+          "authorizedPendingMinor": 0,
+          "ordersSettled": 2
+        }
+      }
+    },
+    {
+      "name": "Quatre dimensions sans débordement horizontal",
+      "detail": [
+        "1440×900",
+        "1024×768",
+        "390×844",
+        "360×800"
+      ]
+    },
+    {
+      "name": "Chaque chiffre renvoie à sa définition versionnée et datée"
+    },
+    {
+      "name": "Canal transversal : EUR et USD en deux cartes, jamais additionnés ; filtre de devise"
+    },
+    {
+      "name": "Filtre USD choisi sur us puis passage à be (direct ou via le tunnel) : cartes EUR du jeu visibles, filtre sans devise"
+    },
+    {
+      "name": "Zéro observé : période close couverte, distinct de la collecte absente"
+    },
+    {
+      "name": "Retard : dernière collecte datée et état « Retard » sur les deux sources"
+    },
+    {
+      "name": "Calcul en cours : état visible, aucun chiffre affiché"
+    },
+    {
+      "name": "Calcul échoué : refus INVALID_PERIOD du serveur et panne réseau, reprise après relance"
+    },
+    {
+      "name": "Membre sans ReadMeasurement : réponse FORBIDDEN du serveur affichée, entrée de menu masquée"
+    },
+    {
+      "name": "Lecteur ReadMeasurement : accès aux vues"
+    }
+  ],
+  "captures": [
+    "docs/livraisons/S22/preuves/ui/etat-absent-ventes-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-absent-tunnel-1440.png",
+    "docs/livraisons/S22/preuves/ui/phase1-ventes-be-1440.png",
+    "docs/livraisons/S22/preuves/ui/phase1-ventes-us-1440.png",
+    "docs/livraisons/S22/preuves/ui/phase1-tunnel-be-1440.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-1440.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-1440-page.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-1024.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-1024-page.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-390.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-390-page.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-360.png",
+    "docs/livraisons/S22/preuves/ui/final-sales-be-360-page.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-1440.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-1440-page.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-1024.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-1024-page.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-390.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-390-page.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-360.png",
+    "docs/livraisons/S22/preuves/ui/final-funnel-be-360-page.png",
+    "docs/livraisons/S22/preuves/ui/definition-encaissements-1440.png",
+    "docs/livraisons/S22/preuves/ui/transversal-deux-devises-1440.png",
+    "docs/livraisons/S22/preuves/ui/filtre-usd-vers-be-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-zero-observe-ventes-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-zero-observe-tunnel-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-retard-tunnel-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-retard-ventes-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-calcul-en-cours-1440.png",
+    "docs/livraisons/S22/preuves/ui/etat-calcul-echoue-1440.png",
+    "docs/livraisons/S22/preuves/ui/final-tunnel-be-360-sources.png",
+    "docs/livraisons/S22/preuves/ui/refus-serveur-ventes-1440.png",
+    "docs/livraisons/S22/preuves/ui/refus-serveur-tunnel-1440.png"
+  ],
+  "errors": [],
+  "acknowledgedAtFinal": [
+    "nav_capped"
+  ]
+}

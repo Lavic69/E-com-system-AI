@@ -1,0 +1,190 @@
+$ npm run test:all
+Code de sortie : 0. Durée : 332 s. 30 novembre 2026, tête 67a5400 de feat/integration/g2, Node v24.14.0, PostgreSQL embarqué, Vendure 3.8.0.
+Lignes de résultat extraites de la sortie (la sortie brute contient des chemins locaux) :
+
+> e-com-system-ai@0.0.0 test:all
+> e-com-system-ai@0.0.0 typecheck
+> e-com-system-ai@0.0.0 test
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+✓ Migration sur PostgreSQL vide et second passage sans modification
+✓ API authentifiée et worker démarrent sur la configuration applicative
+✓ Lecture du socle refusée sans authentification
+✓ Requête sans précontrôle CSRF refusée
+✓ Compte catalogue refusé sur la permission propre au socle
+✓ Permission du socle accordée sans ouvrir le catalogue
+✓ Donnée de démonstration créée puis relue par API
+✓ Deux sessions actives ont des bases, comptes et médias indépendants
+✓ Sauvegarde refusée lorsque PostgreSQL est encore actif
+✓ Arrêt propre de nos API, worker et instances PostgreSQL
+✓ Sauvegarde physique à froid et restauration dans une destination vide
+✓ Relecture API après restauration : données, migration et permissions conservées
+✓ Arrêt demandé par SIGTERM répété : code attendu, ports libérés et verrou retiré
+✓ Arrêt demandé par SIGINT répété : code attendu, ports libérés et verrou retiré
+✓ Arrêt inattendu de l’API réelle : code attendu, ports libérés et verrou retiré
+✓ Arrêt inattendu du processus PostgreSQL réel : code attendu, ports libérés et verrou retiré
+Rapport : docs/livraisons/S00/preuves/integration.json, copié dans docs/livraisons/G2/preuves/socle/ (passed).
+> e-com-system-ai@0.0.0 test:contracts
+81/81 contrôles documentaires réussis ; 29 exemples et 38 contre-exemples.
+> e-com-system-ai@0.0.0 test:s10
+✓ Migration S00 puis candidate S10 sur PostgreSQL vide
+✓ Deux marchés, trois emplacements et membres natifs avec rôles distincts
+✓ Aperçu sans écriture, prix entier et erreurs par ligne
+✓ Import partiel : une ligne valide créée, ligne invalide ignorée
+✓ Lecture visiteur : produit, variante et prix du marché Belgique
+✓ Relance du même fichier et conflit si une clé change de contenu
+✓ Aperçu invalidé par changement de fichier, marché ou emplacement
+✓ Concurrence : deux requêtes avec la même clé ne créent qu’un produit
+✓ SKU concurrent avec deux clés différentes : un seul produit
+✓ Arrêt brutal en milieu d’import : reprise des seules lignes non validées
+✓ Rollback après création du produit si la variante échoue, puis reprise
+✓ Bornes et CSV malformé refusés, clés/SKU répétés signalés
+✓ API directe refusée aux anonymes et au rôle lecture seule
+✓ Permission native CreateProduct seule autorise l’import
+✓ Aucune lecture ni mutation du catalogue Belgique depuis États-Unis
+✓ Même produit affecté à deux marchés : EUR 1290 et USD 1590
+✓ Modification native du produit et stocks sur deux emplacements
+✓ Options et variantes natives, combinaison invalide refusée
+✓ Média natif chargé puis relié au produit et visible en Shop API
+✓ Attributs/facettes, collection et sélection native de ses variantes
+✓ Modification native en masse : deux produits désactivés puis réactivés
+✓ Client et compte natifs, groupe et préférences sans consentement implicite
+✓ Redémarrage réel : migrations rejouables, produit, préférences et reçus persistants
+Rapport S10 : passed, 23/23 contrôles.
+> e-com-system-ai@0.0.0 test:s11
+✓ Migration depuis G0 peuplé, produit conservé, sans synchronisation automatique
+✓ Création et relecture d’une page brouillon
+✓ Validation serveur stricte : champs inconnus, prix, blocs répétés, langue et adresse
+✓ Acquisitions concurrentes par deux membres : un seul détenteur
+✓ Réservation requise et non transférable à un autre membre
+✓ Deux sauvegardes simultanées : une version créée, un conflit de révision
+✓ Immutabilité imposée en base pour une version validée et son parent
+✓ Renouvellement : jeton croissant et ancien jeton refusé
+✓ Sélection pour publication : version validée, révision atomique et droits propres
+✓ Expiration, reprise par un autre membre et refus de l’ancien détenteur
+✓ Références catalogue réelles, produit absent et données commerciales interdites
+✓ Lecture seule et anonyme : toutes les mutations refusées, mutation native également
+✓ Image importée via Vendure, référence persistée et aperçu servi
+✓ Canaux distincts : lecture, écriture et références hors canal refusées
+✓ Protection d’expérience de recette : lecture permise, écriture et sélection bloquées après expiration
+✓ Produit supprimé : aperçu explicite et sélection refusée sans changer l’historique
+✓ Registre de protection indisponible : transaction refusée sans version supplémentaire
+✓ Journal durable des acquisitions, renouvellement et libérations
+✓ Redémarrage API et PostgreSQL : versions, sélection et jetons conservés, migration idempotente
+> e-com-system-ai@0.0.0 test:s12
+✔ S12 : API réelle, PostgreSQL, concurrence et redémarrages
+ℹ tests 17
+ℹ pass 17
+ℹ fail 0
+> e-com-system-ai@0.0.0 test:g1
+✓ G0 rempli avec marchés, prix, stocks, rôle et média avant sauvegarde
+✓ Copie froide G0 puis migrations ordonnées (G1, puis V2) et conservation des données
+✓ Import S10 réel, reprise sans doublon et lecture Shop API
+✓ Page S11 avec produit S10, action S12 appliquée dans la même transaction
+✓ Réexécution concurrente : une seule version et un seul événement de réussite
+✓ SC04 : modification native après approbation, refus sans nouvelle version
+✓ Bail renouvelé ou expiré : ancien jeton refusé par le vrai service S11
+✓ Référence produit absente : refus conservé et aucune version créée
+✓ Rollback après écriture S11 : version, action et sortie durable annulées ensemble
+✓ Arrêt brutal API avant commit : aucune version partielle, reprise unique après redémarrage
+✓ Deux marchés : prix distincts, page US et absence de fuite de page ou action
+✓ Droits relus avant effet, lecteur refusé, agents et cibles commerciales non activés
+✓ Worker arrêté : action approuvée et événement commités survivent au redémarrage complet
+✓ Aucune table de simulation S11/S12 dans la configuration intégrée
+✓ Restauration G1 dans une base renommée : identité boutique, dossiers et événements conservés
+G1 : passed, 15/15
+> e-com-system-ai@0.0.0 test:s20
+✔ S20a : devis, réservation durable et expiration
+✔ S20b : paiement de test, idempotence et confirmation
+ℹ tests 33
+ℹ pass 33
+ℹ fail 0
+> e-com-system-ai@0.0.0 test:s21
+✓ Démarrage : PostgreSQL, API G1 + publication, deux marchés S10 et produits importés
+✓ Identité du thème : stable, exposée par la santé et chaque réponse
+✓ Page S11 Belgique avec produit S10 : rendu privé avec prix et stock lus au catalogue
+✓ Page S11 États-Unis : même produit, prix USD et langue du marché
+✓ Prix et stock changés au catalogue : rendu suivant à jour, contenu inchangé
+✓ Accès sans droits refusé : anonyme, lien falsifié, expiré ou d’un autre secret
+✓ URL complète du lien sans session marchand : refusée sans contenu, code intercepté inutilisable
+✓ Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent
+✓ Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée
+✓ Bail expiré : rendu exact avec état explicite, écriture refusée par S11
+✓ Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché
+✓ API commerce injoignable : état lisible, aucun prix
+✓ S21b — langues du canal Belgique : fr et en, pages S11 dans chaque langue
+✓ S21b — média, article, navigation et réglages du thème créés puis modifiés, avec leur historique
+✓ S21b — rendu privé en fr et en : navigation, thème, logo et article, chacun depuis sa version
+✓ S21b — deux éditeurs sur la même navigation : le second reçoit un conflit, rien n’est écrasé
+✓ S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture
+✓ S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié
+S21 : passed, 18/18
+✓ Démarrage : PostgreSQL, API G1 + publication, storefront, deux marchés, un produit vendu en EUR et en USD
+✓ Contenu préparé : pages sélectionnées, navigation, thème, article et média validés ; rien n’est public
+✓ Refus sans permission : un éditeur sans PublishSite ne réserve, ne construit, ne publie et ne revient en arrière sur rien
+✓ Bail de publication : requis, exclusif, et un bail expiré ou remplacé ne publie plus
+✓ Première publication : pointeur basculé, preuve et contrat enregistrés, événement durable unique, boutique servie
+✓ Aperçu rendu du candidat et comparaison avant/après : privé, lié à la session, jamais servi au public
+✓ Cache, deux marchés et deux versions réellement rendus ; retour arrière sans effet sur commandes, paiements ni historique du contenu
+✓ Le même contrôle, sur l’API réelle, échoue dès que la clé de cache mélange des partitions
+✓ Échec de construction provoqué : le pointeur publié reste sur l’artefact précédent
+✓ Conflit de version : sélection changée après la construction, révision du pointeur dépassée, publications simultanées
+✓ Point de protection S51 (SIMULATION de recette) : une page protégée bloque la publication et le retour arrière
+✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
+✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
+S21c : passed, 13/13
+✓ Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts
+✓ Demande → proposition versionnée et diff ; la page n’est pas modifiée
+✓ Approbation liée au contenu exact : empreinte fausse, proposition remplacée, proposition figée en base
+✓ Approbation → action S12 → nouvelle version, visible dans le rendu privé, avec sa trace
+✓ Approbation rejouée et approbations simultanées : une seule action, une seule version
+✓ Page modifiée par un autre éditeur après la proposition : application refusée, rien n’est écrasé
+✓ Droits : refus serveur sans permission, hors canal et anonyme ; rien n’est écrit
+✓ Demande non comprise : rien n’est enregistré ; demande partielle : la partie ignorée est affichée
+✓ Interruption après l’approbation, avant l’exécution S12 : reprise, une seule version
+✓ Interruption dans la transaction S12, version S11 écrite non validée : annulée, reprise, une seule version
+✓ Interruption après l’exécution S12 : version présente une fois, la reprise ne la recrée pas
+✓ Approuvée puis page modifiée avant l’exécution (bail expiré, autre éditeur) : action bloquée, rien n’est écrasé
+✓ Fournisseur payant : détecté et refusé avant tout appel
+✓ Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible
+S21d : passed, 14/14
+✓ Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent
+✓ Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus
+✓ Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)
+✓ Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas
+✓ Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe
+✓ Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt
+✓ Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé
+✓ Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés
+✓ RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème
+✓ Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte
+✓ Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé
+✓ Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable
+✓ Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée
+✓ Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable
+✓ Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit
+✓ Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication
+S21e : passed, 16/16
+> e-com-system-ai@0.0.0 test:s22
+✔ S22 : collecte, projections et rapprochement sur Vendure et PostgreSQL réels
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+> e-com-system-ai@0.0.0 test:storefront
+ℹ tests 24
+ℹ pass 24
+ℹ fail 0
+> e-com-system-ai@0.0.0 test:g2
+✓ Base G1 : cinq migrations, produit importé, page versionnée et action S12 appliquée
+✓ Montée de version sur une copie froide de la base G1 : douze migrations ordonnées, schéma exact, produit, page et action conservés
+✓ Régressions G1 sur la base migrée : action rejouée sans second effet, aperçu de contenu, journal remis par le worker G2
+✓ Marchés vendeurs : pays, zones, taxes, livraison, moyen de paiement du prestataire, stock et rôle de gestion par marché
+✓ Publication locale des deux marchés : la page G1 et son produit deviennent une boutique où l’on peut acheter
+✓ Refus avant tout achat : pays hors marché, paiement refusé puis repris, sans commande ni mesure de vente
+✓ Belgique : la commande et son paiement apparaissent dans l’administration, les mesures la comptent une fois, un seul message
+✓ États-Unis : le même parcours en dollars, sans mélange de devises, de panier ni de cache avec la Belgique
+✓ Redémarrage de PostgreSQL, de l’API et du worker au milieu du parcours, puis arrêt brutal pendant un paiement en attente : aucun doublon
+✓ Retour arrière de publication après les achats : commandes, paiements, stocks, messages et mesures inchangés
+✓ Bilan : chaque vente a une commande, un paiement, un événement et un message ; le stock égale les retenues ; aucune simulation dans la configuration
+G2 : passed, 11/11

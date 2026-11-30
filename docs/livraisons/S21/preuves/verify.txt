@@ -1,0 +1,65 @@
+✓ Démarrage : PostgreSQL, API G1 + publication, deux marchés S10 et produits importés
+✓ Identité du thème : stable, exposée par la santé et chaque réponse
+✓ Page S11 Belgique avec produit S10 : rendu privé avec prix et stock lus au catalogue
+✓ Page S11 États-Unis : même produit, prix USD et langue du marché
+✓ Prix et stock changés au catalogue : rendu suivant à jour, contenu inchangé
+✓ Accès sans droits refusé : anonyme, lien falsifié, expiré ou d’un autre secret
+✓ URL complète du lien sans session marchand : refusée sans contenu, code intercepté inutilisable
+✓ Droits relus à chaque rendu : rôle retiré, autre canal et lecteur sans ReadContent
+✓ Conflit de version : aperçu périmé sans contenu, préparation sur révision ancienne refusée
+✓ Bail expiré : rendu exact avec état explicite, écriture refusée par S11
+✓ Référence supprimée ou désactivée : avertissement lisible, aucun prix affiché
+✓ API commerce injoignable : état lisible, aucun prix
+✓ S21b — langues du canal Belgique : fr et en, pages S11 dans chaque langue
+✓ S21b — média, article, navigation et réglages du thème créés puis modifiés, avec leur historique
+✓ S21b — rendu privé en fr et en : navigation, thème, logo et article, chacun depuis sa version
+✓ S21b — deux éditeurs sur la même navigation : le second reçoit un conflit, rien n’est écrasé
+✓ S21b — lien cassé et traduction manquante signalés avant enregistrement, refusés à l’écriture
+✓ S21b — droits, canal et accès public : rien hors de l’administration et de l’aperçu lié
+S21 : passed, 18/18
+✓ Démarrage : PostgreSQL, API G1 + publication, storefront, deux marchés, un produit vendu en EUR et en USD
+✓ Contenu préparé : pages sélectionnées, navigation, thème, article et média validés ; rien n’est public
+✓ Refus sans permission : un éditeur sans PublishSite ne réserve, ne construit, ne publie et ne revient en arrière sur rien
+✓ Bail de publication : requis, exclusif, et un bail expiré ou remplacé ne publie plus
+✓ Première publication : pointeur basculé, preuve et contrat enregistrés, événement durable unique, boutique servie
+✓ Aperçu rendu du candidat et comparaison avant/après : privé, lié à la session, jamais servi au public
+✓ Cache, deux marchés et deux versions réellement rendus ; retour arrière sans effet sur commandes, paiements ni historique du contenu
+✓ Le même contrôle, sur l’API réelle, échoue dès que la clé de cache mélange des partitions
+✓ Échec de construction provoqué : le pointeur publié reste sur l’artefact précédent
+✓ Conflit de version : sélection changée après la construction, révision du pointeur dépassée, publications simultanées
+✓ Point de protection S51 (SIMULATION de recette) : une page protégée bloque la publication et le retour arrière
+✓ Interruption avant la bascule (SIGKILL) : après redémarrage, pointeur inchangé sur un artefact complet, aucun événement
+✓ Interruption après la bascule (SIGKILL) : après redémarrage, pointeur sur le nouvel artefact complet, événement présent une seule fois
+S21c : passed, 13/13
+✓ Démarrage : PostgreSQL, API G1 + publication (fournisseur simulé), storefront, membres aux droits distincts
+✓ Demande → proposition versionnée et diff ; la page n’est pas modifiée
+✓ Approbation liée au contenu exact : empreinte fausse, proposition remplacée, proposition figée en base
+✓ Approbation → action S12 → nouvelle version, visible dans le rendu privé, avec sa trace
+✓ Approbation rejouée et approbations simultanées : une seule action, une seule version
+✓ Page modifiée par un autre éditeur après la proposition : application refusée, rien n’est écrasé
+✓ Droits : refus serveur sans permission, hors canal et anonyme ; rien n’est écrit
+✓ Demande non comprise : rien n’est enregistré ; demande partielle : la partie ignorée est affichée
+✓ Interruption après l’approbation, avant l’exécution S12 : reprise, une seule version
+✓ Interruption dans la transaction S12, version S11 écrite non validée : annulée, reprise, une seule version
+✓ Interruption après l’exécution S12 : version présente une fois, la reprise ne la recrée pas
+✓ Approuvée puis page modifiée avant l’exécution (bail expiré, autre éditeur) : action bloquée, rien n’est écrasé
+✓ Fournisseur payant : détecté et refusé avant tout appel
+✓ Fournisseur absent : message clair avant tout appel ; consultation de l’historique toujours possible
+S21d : passed, 14/14
+✓ Démarrage : PostgreSQL de test, secrets factices, serveur témoin ; Deno épinglé présent
+✓ Contrôle positif : sans restriction, le même code lit les secrets, joint PostgreSQL et le réseau, écrit ailleurs, importe et lance un processus
+✓ Évasion : dans le bac à sable, chaque tentative échoue (secrets, PostgreSQL, fichiers, réseau, imports, lien symbolique, FFI, sous-processus)
+✓ Sonde d’activation : refus sans Deno, avec une autre version, ou si les restrictions ne tiennent pas
+✓ Limites : boucle sans fin, attente sans fin, mémoire, disque et multiplication de workers sont arrêtés ; un thème sobre passe
+✓ Capacité bornée : une construction à la fois, deux en attente, une place par canal ; le surplus est refusé aussitôt
+✓ Sortie inerte : tout ce qui n’est pas une feuille de style et un arbre de mise en page conformes est refusé
+✓ Application : code libre désactivé, sans réglage pour l’activer ; propositions versionnées et consultables ; construction, aperçu et approbation refusés
+✓ RECETTE SEULEMENT — constructeur branché par la configuration de test : sonde réussie, première publication sans code de thème
+✓ Recette — proposition versionnée et construction isolée : sources immuables, sortie identifiée par empreinte
+✓ Recette — code hostile soumis par l’API : arrêté ou refusé, jamais prévisualisable ni approuvable, aucun secret de la session dans ce qui est conservé
+✓ Recette — aperçu privé du code non approuvé : rendu réel, lié à la session, jamais public ni publiable
+✓ Recette — approbation liée au contenu exact : droit requis, empreintes comparées, décision conservée
+✓ Recette — publication S21c du code approuvé : même artefact que l’aperçu, boutique servie avec le thème, événement durable
+✓ Recette — retour arrière : la boutique revient au thème précédent, puis une deuxième version suit le même circuit
+✓ Application de nouveau sans constructeur : le code approuvé en recette n’est ni construit, ni prévisualisé, ni approuvé, ni publié ; le retirer rétablit la publication
+S21e : passed, 16/16

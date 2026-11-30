@@ -1,0 +1,484 @@
+{
+  "startedAt": "2026-11-29T23:06:59.731Z",
+  "node": "v24.14.0",
+  "vendure": "3.8.0",
+  "status": "passed",
+  "cases": [
+    {
+      "name": "Base G1 : cinq migrations, produit importé, page versionnée et action S12 appliquée",
+      "status": "passed",
+      "evidence": {
+        "migrations": [
+          "InitialSchema1792513149156",
+          "Operations1792513200000",
+          "CatalogueS101794309752560",
+          "ContentPages1794355200000",
+          "PlatformActionProjection1794390000000"
+        ],
+        "product": "G2-CARAFE",
+        "pageVersions": 2,
+        "action": "succeeded"
+      }
+    },
+    {
+      "name": "Montée de version sur une copie froide de la base G1 : douze migrations ordonnées, schéma exact, produit, page et action conservés",
+      "status": "passed",
+      "evidence": {
+        "migrations": [
+          "InitialSchema1792513149156",
+          "Operations1792513200000",
+          "CatalogueS101794309752560",
+          "ContentPages1794355200000",
+          "PlatformActionProjection1794390000000",
+          "CheckoutS201795978715265",
+          "MeasurementS221795979173000",
+          "CheckoutPaymentS201795980577919",
+          "SiteEntries1795982392540",
+          "SiteRelease1795986493729",
+          "PageEditProposals1795989252468",
+          "ThemeCode1795989360855"
+        ],
+        "pendingSchemaQueries": 0,
+        "preserved": [
+          "product",
+          "product_variant",
+          "product_variant_price",
+          "stock_level",
+          "asset",
+          "content_page",
+          "content_revision",
+          "s12_action",
+          "s12_operation",
+          "s12_outbox",
+          "administrator"
+        ]
+      }
+    },
+    {
+      "name": "Régressions G1 sur la base migrée : action rejouée sans second effet, aperçu de contenu, journal remis par le worker G2",
+      "status": "passed",
+      "evidence": {
+        "attemptCount": 1,
+        "projection": "succeeded",
+        "salesBeforeAnySale": "incomplete"
+      }
+    },
+    {
+      "name": "Marchés vendeurs : pays, zones, taxes, livraison, moyen de paiement du prestataire, stock et rôle de gestion par marché",
+      "status": "passed",
+      "evidence": {
+        "expectedTotals": {
+          "EUR": 2166,
+          "USD": 2450
+        }
+      }
+    },
+    {
+      "name": "Publication locale des deux marchés : la page G1 et son produit deviennent une boutique où l’on peut acheter",
+      "status": "passed",
+      "evidence": {
+        "publications": {
+          "belgique": "pub-2-1",
+          "etats-unis": "pub-3-1"
+        },
+        "published": [
+          "/belgique/fr/notre-table",
+          "/etats-unis/en/produits/import-g2-main"
+        ]
+      }
+    },
+    {
+      "name": "Refus avant tout achat : pays hors marché, paiement refusé puis repris, sans commande ni mesure de vente",
+      "status": "passed",
+      "evidence": {
+        "refused": [
+          "CHECKOUT_MARKET_MISMATCH",
+          "PAYMENT_DECLINED",
+          "origine étrangère 403"
+        ],
+        "released": "commande modifiée puis vidée : retenue libérée",
+        "order": "E3F7JYSXM5YGHWFM"
+      }
+    },
+    {
+      "name": "Belgique : la commande et son paiement apparaissent dans l’administration, les mesures la comptent une fois, un seul message",
+      "status": "passed",
+      "evidence": {
+        "order": "E3F7JYSXM5YGHWFM",
+        "state": "PaymentSettled",
+        "payment": {
+          "state": "Settled",
+          "amount": 2166,
+          "currency": "EUR"
+        },
+        "attempts": [
+          "settled",
+          "declined"
+        ],
+        "confirmation": {
+          "state": "sent",
+          "attempts": 1,
+          "evidenceRef": "local-mail:e1fdd968-ec17-4ce1-a585-99f1a2c09227"
+        },
+        "mailKey": "local:0224762c-beaf-4bd0-bed6-c5c5bb9d48a2:order-confirmation:1",
+        "sales": [
+          {
+            "day": "2026-11-29",
+            "currency": "EUR",
+            "ordersPlaced": 1,
+            "placedMinor": 2166,
+            "settledMinor": 2166,
+            "authorizedPendingMinor": 0,
+            "ordersSettled": 1,
+            "fixtureOrders": 0
+          }
+        ],
+        "funnel": {
+          "funnel.sessions": 1,
+          "funnel.product_views": 1,
+          "funnel.cart_adds": 1,
+          "funnel.checkout_starts": 1,
+          "sales.orders_placed": 1,
+          "sales.orders_settled": 1
+        },
+        "reconciliation": {
+          "matches": true,
+          "authority": [
+            {
+              "day": "2026-11-29",
+              "currency": "EUR",
+              "orders": 1,
+              "placedMinor": 2166,
+              "settledMinor": 2166
+            }
+          ]
+        },
+        "events": {
+          "checkout.confirmation.sent": 1,
+          "checkout.order.confirmed": 1,
+          "commerce.order.placed": 1,
+          "commerce.payment.observed": 1
+        }
+      }
+    },
+    {
+      "name": "États-Unis : le même parcours en dollars, sans mélange de devises, de panier ni de cache avec la Belgique",
+      "status": "passed",
+      "evidence": {
+        "order": "QB8ZGBBNSF7C1F58",
+        "payment": {
+          "amount": 2450,
+          "currency": "USD"
+        },
+        "sales": [
+          {
+            "day": "2026-11-29",
+            "currency": "USD",
+            "ordersPlaced": 1,
+            "placedMinor": 2450,
+            "settledMinor": 2450,
+            "authorizedPendingMinor": 0,
+            "ordersSettled": 1,
+            "fixtureOrders": 0
+          }
+        ],
+        "funnel": {
+          "funnel.sessions": 1,
+          "funnel.product_views": 1,
+          "funnel.cart_adds": 1,
+          "funnel.checkout_starts": 1,
+          "sales.orders_placed": 1,
+          "sales.orders_settled": 1
+        },
+        "cachePartitions": {
+          "be": {
+            "key": "9036a23fe39af359",
+            "price": "1561"
+          },
+          "us": {
+            "key": "d846eea71988bb80",
+            "price": "1701"
+          }
+        }
+      }
+    },
+    {
+      "name": "Redémarrage de PostgreSQL, de l’API et du worker au milieu du parcours, puis arrêt brutal pendant un paiement en attente : aucun doublon",
+      "status": "passed",
+      "evidence": {
+        "order": "UKKSG1UZYFZVD35T",
+        "webhooks": [
+          "applied",
+          "duplicate"
+        ],
+        "replayedEvents": 30,
+        "sales": [
+          {
+            "day": "2026-11-29",
+            "currency": "EUR",
+            "ordersPlaced": 2,
+            "placedMinor": 4332,
+            "settledMinor": 4332,
+            "authorizedPendingMinor": 0,
+            "ordersSettled": 2,
+            "fixtureOrders": 0
+          }
+        ],
+        "funnel": {
+          "funnel.sessions": 2,
+          "funnel.product_views": 2,
+          "funnel.cart_adds": 2,
+          "funnel.checkout_starts": 2,
+          "sales.orders_placed": 2,
+          "sales.orders_settled": 2
+        },
+        "payments": 3,
+        "confirmationMessages": 3
+      }
+    },
+    {
+      "name": "Retour arrière de publication après les achats : commandes, paiements, stocks, messages et mesures inchangés",
+      "status": "passed",
+      "evidence": {
+        "publication": {
+          "revision": 3,
+          "kind": "rollback",
+          "artifact": "1"
+        },
+        "unchanged": {
+          "order": "3 ligne(s) · md5 36f881d3be33c70f62b80aba4d4f2bff",
+          "order_line": "3 ligne(s) · md5 a8f7322aaccde814b1420d8ed4f30eb5",
+          "payment": "3 ligne(s) · md5 a2ef0c64f5db021dfb47a1c751ae774c",
+          "refund": "0 ligne(s) · md5 ",
+          "shipping_line": "4 ligne(s) · md5 9cfa7dbe12569a711c734a0fbade35d5",
+          "stock_level": "3 ligne(s) · md5 1615f33901ad3b59ea0ad9122322d913",
+          "stock_movement": "5 ligne(s) · md5 98eeac4c9f92f319a73199ac31bdb9f5",
+          "customer": "2 ligne(s) · md5 fc57468211cccbc863ebe1f9c9e1bc0f",
+          "address": "0 ligne(s) · md5 ",
+          "checkout_reservation": "4 ligne(s) · md5 2ba639ca0c7a64c134d68766bab5194f",
+          "checkout_payment_attempt": "4 ligne(s) · md5 9197632c8ef65b94531b1a2d7da103d2",
+          "checkout_notification": "3 ligne(s) · md5 69c40009a7676879afdc7cc56eccc255",
+          "s12_fixture_mail": "3 ligne(s) · md5 340e6b61419544c79afef5172ed5600d",
+          "s20_fixture_payment": "4 ligne(s) · md5 ef59805deacb0375d09156a953f22b0b",
+          "s22_order_fact": "3 ligne(s) · md5 d982f6014742c5354cfb64ea31af0a4a",
+          "s22_payment_fact": "3 ligne(s) · md5 f666d548a07eacb57e1687d68918cfc6",
+          "s22_nav_hit": "13 ligne(s) · md5 af6adf23784743404d10c5da8ff37e13",
+          "s22_funnel_unit": "12 ligne(s) · md5 50d0309c13d8affe7c95e931d5d33bf1",
+          "s22_anomaly": "0 ligne(s) · md5 ",
+          "content_page": "2 ligne(s) · md5 647f4946e4e2a2e9e3b0c10f6b86287a",
+          "content_revision": "5 ligne(s) · md5 11ac982d42080872ca33d997203885c4"
+        },
+        "sales": {
+          "be": [
+            {
+              "day": "2026-11-29",
+              "currency": "EUR",
+              "ordersPlaced": 2,
+              "placedMinor": 4332,
+              "settledMinor": 4332,
+              "authorizedPendingMinor": 0,
+              "ordersSettled": 2,
+              "fixtureOrders": 0
+            }
+          ],
+          "us": [
+            {
+              "day": "2026-11-29",
+              "currency": "USD",
+              "ordersPlaced": 1,
+              "placedMinor": 2450,
+              "settledMinor": 2450,
+              "authorizedPendingMinor": 0,
+              "ordersSettled": 1,
+              "fixtureOrders": 0
+            }
+          ]
+        },
+        "funnel": {
+          "be": {
+            "funnel.sessions": 2,
+            "funnel.product_views": 2,
+            "funnel.cart_adds": 2,
+            "funnel.checkout_starts": 2,
+            "sales.orders_placed": 2,
+            "sales.orders_settled": 2
+          },
+          "us": {
+            "funnel.sessions": 1,
+            "funnel.product_views": 1,
+            "funnel.cart_adds": 1,
+            "funnel.checkout_starts": 1,
+            "sales.orders_placed": 1,
+            "sales.orders_settled": 1
+          }
+        }
+      }
+    },
+    {
+      "name": "Bilan : chaque vente a une commande, un paiement, un événement et un message ; le stock égale les retenues ; aucune simulation dans la configuration",
+      "status": "passed",
+      "evidence": {
+        "orders": 3,
+        "payments": 3,
+        "confirmed": 3,
+        "placed": 3,
+        "observed": 3,
+        "notifications": 3,
+        "mails": 3,
+        "facts": 3,
+        "fixtures": 0,
+        "stock": [
+          {
+            "location": 2,
+            "allocated": 2
+          },
+          {
+            "location": 3,
+            "allocated": 0
+          },
+          {
+            "location": 4,
+            "allocated": 1
+          }
+        ],
+        "simulators": [
+          "s12_fixture_mail",
+          "s20_fixture_payment",
+          "s20_fixture_payment_call",
+          "s20_fixture_payment_event"
+        ]
+      }
+    }
+  ],
+  "migrations": [
+    "InitialSchema1792513149156",
+    "Operations1792513200000",
+    "CatalogueS101794309752560",
+    "ContentPages1794355200000",
+    "PlatformActionProjection1794390000000",
+    "CheckoutS201795978715265",
+    "MeasurementS221795979173000",
+    "CheckoutPaymentS201795980577919",
+    "SiteEntries1795982392540",
+    "SiteRelease1795986493729",
+    "PageEditProposals1795989252468",
+    "ThemeCode1795989360855"
+  ],
+  "servicesStopped": true,
+  "finishedAt": "2026-11-29T23:07:25.760Z",
+  "simulated": [
+    "prestataire de paiement (infra/tests/s20/provider.mjs)",
+    "transport email (infra/tests/s12/receiver.mjs)"
+  ],
+  "sourceSha256": {
+    "apps/commerce/src/foundation-config.ts": "44dc71be937d9eb7fd6ecdc4e351a929f77f5ffb2123bb5966bc692addec855c",
+    "apps/commerce/src/g1-config.ts": "fb9c52e77d091aecd30c996afb1c21474bfd0adb9a96f78faaeecffaaa234f58",
+    "apps/commerce/src/migrate.ts": "e6d1d8aa75f8ae6739d30c78deb60e718fda3dc867cbdc3a7c91a5494085d9af",
+    "apps/commerce/src/runtime.ts": "be7a03ada37ab104ebb17dcce02eccd97d3a28060cfa9bb4950a6606e265aa3d",
+    "apps/commerce/src/server.ts": "8cede3ab335a48fff520be3541842e40fe64f984cf643769761ad796e79537fc",
+    "apps/commerce/src/vendure-config.ts": "fe32632a8043e799bb8e08582e74828b26569916484acba4dfc17548f6946515",
+    "apps/commerce/src/worker.ts": "c165c806e21f4bf1a56f437c2c5040e8e0fe56d7d6f37880ce13c631be75aee7",
+    "apps/commerce/src/plugins/index.ts": "ad2ee25dec8d38d0c5befe90b1b45585d216518907d2a3989e0ee7b75e59c86c",
+    "apps/commerce/src/plugins/publication/artifact.ts": "91f40ce3f218359e674f15d88b6d20cc610e429eab06c70fa22faeb13fcaa458",
+    "apps/commerce/src/plugins/publication/edit-diff.ts": "d93d0b8721f573ab0323a4dec82168ce90e030b40bbea1bd413ed63e4d7110dd",
+    "apps/commerce/src/plugins/publication/edit-provider.ts": "9b577c3ba3c309cbe4ac7d73b1cce603ed98cfbba0899cb12b746fb26785750a",
+    "apps/commerce/src/plugins/publication/edit.entity.ts": "26f9b8155e890fba02e9b487e3f441fd8a5773af19851e29280ad1db079eab25",
+    "apps/commerce/src/plugins/publication/edit.service.ts": "89d3eca3cafb20edd302dfb24aa6e4fd8b3fc6bc2114fb79cc8c157172fda06b",
+    "apps/commerce/src/plugins/publication/preview-grant.ts": "439934b7895a9ff09a4b62105b89dc5ff9e2004879adbe6f43bbe04f27228c53",
+    "apps/commerce/src/plugins/publication/publication.plugin.ts": "f92dea9518a9416da3269aecf083f1356150a24d921b621d76a89d477d806d04",
+    "apps/commerce/src/plugins/publication/publication.service.ts": "6923bd67e78be164eb8139559c9c5e76b279fcb857452bc10d655e362666f88e",
+    "apps/commerce/src/plugins/publication/release.entity.ts": "2d298e23d4d1757c402618478d635980f43d1eaca5886e13bd68ce1d756e44b6",
+    "apps/commerce/src/plugins/publication/release.service.ts": "7fb769518d409ba4cfa980c6037b813907d2f5242579eb07d43f76ec5595c23a",
+    "apps/commerce/src/plugins/publication/site-document.ts": "8127d8364d79081254bc0cb9771514bdd103e9f356cc8bf41d5e92ad6ee1deaa",
+    "apps/commerce/src/plugins/publication/site.entity.ts": "06be1bffc585e787c54d9ce89ea05a943b54a0bb1e8dbb3bd2095ae9caf344b4",
+    "apps/commerce/src/plugins/publication/site.service.ts": "903b6379d56cd53fe691fd03607e15ffee98cbac22147d2de11d46a33375d7fc",
+    "apps/commerce/src/plugins/publication/theme-code/bundle.ts": "85c593db797dabb9e7524812667987a5ee6cf47955f26e39bbc1244f53dc10d6",
+    "apps/commerce/src/plugins/publication/theme-code/sandbox.ts": "432b6b3971ac888077836633f70d31a49ef640738602a003c8aa4af736ebea05",
+    "apps/commerce/src/plugins/publication/theme-code/theme-code.entity.ts": "297043cc92f010b742c9aaaf29e64f4be9293a7fbf8755e715c46dec8504c027",
+    "apps/commerce/src/plugins/publication/theme-code/theme-code.service.ts": "72d996d2aae84eab0f41e87cdaf07d3ce7761edc175c86c38b9954094f716bda",
+    "apps/commerce/src/plugins/publication/migrations/1795982392540-SiteEntries.ts": "d5e6b0cd365aae2b223a108520337a13f2e75ffc59c34b3abfe11c5e7b4dce76",
+    "apps/commerce/src/plugins/publication/migrations/1795986493729-SiteRelease.ts": "8185c265f19b5071e15aa874f61dc8b0d2ee44cfb5c7d53a93a1e4d4da3b685f",
+    "apps/commerce/src/plugins/publication/migrations/1795989252468-PageEditProposals.ts": "879c5f01245cd2585708290cbd19b9adce4d2c1801d7d999888bd48a38f7031a",
+    "apps/commerce/src/plugins/publication/migrations/1795989360855-ThemeCode.ts": "11c4beb5270813f69a12c2b2f11d1f002dda1b783d3ea7270b4812b07097422d",
+    "apps/commerce/src/plugins/platform/content-action.ts": "d125b58f28b636f432b447a33fab7599e0d9675fad391da2f75df77c93b3e7d6",
+    "apps/commerce/src/plugins/platform/platform.plugin.ts": "2621bddbd5ea751295638a148415c145b5caad5faab2e9dd42e6d8d6e844bb6c",
+    "apps/commerce/src/plugins/platform/sales-bridge.ts": "c11a7847dfa1445fea257c97483a8b1427fe4a72d730098edfa522b3ce61ae2e",
+    "apps/commerce/src/plugins/operations/authority.ts": "3977ee3ed887f758df6bf723d5c918ba9aef2a3882a97ed15895d6835497eca0",
+    "apps/commerce/src/plugins/operations/budget.ts": "0e37d20f9b5db002e0467b59a381149b17d8a1a19e378d3a54122b536c5d2491",
+    "apps/commerce/src/plugins/operations/canonical.ts": "36abd134a71f60551e93076e4931be1831ef4a05fe7167667b9c85bafc8755e2",
+    "apps/commerce/src/plugins/operations/contracts.ts": "329db48197e8f1a003253890bdb8a1945ddf63041546cf07d0b17eca7a134a1f",
+    "apps/commerce/src/plugins/operations/journal.ts": "e277c6ed7023347f293c5d956b04f52310c21f95625aa1d85fcbd246d00112a2",
+    "apps/commerce/src/plugins/operations/local-mail.ts": "62aca6abaa1d8a0130e8ff0a9d66b7ee38ae27e25d4d9cac0eb2b29782fba29d",
+    "apps/commerce/src/plugins/operations/operations.plugin.ts": "99315c477eb4ffa56084109fb2852b279e0a1e9521ce19c0840c2d9b8694273d",
+    "apps/commerce/src/plugins/operations/operations.service.ts": "1a9ebeb8c13d0ddab28265c14c20493b95c23f56706de1d64d08046db69f78c7",
+    "apps/commerce/src/plugins/operations/types.ts": "6cffc4a7e242a377d2ea118fadf680e82fb014c01dcb7e924d7432d969640741",
+    "apps/commerce/src/plugins/operations/migrations/1792513200000-Operations.ts": "2a39929102b21f6b3e3212eb4acd34264eed5d6e0c193be7331f0a907c65a3b5",
+    "apps/commerce/src/plugins/measurement/commerce.ts": "0a0339e080e8d4368a9eaf0fb1d4cfd16aa7a9c7b0eeecd46b7b535c3e1a8d78",
+    "apps/commerce/src/plugins/measurement/measurement.plugin.ts": "2ca64305c79b9ee5ddab1769a7729faad829e34c66d84e7b96e9b181fa99bca5",
+    "apps/commerce/src/plugins/measurement/measurement.service.ts": "a84865fbcfdfc5b2da3b4e2251fb1c0f76813bef3b7fc8db6d639b7c398bef50",
+    "apps/commerce/src/plugins/measurement/metrics.ts": "52c82b9733db67aff649b2bc7578f820f6c20fe9e88b75161418a2991eca285d",
+    "apps/commerce/src/plugins/measurement/navigation.ts": "9c5ed0587361c3bb63e6b18f09968fe7fe7787a095dde6c45205e982a5b4af95",
+    "apps/commerce/src/plugins/measurement/types.ts": "45ab2609d21b294943fd19f8694d16b34203a2aa5e6fe2c786e1a3e1e633595e",
+    "apps/commerce/src/plugins/measurement/migrations/1795979173000-MeasurementS22.ts": "c9b3ec846ba3ac28057dbed17b2400ec0df168f4a995b4bed35dae02547feb26",
+    "apps/commerce/src/plugins/foundation/foundation.plugin.ts": "67c91a4b1e010c84c16e9caf1f461227beab941148804c73381bfe615d2cd148",
+    "apps/commerce/src/plugins/content/content.entity.ts": "ea122e58d47ff2c50e069dc50a991544c3156731171ca348623824bc0e21861c",
+    "apps/commerce/src/plugins/content/content.plugin.ts": "de649f4c1d164b1394a0882460ad3cf61278c07daecf2217608a8ed88f9cbdac",
+    "apps/commerce/src/plugins/content/content.service.ts": "aa24475da762ed697166c6bcafea4fb950beebd1a6bbb81bc238a30b6eee407d",
+    "apps/commerce/src/plugins/content/document.ts": "b9be2237907c11710fed999f7e2c876c1bcc09f530ec5a97b85f3c6211da093b",
+    "apps/commerce/src/plugins/content/permissions.ts": "b37fbea074a6555cbb7af1aee06cf4ae74c75945992f30b612331de974e55270",
+    "apps/commerce/src/plugins/content/protection.ts": "f642c1be845dd4947b3f91212e6eaf9cc345159e476e440c1ba075dcc37d0919",
+    "apps/commerce/src/plugins/content/migrations/1794355200000-ContentPages.ts": "4f7dc3a9b34c3ab9a30a8715ff70827372c7f057e64538a19c7c443760a3c51b",
+    "apps/commerce/src/plugins/checkout/checkout-notification.entity.ts": "1fad83dddbe81971781ff12a8824592e49a7ccf5dbdcc02daee292530d6911f4",
+    "apps/commerce/src/plugins/checkout/checkout-reservation.entity.ts": "ac08ec50729f96eb43dcac10a6492ab2783ec48c1adedac6f3be20f8b62c0fe8",
+    "apps/commerce/src/plugins/checkout/checkout.plugin.ts": "cffa1388dac24cf25423072aa1f3ab626928c3eafde87aad38ad1b46d9d5bb84",
+    "apps/commerce/src/plugins/checkout/checkout.process.ts": "11978e744e8e2d73260996d2248f18beeda8a0caaf02bad17ffa7f07bea15779",
+    "apps/commerce/src/plugins/checkout/checkout.service.ts": "27fda0ec105035af53ed0471f3398b1c1d16f71036237e11249e5c6b18964e8d",
+    "apps/commerce/src/plugins/checkout/events.ts": "bcf1953c070f94c395ffcfd16bff4db54cdd6e20dc3e363f1f446e770411bd48",
+    "apps/commerce/src/plugins/checkout/payment-attempt.entity.ts": "1e6f984400cdc6c99bb031da5d6608f969ebe6eac26e0d7ff2c67126dada5ce1",
+    "apps/commerce/src/plugins/checkout/payment-provider.ts": "1527b9c1d884ea738088cb5ecf8f19cb641dba05059a85804ca5694f1cfa20df",
+    "apps/commerce/src/plugins/checkout/payment.service.ts": "6b73b1809a44aad86ff7a0715bbdda2f2c334c2104453770da17c0ad10e9937c",
+    "apps/commerce/src/plugins/checkout/quote.ts": "2623b85f6558316908d8bd65ce9fdb43ffee6781c902712a8f5872da8441f117",
+    "apps/commerce/src/plugins/checkout/migrations/1795978715265-CheckoutS20.ts": "2c793e8e7174d39693000336e7483dcce20094d1b6ac3e92a29fcaae47246a8d",
+    "apps/commerce/src/plugins/checkout/migrations/1795980577919-CheckoutPaymentS20.ts": "9be9f7288ff9709c389448e16ecb4e17b3f811a8d3764f3cd68ab010f4f1ad8e",
+    "apps/commerce/src/plugins/catalogue/catalogue-import.entity.ts": "3f10c54e8fd15956684fd682a39fa551fac285500edc95125b52336caf373448",
+    "apps/commerce/src/plugins/catalogue/catalogue-import.service.ts": "b7e828f6c8adb509f22c8f687e2255236132fd7eba2ee22c0a1ca924d9a94230",
+    "apps/commerce/src/plugins/catalogue/catalogue.plugin.ts": "c6c12125bc6fa32aae10560bf4b28f1d5471fc88f7cbf0240851f40b62d418ca",
+    "apps/commerce/src/plugins/catalogue/csv.ts": "28570875d63aa27a06ee529e7ec39f322e0738b1ee34d70801922e9b3623dd15",
+    "apps/commerce/src/plugins/catalogue/migrations/1794309752560-CatalogueS10.ts": "1ab145672a4d686a59fb488a87660adc61edf279a27644fe385c91201a1267d9",
+    "apps/commerce/src/migrations/1792513149156-InitialSchema.ts": "561502078a72690a40171281a9a65f839d947f38eabdc3c19e100d54e806a4ac",
+    "apps/commerce/src/migrations/1794390000000-PlatformActionProjection.ts": "f34b6c43a77887fe5ba02a5164e091b9fa093a853a34757816547308ee8b298e",
+    "apps/storefront/src/api.ts": "269bc8ee8abaefd0b48a0fced8419521844f9f96598d35950be11447be2b7b74",
+    "apps/storefront/src/cache.ts": "270cfb65c6f3122e406530dc47d61db02aaf1ae67fc07cd24c2e7ae34a16c640",
+    "apps/storefront/src/html.ts": "45843c8e4d5cf3f3f655c79d07e97ad210f54b9ae0b9b90ff604f9676baf0b63",
+    "apps/storefront/src/preview.ts": "dee7830a537df67e0a49bcdf62559f683474cad892c29cd019e6e126c30085fb",
+    "apps/storefront/src/published.ts": "37368428e91eae10a34a126b1e446f352c40099a5cdd0a43aede3dbe0391a178",
+    "apps/storefront/src/purchase.ts": "c1bbebeb868b338066fe39f76171bfc352d0d1c8c8fdb84b08971ccef98638a8",
+    "apps/storefront/src/server.ts": "12e379e2daf483eef5a387296b844d64bb21d0aeb9da09d511871b4540f77575",
+    "apps/storefront/src/types.ts": "706c04eddcb8a1e73f62be5029587571821864c87cede78579de9aa2ac257700",
+    "apps/storefront/src/view.ts": "dabb73f74ab38a7058ba5e033c7a4197a5e1dd06172ac124085a34cfa4906b92",
+    "apps/storefront/src/theme/code.ts": "424805b2fcd659a2d2b7250c7ea3c0a25d389fc3b5eb816fa873cdecdee389d2",
+    "apps/storefront/src/theme/identity.ts": "eb1e34d869fdd8656b679bf2f0ed632801a151d5a45ee2be96dd76936929b52c",
+    "apps/storefront/src/theme/labels.ts": "fabc12231836800a6d91c60b2cc21037badda0ebd003abd10bc82b3fa2eb2651",
+    "apps/storefront/src/theme/manifest.json": "306945016c94beb740d4b3b34adcc998d06dc41cc575a28e4b39c748e08bef2f",
+    "apps/storefront/src/theme/render.ts": "74eecbeb05c8f06ec2ddd265ba12e90e5836e5996abea2bf27647e12f68785cd",
+    "apps/storefront/src/theme/theme.css": "44c8d04c3ab42867d616ab37288a3874c46b7b31f0b29427f4917aded71aa26e",
+    "infra/dev/README.md": "00902b9b93fbeb670ae52f576c9ab96cb5e382a7b1feed74729985a75cde1fcd",
+    "infra/dev/backup.mjs": "28489ce9b13d88d05d2498d2d8802bc32f397e8dce8d20da3ac766f02eb1c542",
+    "infra/dev/check-running.mjs": "8dd5922a495c2874591c6f4cdf5855531b9ffb74e7a104f8667a2425001a8d61",
+    "infra/dev/graphql.mjs": "3ccf7fbd7f3eb7ba91e6e604e4fb61b8094337ffa99620113ef2a0ddd199f81e",
+    "infra/dev/postgres-service.mjs": "d4f62e2026f72fadd5706cf01cbe37fcc031f0e7b7032fd21dbcaf4f88a9ba6d",
+    "infra/dev/postgres.mjs": "ce123251ebc296dd7eeaf1b636a943237f69be991337ae6444208ddab403d1ce",
+    "infra/dev/prepare.mjs": "2bd4db8aac0c9fd5c1ab444f3b0fd2222a35431776cb7e2172b5c6d2e357a194",
+    "infra/dev/processes.mjs": "d36277c9f6cea36c54da8eeedd12230cba88dcc397a41ef5552859753c00f8c5",
+    "infra/dev/run.mjs": "806ab867138540f7a866e703a57c2f2f4e15fca0150fa6ef900078171f06a998",
+    "infra/dev/run.test.mjs": "cfb90212f7bd0e59f9267128cdc8fdb54d6729d35ba311fabb4818ffd869a621",
+    "infra/dev/session.mjs": "0148f56c23ade9ae663428009a358bfbdc899ddc359bb35528c7ea49128c38cb",
+    "infra/dev/session.test.mjs": "350737fe6f4cbbc6fda30bf660cbf30142cd26c9130127636a426cd6d0c83684",
+    "infra/dev/verify.mjs": "369ced3ed622482b8367653a6eec96355fcf382a957c2cddde81f91186905685",
+    "infra/tests/g2/browser.mjs": "22f771409907912b5fc88c2445e0e5ffedb8836ef45ef1b7f5f22eb04449e92a",
+    "infra/tests/g2/dev.mjs": "065fe7fddb2e5fa9ad04b89c112422ee2ca151b9b5d5377701de4c2a3a9e0fd3",
+    "infra/tests/g2/harness.mjs": "c6b6f11100e1458a3f1fce5ea5a2dc300b398a53362c8fed78d522716196058e",
+    "infra/tests/g2/server.cjs": "c1079d4fad9c0783d77c59b17a20c6da0e48f8e454c6de41997cc501f753052d",
+    "infra/tests/g2/verify.mjs": "b692b231f5716a8bed371d24c2b74613d0b0aa0ee5e9135a0443888f2491f6a5"
+  }
+}

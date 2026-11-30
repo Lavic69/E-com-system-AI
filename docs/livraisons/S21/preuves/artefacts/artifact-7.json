@@ -1,0 +1,253 @@
+{
+  "schema": "site-artifact-1",
+  "channel": {
+    "id": "2",
+    "code": "Belgique",
+    "market": "belgique",
+    "languages": [
+      "fr",
+      "en"
+    ],
+    "defaultLanguageCode": "fr",
+    "currencyCode": "EUR"
+  },
+  "selection": [
+    {
+      "kind": "page",
+      "id": "1",
+      "version": 5,
+      "contentDigest": "sha256:373e2480598d218659e58af22f926c40645cad5be073f8a7324e715d1c04093e"
+    },
+    {
+      "kind": "page",
+      "id": "2",
+      "version": 4,
+      "contentDigest": "sha256:e0ba2b20a59231b714507631693ae1ba5414ab1a269096db5c3ebb720c1e8d2c"
+    },
+    {
+      "kind": "page",
+      "id": "5",
+      "version": 3,
+      "contentDigest": "sha256:87c88771ef9b55291be6ba50f9b30b8731bc161ee6eb83e715df39650aa9c8af"
+    },
+    {
+      "kind": "article",
+      "id": "2",
+      "version": 2,
+      "contentDigest": "sha256:d51685b36cbc8ea3d24337a9a100f573c767f5513c024f613f6b24289df112d3"
+    },
+    {
+      "kind": "navigation",
+      "id": "3",
+      "version": 2,
+      "contentDigest": "sha256:213fb0c4b889ccf073f19b794342ecaf2587ae4962f4beff998ccc298ba08dec"
+    },
+    {
+      "kind": "theme",
+      "id": "4",
+      "version": 2,
+      "contentDigest": "sha256:6f2f7b01d08a69f721839895536517522bfd39ff79f26ccd49fb57f129930491"
+    },
+    {
+      "kind": "media",
+      "id": "1",
+      "version": 2,
+      "contentDigest": "sha256:e82fa233a9982f3224bd90ec4fec4bcd0618b58635e1cc142b0e063f2a201e8a"
+    }
+  ],
+  "settings": {
+    "entryId": "4",
+    "version": 2,
+    "schema": "site-theme-1",
+    "document": {
+      "font": "serif",
+      "accent": "foret",
+      "footer": {
+        "en": "pied belgique en",
+        "fr": "pied belgique fr"
+      },
+      "logoMediaId": "1"
+    }
+  },
+  "navigation": {
+    "entryId": "3",
+    "version": 2,
+    "items": [
+      {
+        "id": "accueil",
+        "labels": {
+          "en": "Home",
+          "fr": "Accueil"
+        },
+        "target": {
+          "type": "page",
+          "slugs": {
+            "en": "accueil",
+            "fr": "accueil"
+          }
+        }
+      },
+      {
+        "id": "journal",
+        "labels": {
+          "en": "Journal",
+          "fr": "Le journal"
+        },
+        "target": {
+          "type": "article",
+          "slugs": {
+            "en": "blown-carafe",
+            "fr": "carafe-soufflee"
+          }
+        }
+      },
+      {
+        "id": "carafe",
+        "labels": {
+          "en": "The carafe",
+          "fr": "La carafe"
+        },
+        "target": {
+          "type": "product",
+          "productId": "1"
+        }
+      }
+    ]
+  },
+  "media": {
+    "1": {
+      "version": 2,
+      "assetId": "1",
+      "translations": {
+        "en": {
+          "alt": "Carafe on a table",
+          "caption": "Blown glass"
+        },
+        "fr": {
+          "alt": "Carafe sur une table",
+          "caption": "Verre soufflé"
+        }
+      }
+    }
+  },
+  "pages": [
+    {
+      "id": "1",
+      "languageCode": "fr",
+      "slug": "accueil",
+      "version": 5,
+      "contentDigest": "sha256:373e2480598d218659e58af22f926c40645cad5be073f8a7324e715d1c04093e",
+      "schema": "local-preview-1",
+      "document": {
+        "title": "Titre ctx:belgique:fr:v5",
+        "blocks": [
+          {
+            "id": "t",
+            "text": "Texte ctx:belgique:fr:v5",
+            "type": "text"
+          },
+          {
+            "id": "p",
+            "type": "product",
+            "productId": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "2",
+      "languageCode": "en",
+      "slug": "accueil",
+      "version": 4,
+      "contentDigest": "sha256:e0ba2b20a59231b714507631693ae1ba5414ab1a269096db5c3ebb720c1e8d2c",
+      "schema": "local-preview-1",
+      "document": {
+        "title": "Titre ctx:belgique:en:v3",
+        "blocks": [
+          {
+            "id": "t",
+            "text": "Texte ctx:belgique:en:v3",
+            "type": "text"
+          },
+          {
+            "id": "p",
+            "type": "product",
+            "productId": "1"
+          }
+        ]
+      }
+    },
+    {
+      "id": "5",
+      "languageCode": "fr",
+      "slug": "verres",
+      "version": 3,
+      "contentDigest": "sha256:87c88771ef9b55291be6ba50f9b30b8731bc161ee6eb83e715df39650aa9c8af",
+      "schema": "local-preview-1",
+      "document": {
+        "title": "Nos verres",
+        "blocks": [
+          {
+            "id": "t",
+            "text": "Les verres reviennent bientôt.",
+            "type": "text"
+          }
+        ]
+      }
+    }
+  ],
+  "articles": [
+    {
+      "id": "2",
+      "version": 2,
+      "contentDigest": "sha256:d51685b36cbc8ea3d24337a9a100f573c767f5513c024f613f6b24289df112d3",
+      "schema": "site-article-1",
+      "document": {
+        "coverMediaId": "1",
+        "translations": {
+          "en": {
+            "slug": "blown-carafe",
+            "title": "A blown carafe",
+            "blocks": [
+              {
+                "id": "t",
+                "text": "Article in English.",
+                "type": "text"
+              }
+            ],
+            "summary": "Standfirst."
+          },
+          "fr": {
+            "slug": "carafe-soufflee",
+            "title": "Une carafe soufflée",
+            "blocks": [
+              {
+                "id": "t",
+                "text": "Article en français.",
+                "type": "text"
+              },
+              {
+                "id": "m",
+                "type": "media",
+                "mediaId": "1"
+              },
+              {
+                "id": "p",
+                "type": "product",
+                "productId": "1"
+              }
+            ],
+            "summary": "Chapô."
+          }
+        }
+      }
+    }
+  ],
+  "assetIds": [
+    "1"
+  ],
+  "productIds": [
+    "1"
+  ],
+  "themeVersion": "boutique@1.3.0+sha256:fed547c50bdd78bc"
+}

@@ -1,0 +1,328 @@
+TAP version 13
+# The collection_translation table does not exist. Skipping de-duplication.
+# The facet_translation table does not exist. Skipping de-duplication.
+# The facet_value_translation table does not exist. Skipping de-duplication.
+# The product_option_translation table does not exist. Skipping de-duplication.
+# The product_option_group_translation table does not exist. Skipping de-duplication.
+# The product_translation table does not exist. Skipping de-duplication.
+# The asset_translation table does not exist. Skipping de-duplication.
+# The promotion_translation table does not exist. Skipping de-duplication.
+# The shipping_method_translation table does not exist. Skipping de-duplication.
+# The product_variant_translation table does not exist. Skipping de-duplication.
+# The region_translation table does not exist. Skipping de-duplication.
+# The api_key_translation table does not exist. Skipping de-duplication.
+# The payment_method_translation table does not exist. Skipping de-duplication.
+# The seller_translation table does not exist. Skipping de-duplication.
+# Successfully ran migration: InitialSchema1792513149156
+# Successfully ran migration: Operations1792513200000
+# Successfully ran migration: CatalogueS101794309752560
+# Successfully ran migration: ContentPages1794355200000
+# Successfully ran migration: PlatformActionProjection1794390000000
+# Successfully ran migration: CheckoutS201795978715265
+# Successfully ran migration: CheckoutPaymentS201795980577919
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# Subtest: S20a : devis, réservation durable et expiration
+    # Subtest: Migrations G1 puis candidate S20 sur PostgreSQL vide, sans écart de schéma
+    ok 1 - Migrations G1 puis candidate S20 sur PostgreSQL vide, sans écart de schéma
+      ---
+      duration_ms: 3038.089333
+      type: 'test'
+      ...
+    # Subtest: Deux marchés : BE/fr/EUR taxes incluses à 21 %, US/en/USD hors taxes à 7 %
+    ok 2 - Deux marchés : BE/fr/EUR taxes incluses à 21 %, US/en/USD hors taxes à 7 %
+      ---
+      duration_ms: 746.565292
+      type: 'test'
+      ...
+# (node:52588) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Devis BE identique au calcul manuel : 2 × 24,20 + 6,05 = 54,45 EUR dont 9,45 de TVA
+    ok 3 - Devis BE identique au calcul manuel : 2 × 24,20 + 6,05 = 54,45 EUR dont 9,45 de TVA
+      ---
+      duration_ms: 444.835083
+      type: 'test'
+      ...
+    # Subtest: Devis US identique au calcul manuel : 3 × 15,00 + 7,00 = 52,00 USD hors taxes, 55,64 avec 7 %
+    ok 4 - Devis US identique au calcul manuel : 3 × 15,00 + 7,00 = 52,00 USD hors taxes, 55,64 avec 7 %
+      ---
+      duration_ms: 374.776584
+      type: 'test'
+      ...
+# warn 11/29/26, 8:48 PM - [Vendure Server] USER_INPUT_ERROR: error.currency-not-available-in-channel 
+    # Subtest: Contexte marché/devise incohérent refusé, sans réservation
+    ok 5 - Contexte marché/devise incohérent refusé, sans réservation
+      ---
+      duration_ms: 410.503625
+      type: 'test'
+      ...
+    # Subtest: Réservation : allocation native, appel répété sans doublon, panier figé, devis périmé bloquant le paiement
+    ok 6 - Réservation : allocation native, appel répété sans doublon, panier figé, devis périmé bloquant le paiement
+      ---
+      duration_ms: 530.345625
+      type: 'test'
+      ...
+    # Subtest: SC01, une unité : deux acheteurs concurrents, une seule réservation (API checkout, transition native, mixte)
+    ok 7 - SC01, une unité : deux acheteurs concurrents, une seule réservation (API checkout, transition native, mixte)
+      ---
+      duration_ms: 2405.071625
+      type: 'test'
+      ...
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:52776) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: SC01 : retenue relue après redémarrage, paiement gagnant sans seconde allocation, perdant jamais payé
+    ok 8 - SC01 : retenue relue après redémarrage, paiement gagnant sans seconde allocation, perdant jamais payé
+      ---
+      duration_ms: 1171.897083
+      type: 'test'
+      ...
+    # Subtest: SC01, deux unités : deux réservations et deux paiements, sans refus artificiel
+    ok 9 - SC01, deux unités : deux réservations et deux paiements, sans refus artificiel
+      ---
+      duration_ms: 966.631208
+      type: 'test'
+      ...
+    # Subtest: Retour au panier, changement de quantité, suppression de ligne et annulations : une libération exacte
+    ok 10 - Retour au panier, changement de quantité, suppression de ligne et annulations : une libération exacte
+      ---
+      duration_ms: 943.043792
+      type: 'test'
+      ...
+    # Subtest: Commande brouillon de l'administration : même réservation, concurrent refusé
+    ok 11 - Commande brouillon de l'administration : même réservation, concurrent refusé
+      ---
+      duration_ms: 620.374417
+      type: 'test'
+      ...
+    # Subtest: Ajustement de stock simultané à l'achat : jamais deux retenues, allocation = retenue
+    ok 12 - Ajustement de stock simultané à l'achat : jamais deux retenues, allocation = retenue
+      ---
+      duration_ms: 2265.155916
+      type: 'test'
+      ...
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:52933) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:52941) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+    # Subtest: API tuée pendant deux réservations concurrentes : allocation et retenue validées ensemble ou pas du tout
+    ok 13 - API tuée pendant deux réservations concurrentes : allocation et retenue validées ensemble ou pas du tout
+      ---
+      duration_ms: 4703.169375
+      type: 'test'
+      ...
+# warn 11/29/26, 8:48 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:48 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:52975) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Expiration : retenue libérée une seule fois, commande ramenée au panier, unité revendable
+    ok 14 - Expiration : retenue libérée une seule fois, commande ramenée au panier, unité revendable
+      ---
+      duration_ms: 9010.6655
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53047) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53080) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Expiration pendant un arrêt brutal : libération automatique au redémarrage, sans appel explicite
+    ok 15 - Expiration pendant un arrêt brutal : libération automatique au redémarrage, sans appel explicite
+      ---
+      duration_ms: 5783.1425
+      type: 'test'
+      ...
+    # Subtest: Bilan : chaque niveau de stock égale la somme des retenues tenues ou confirmées
+    ok 16 - Bilan : chaque niveau de stock égale la somme des retenues tenues ou confirmées
+      ---
+      duration_ms: 15.482042
+      type: 'test'
+      ...
+    1..16
+ok 1 - S20a : devis, réservation durable et expiration
+  ---
+  duration_ms: 33535.988708
+  type: 'test'
+  ...
+# The collection_translation table does not exist. Skipping de-duplication.
+# The facet_translation table does not exist. Skipping de-duplication.
+# The facet_value_translation table does not exist. Skipping de-duplication.
+# The product_option_translation table does not exist. Skipping de-duplication.
+# The product_option_group_translation table does not exist. Skipping de-duplication.
+# The product_translation table does not exist. Skipping de-duplication.
+# The asset_translation table does not exist. Skipping de-duplication.
+# The promotion_translation table does not exist. Skipping de-duplication.
+# The shipping_method_translation table does not exist. Skipping de-duplication.
+# The product_variant_translation table does not exist. Skipping de-duplication.
+# The region_translation table does not exist. Skipping de-duplication.
+# The api_key_translation table does not exist. Skipping de-duplication.
+# The payment_method_translation table does not exist. Skipping de-duplication.
+# The seller_translation table does not exist. Skipping de-duplication.
+# Successfully ran migration: InitialSchema1792513149156
+# Successfully ran migration: Operations1792513200000
+# Successfully ran migration: CatalogueS101794309752560
+# Successfully ran migration: ContentPages1794355200000
+# Successfully ran migration: PlatformActionProjection1794390000000
+# Successfully ran migration: CheckoutS201795978715265
+# Successfully ran migration: CheckoutPaymentS201795980577919
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# Subtest: S20b : paiement de test, idempotence et confirmation
+    # Subtest: Migrations G1, S20a puis candidate S20b sur PostgreSQL vide, sans écart de schéma
+    ok 1 - Migrations G1, S20a puis candidate S20b sur PostgreSQL vide, sans écart de schéma
+      ---
+      duration_ms: 3997.574083
+      type: 'test'
+      ...
+# (node:53151) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Paiement réglé : une commande, un paiement, un message ; le chemin natif ne confirme rien
+    ok 2 - Paiement réglé : une commande, un paiement, un message ; le chemin natif ne confirme rien
+      ---
+      duration_ms: 572.412125
+      type: 'test'
+      ...
+    # Subtest: Paiement US/USD réglé sur son marché
+    ok 3 - Paiement US/USD réglé sur son marché
+      ---
+      duration_ms: 585.258042
+      type: 'test'
+      ...
+    # Subtest: Paiement refusé : stock retenu, aucune commande payée, puis reprise avec une nouvelle tentative
+    ok 4 - Paiement refusé : stock retenu, aucune commande payée, puis reprise avec une nouvelle tentative
+      ---
+      duration_ms: 418.4175
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53205) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: SC01 complet : deux acheteurs sur la dernière unité, confirmation différée, un seul paiement
+    ok 5 - SC01 complet : deux acheteurs sur la dernière unité, confirmation différée, un seul paiement
+      ---
+      duration_ms: 2036.160458
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 8 : PROVIDER_RESULT_UNKNOWN (fetch failed) 
+    # Subtest: SC03 : webhook rejoué dix fois, reçu dans le désordre, falsifié ou divergent
+    ok 6 - SC03 : webhook rejoué dix fois, reçu dans le désordre, falsifié ou divergent
+      ---
+      duration_ms: 1081.983084
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 12 : PROVIDER_RESULT_UNKNOWN (fetch failed) 
+    # Subtest: Annulation : par l'acheteur, par le marchand, et quand le prestataire a déjà réglé
+    ok 7 - Annulation : par l'acheteur, par le marchand, et quand le prestataire a déjà réglé
+      ---
+      duration_ms: 798.471542
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 13 : PROVIDER_RESULT_UNKNOWN (fetch failed) 
+    # Subtest: Reprise par l'acheteur après réponse perdue : même clé, aucun second débit
+    ok 8 - Reprise par l'acheteur après réponse perdue : même clé, aucun second débit
+      ---
+      duration_ms: 427.193084
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53391) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 14 : PROVIDER_RESULT_UNKNOWN (fetch failed) 
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 14 : PROVIDER_UNREADABLE (PROVIDER_UNAVAILABLE_503) 
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 14 : PROVIDER_UNREADABLE (PROVIDER_UNAVAILABLE_503) 
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 14 : PROVIDER_UNREADABLE (PROVIDER_UNAVAILABLE_503) 
+    # Subtest: SC02 : échéance pendant un paiement incertain, puis règlement tardif
+    ok 9 - SC02 : échéance pendant un paiement incertain, puis règlement tardif
+      ---
+      duration_ms: 7057.677417
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 15 : PROVIDER_RESULT_UNKNOWN (fetch failed) 
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Tentative 15 : PROVIDER_UNREADABLE (PROVIDER_UNAVAILABLE_503) 
+# error 11/29/26, 8:49 PM - [CheckoutPayment] Incident de paiement SETTLED_AFTER_CLOSE sur la commande 8ZA9DRL35M5VBSEP 
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+    # Subtest: SC02 : annulation prouvée après l'échéance, une seule libération, puis confirmation contradictoire
+    ok 10 - SC02 : annulation prouvée après l'échéance, une seule libération, puis confirmation contradictoire
+      ---
+      duration_ms: 12587.660375
+      type: 'test'
+      ...
+# (node:53599) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53641) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Crash : API tuée entre la persistance de la tentative et la réponse du prestataire
+    ok 11 - Crash : API tuée entre la persistance de la tentative et la réponse du prestataire
+      ---
+      duration_ms: 3133.1015
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53682) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+# (node:53691) DeprecationWarning: Calling client.query() when the client is already executing a query is deprecated and will be removed in pg@9.0. Use async/await or an external async flow control mechanism instead.
+# (Use `node --trace-deprecation ...` to show where the warning was created)
+    # Subtest: Crash : API tuée après le marquage d'envoi, avant toute transmission, puis reprise de l'acheteur
+    ok 12 - Crash : API tuée après le marquage d'envoi, avant toute transmission, puis reprise de l'acheteur
+      ---
+      duration_ms: 5276.52025
+      type: 'test'
+      ...
+# warn 11/29/26, 8:49 PM - [CheckoutPayment] Confirmation 32HCDC51AHM336YQ non remise : fetch failed 
+# warn 11/29/26, 8:49 PM - [Vendure Server] No scheduler strategy is configured! Scheduled tasks will not be executed. 
+# warn 11/29/26, 8:49 PM - [Vendure Server] Please use the `DefaultSchedulerPlugin` (or alternative) to enable scheduled tasks. 
+    # Subtest: Crash pendant l'envoi de la confirmation : reprise par recherche, un seul message
+    ok 13 - Crash pendant l'envoi de la confirmation : reprise par recherche, un seul message
+      ---
+      duration_ms: 3080.858709
+      type: 'test'
+      ...
+    # Subtest: Lecture marchand : commande, état du paiement et confirmation, limités au canal
+    ok 14 - Lecture marchand : commande, état du paiement et confirmation, limités au canal
+      ---
+      duration_ms: 15.947167
+      type: 'test'
+      ...
+    # Subtest: Bilan : journal S12 sans trou ni doublon, schéma remis à S22, stock égal aux retenues
+    ok 15 - Bilan : journal S12 sans trou ni doublon, schéma remis à S22, stock égal aux retenues
+      ---
+      duration_ms: 32.215583
+      type: 'test'
+      ...
+    1..15
+ok 2 - S20b : paiement de test, idempotence et confirmation
+  ---
+  duration_ms: 41205.744541
+  type: 'test'
+  ...
+1..2
+# tests 33
+# suites 0
+# pass 33
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 74823.387417
