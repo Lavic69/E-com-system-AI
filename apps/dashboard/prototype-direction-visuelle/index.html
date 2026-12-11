@@ -1,0 +1,448 @@
+<!doctype html>
+<!--
+  PROTOTYPE JETABLE. Ne pas fusionner dans main.
+  Question : quelle direction visuelle pour l'administration ?
+  Trois variantes de la même structure (première capture de Victor : menu à gauche, cartes claires, grands chiffres),
+  avec la palette bleu nuit / ardoise / vert d'eau et la police Urbanist de ses deux autres captures.
+  Deux écrans réels : Ventes et Actions. Variante par ?variant=A|B|C, écran par &page=ventes|actions.
+  Données fictives, aucune requête, aucun enregistrement.
+-->
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototype · direction visuelle de l'administration</title>
+<style>
+@font-face { font-family: Urbanist; src: url('fonts/Urbanist.ttf') format('truetype'); font-weight: 100 900; font-display: block; }
+
+/* ── Tokens communs : le comptoir (fond), la feuille (carte), l'encre (texte), le trait (bordure) ── */
+:root {
+  --nuit: #163144; --ardoise: #1B405B; --ecume: #DFF3EB;
+  --encre: #163144; --encre-2: #45606F; --encre-3: #627A87; --encre-4: #9DADB5;
+  --reussi: #1D6A50; --reussi-fond: #DFF3EB;
+  --attente: #875810; --attente-fond: #FAEFD8;
+  --bloque: #A0403A; --bloque-fond: #FAE8E5;
+  --neutre-fond: #E9EEF0;
+  --u: 4px;
+}
+/* A · Papier : la capture de référence, opaque et nette */
+body[data-variant="A"] {
+  --comptoir: #E7ECED; --cadre: #F3F5F6; --menu: #FBFCFC; --feuille: #FFFFFF; --creux: #F0F3F4;
+  --trait: rgba(22,49,68,.09); --trait-doux: rgba(22,49,68,.06);
+  --ombre: 0 1px 2px rgba(22,49,68,.05), 0 8px 24px -16px rgba(22,49,68,.18);
+  --rayon: 20px; --rayon-ctrl: 12px; --action: var(--nuit); --chiffre: 600; --chiffre-taille: 46px;
+  --corps: 15px; --ligne: 60px; --marge: 28px;
+}
+/* B · Brume : la version claire de la troisième capture, surfaces translucides et pilules */
+body[data-variant="B"] {
+  --comptoir: linear-gradient(180deg, #D3DFE3 0%, #E4EDEB 46%, #F2F8F5 100%); --cadre: transparent; --menu: transparent;
+  --feuille: rgba(255,255,255,.58); --creux: rgba(255,255,255,.5);
+  --trait: rgba(255,255,255,.85); --trait-doux: rgba(22,49,68,.07);
+  --ombre: 0 18px 40px -28px rgba(22,49,68,.35);
+  --rayon: 28px; --rayon-ctrl: 999px; --action: var(--nuit); --chiffre: 300; --chiffre-taille: 60px;
+  --corps: 15px; --ligne: 64px; --marge: 32px;
+}
+/* C · Ardoise claire : plus grise, plus dense, tenue par des bordures */
+body[data-variant="C"] {
+  --comptoir: #DCE3E6; --cadre: #DCE3E6; --menu: #DCE3E6; --feuille: #F7F9F9; --creux: #E9EEF0;
+  --trait: rgba(22,49,68,.16); --trait-doux: rgba(22,49,68,.09);
+  --ombre: none;
+  --rayon: 10px; --rayon-ctrl: 8px; --action: var(--ardoise); --chiffre: 700; --chiffre-taille: 32px;
+  --corps: 14px; --ligne: 46px; --marge: 20px;
+}
+
+* { box-sizing: border-box; margin: 0; }
+body { font: 500 var(--corps)/1.45 Urbanist, system-ui, sans-serif; color: var(--encre); background: var(--comptoir) fixed; min-height: 100vh; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+ul, ol { list-style: none; padding: 0; }
+h1, h2, h3 { font-weight: 600; letter-spacing: -.01em; }
+:focus-visible { outline: 2px solid var(--ardoise); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── Coque ── */
+.app { display: grid; grid-template-columns: 268px minmax(0,1fr); min-height: 100vh; background: var(--cadre); }
+body[data-variant="A"] .app { margin: 18px; min-height: calc(100vh - 36px); border-radius: 30px; overflow: hidden; box-shadow: 0 30px 60px -40px rgba(22,49,68,.35); }
+.nav { background: var(--menu); padding: 24px 16px 20px; display: flex; flex-direction: column; gap: 4px; }
+body[data-variant="A"] .nav { border-right: 1px solid var(--trait-doux); }
+body[data-variant="C"] .nav { border-right: 1px solid var(--trait); padding: 16px 10px; }
+.marque { display: flex; align-items: center; gap: 10px; padding: 4px 12px 20px; font-weight: 700; font-size: 18px; letter-spacing: .02em; }
+.marque i { width: 26px; height: 26px; border-radius: 9px; background: var(--nuit); display: grid; place-items: center; }
+.marque i::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--ecume); }
+.nav h2 { font-size: 11px; font-weight: 600; letter-spacing: .09em; text-transform: uppercase; color: var(--encre-3); padding: 18px 12px 6px; }
+.nav a { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--rayon-ctrl); color: var(--encre-2); text-decoration: none; position: relative; cursor: pointer; }
+body[data-variant="C"] .nav a { padding: 7px 10px; }
+.nav a:hover { color: var(--encre); background: var(--trait-doux); }
+.nav a[aria-current] { color: var(--encre); font-weight: 600; background: var(--feuille); box-shadow: var(--ombre); }
+.nav a[aria-current]::before { content: ""; position: absolute; left: -4px; top: 22%; bottom: 22%; width: 4px; border-radius: 4px; background: var(--nuit); }
+body[data-variant="B"] .nav a[aria-current] { background: transparent; box-shadow: none; }
+body[data-variant="B"] .nav a[aria-current]::before { left: 0; width: 5px; top: 18%; bottom: 18%; }
+body[data-variant="C"] .nav a[aria-current] { background: var(--ecume); }
+.nav a.sous { padding-left: 44px; font-size: .95em; }
+.compte { margin-left: auto; min-width: 22px; height: 22px; padding: 0 7px; border-radius: 999px; background: var(--nuit); color: #fff; font-size: 12px; font-weight: 600; display: grid; place-items: center; }
+.nav-pied { margin-top: auto; padding-top: 20px; }
+.rappel { background: var(--feuille); border: 1px solid var(--trait); border-radius: var(--rayon); padding: 16px; box-shadow: var(--ombre); }
+body[data-variant="B"] .rappel { backdrop-filter: blur(18px); }
+.rappel b { display: block; font-size: 16px; font-weight: 600; line-height: 1.25; }
+.rappel p { color: var(--encre-3); font-size: 13px; margin: 6px 0 12px; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--rayon-ctrl); font-weight: 600; font-size: 14px; white-space: nowrap; transition: background .12s; }
+body[data-variant="C"] .btn { height: 34px; padding: 0 14px; font-size: 13px; }
+.btn.plein { background: var(--action); color: #fff; }
+.btn.plein:hover { background: #0F2433; }
+.btn.clair { background: var(--feuille); border: 1px solid var(--trait); }
+body[data-variant="A"] .btn.clair, body[data-variant="C"] .btn.clair { border-color: rgba(22,49,68,.16); }
+.btn.clair:hover { background: var(--creux); }
+.btn.large { width: 100%; }
+
+.contenu { padding: var(--marge); display: flex; flex-direction: column; gap: calc(var(--marge) - 4px); min-width: 0; }
+.haut { display: flex; align-items: center; gap: 12px; }
+.recherche { flex: 0 1 380px; display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px; border-radius: var(--rayon-ctrl); background: var(--feuille); border: 1px solid var(--trait); color: var(--encre-3); white-space: nowrap; overflow: hidden; }
+body[data-variant="C"] .recherche { height: 36px; background: var(--creux); }
+.haut .pousse { margin-left: auto; }
+.rond { width: 44px; height: 44px; border-radius: var(--rayon-ctrl); background: var(--feuille); border: 1px solid var(--trait); display: grid; place-items: center; color: var(--encre-2); }
+body[data-variant="C"] .rond { width: 36px; height: 36px; }
+.membre { display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 16px 0 6px; border-radius: var(--rayon-ctrl); background: var(--feuille); border: 1px solid var(--trait); font-size: 13px; line-height: 1.2; }
+body[data-variant="C"] .membre { height: 36px; }
+.membre i { width: 32px; height: 32px; border-radius: 50%; background: var(--ecume); color: var(--reussi); display: grid; place-items: center; font-style: normal; font-weight: 700; font-size: 12px; }
+body[data-variant="C"] .membre i { width: 26px; height: 26px; }
+.membre small { display: block; color: var(--encre-3); font-size: 12px; }
+body[data-variant="B"] :is(.recherche, .rond, .membre, .carte) { backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+
+.titre { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.titre h1 { font-size: 30px; line-height: 1.1; }
+body[data-variant="B"] .titre h1 { font-size: 34px; font-weight: 400; }
+body[data-variant="C"] .titre h1 { font-size: 22px; }
+.titre p { color: var(--encre-3); max-width: 62ch; margin-top: 6px; }
+.titre .filtres { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.puce { height: 36px; padding: 0 14px; border-radius: var(--rayon-ctrl); border: 1px solid var(--trait); background: var(--feuille); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--encre-2); }
+body[data-variant="A"] .puce, body[data-variant="C"] .puce { border-color: rgba(22,49,68,.14); }
+body[data-variant="C"] .puce { height: 30px; padding: 0 10px; }
+.puce[aria-pressed="true"] { background: var(--nuit); border-color: var(--nuit); color: #fff; }
+.puce em { font-style: normal; opacity: .6; }
+.demo { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--attente); background: var(--attente-fond); padding: 4px 10px; border-radius: 999px; }
+
+.carte { background: var(--feuille); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: calc(var(--marge) - 4px); min-width: 0; }
+body[data-variant="A"] .carte { border-color: transparent; }
+.carte h2 { font-size: 17px; }
+body[data-variant="C"] .carte h2 { font-size: 14px; }
+.carte .sous-titre { color: var(--encre-3); font-size: 13px; }
+.etiquette { color: var(--encre-3); font-size: 13px; }
+.grand { font-size: var(--chiffre-taille); font-weight: var(--chiffre); line-height: 1.05; letter-spacing: -.02em; }
+.moyen { font-size: calc(var(--chiffre-taille) * .58); font-weight: var(--chiffre); line-height: 1.1; letter-spacing: -.01em; }
+body[data-variant="C"] .moyen { font-size: 20px; }
+
+/* ── Hachure : ce qui n'est pas encore confirmé (autorisé non encaissé, montant réservé) ── */
+.hachure { background: repeating-linear-gradient(135deg, var(--ardoise) 0 1.5px, transparent 1.5px 6px), rgba(27,64,91,.10); }
+.plein-ardoise { background: var(--ardoise); }
+.legende { display: flex; gap: 16px; font-size: 13px; color: var(--encre-2); }
+.legende i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+/* ── Ventes ── */
+.ventes { display: grid; gap: calc(var(--marge) - 8px); grid-template-columns: minmax(0,1fr) minmax(0,1fr) 340px; grid-template-areas: "hero hero jours" "collecte usd jours"; align-items: start; }
+.hero { grid-area: hero; display: grid; grid-template-columns: minmax(0,1fr) 210px; gap: 32px; }
+.hero-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.graph { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; height: 230px; margin-top: 24px; align-items: end; border-bottom: 1px solid var(--trait-doux); position: relative; }
+.graph li { display: flex; flex-direction: column-reverse; height: 100%; gap: 3px; position: relative; }
+.graph li span { border-radius: 8px; display: block; min-height: 0; }
+body[data-variant="C"] .graph li span { border-radius: 3px; }
+.graph li span.s { height: calc(var(--s) * 1%); background: rgba(27,64,91,.22); }
+.graph li.auj span.s, .graph li:hover span.s { background: var(--ardoise); }
+.graph li span.p { height: calc(var(--p) * 1%); }
+.graph li b { position: absolute; bottom: -26px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 500; color: var(--encre-3); }
+.graph li.auj b { color: var(--encre); font-weight: 700; }
+.graph-pied { height: 30px; }
+.chiffres { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-left: 28px; border-left: 1px solid var(--trait-doux); }
+.chiffres small { display: block; color: var(--encre-3); font-size: 12px; margin-top: 2px; }
+.jours { grid-area: jours; }
+.jours ol { margin-top: 12px; }
+.jours li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--trait-doux); }
+body[data-variant="C"] .jours li { padding: 7px 0; }
+.jours li small { color: var(--encre-3); font-size: 12px; }
+.jours li .att { color: var(--attente); }
+.collecte { grid-area: collecte; } .usd { grid-area: usd; }
+.etat { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--neutre-fond); color: var(--encre-2); }
+.etat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.etat.ok { background: var(--reussi-fond); color: var(--reussi); }
+.etat.att { background: var(--attente-fond); color: var(--attente); }
+.etat.ko { background: var(--bloque-fond); color: var(--bloque); }
+body[data-variant="C"] .etat { border-radius: 6px; height: 22px; }
+.paire { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--trait-doux); font-size: 14px; }
+.paire span { color: var(--encre-3); }
+.hors { color: var(--encre-3); font-size: 13px; grid-column: 1 / -1; }
+/* B : le chiffre et ses compléments à gauche, le graphique large à droite */
+body[data-variant="B"] .ventes { grid-template-areas: "hero hero hero" "collecte usd jours"; }
+body[data-variant="B"] .hero { grid-template-columns: 300px minmax(0,1fr); }
+body[data-variant="B"] .hero-g { order: 2; } body[data-variant="B"] .chiffres { order: 1; border: 0; padding: 0; justify-content: flex-start; gap: 22px; }
+body[data-variant="B"] .hero-tete .tete-chiffre { display: none; } body[data-variant="B"] .chiffres .tete-chiffre { display: block; }
+.chiffres .tete-chiffre { display: none; }
+/* C : bandeau de chiffres en tête, graphique dessous */
+body[data-variant="C"] .hero { grid-template-columns: 1fr; gap: 0; }
+body[data-variant="C"] .chiffres { order: -1; flex-direction: row; border: 0; border-bottom: 1px solid var(--trait); padding: 0 0 14px; margin-bottom: 14px; justify-content: flex-start; gap: 40px; }
+body[data-variant="C"] .chiffres .tete-chiffre { display: block; } body[data-variant="C"] .hero-tete .tete-chiffre { display: none; }
+body[data-variant="C"] .graph { height: 170px; margin-top: 12px; gap: 8px; }
+
+/* ── Actions ── */
+.actions { display: grid; gap: calc(var(--marge) - 8px); grid-template-columns: minmax(0,1fr) 380px; align-items: start; }
+.liste { padding: 8px calc(var(--marge) - 4px); }
+.dossier { display: grid; grid-template-columns: minmax(0,1fr) 92px 84px 186px; align-items: center; gap: 16px; min-height: var(--ligne); padding: 8px 12px; margin: 0 -12px; border-top: 1px solid var(--trait-doux); border-radius: var(--rayon-ctrl); cursor: pointer; }
+.dossier:first-child { border-top-color: transparent; }
+.dossier:hover { background: var(--creux); }
+.dossier[aria-selected="true"] { background: var(--ecume); border-top-color: transparent; }
+.dossier[aria-selected="true"] + .dossier { border-top-color: transparent; }
+.dossier b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dossier .quoi { color: var(--encre-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.dossier .cout { text-align: right; font-size: 14px; }
+.dossier .cout small { display: block; color: var(--encre-3); font-size: 12px; }
+.dossier .fin { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.dossier time { color: var(--encre-3); font-size: 12px; padding-left: 4px; }
+/* Le rail du dossier : proposition, décision, exécution, preuve */
+.rail { display: flex; align-items: center; }
+.rail i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--encre-4); background: transparent; flex: none; }
+.rail i + i { margin-left: 14px; position: relative; }
+.rail i + i::before { content: ""; position: absolute; right: 100%; top: 50%; width: 14px; height: 1.5px; margin-right: 1.5px; background: var(--encre-4); }
+.rail i.fait { background: var(--nuit); border-color: var(--nuit); } .rail i.fait + i::before { background: var(--nuit); }
+.rail i.ici { border-color: var(--nuit); box-shadow: 0 0 0 3px rgba(22,49,68,.12); }
+.rail i.doute { border-color: var(--attente); background: repeating-linear-gradient(135deg, var(--attente) 0 1.5px, transparent 1.5px 4px); }
+.rail i.echec { border-color: var(--bloque); background: var(--bloque); }
+.rail.long { margin: 16px 0 6px; justify-content: space-between; background: linear-gradient(90deg, var(--nuit) calc(var(--f) / 3 * 100%), var(--encre-4) 0) center / 100% 1.5px no-repeat; } .rail.long i { width: 14px; height: 14px; margin: 0; background-color: #fff; } .rail.long i.fait { background: var(--nuit); } .rail.long i.echec { background: var(--bloque); } .rail.long i::before { display: none; }
+.rail-noms { display: flex; justify-content: space-between; font-size: 12px; color: var(--encre-3); }
+.fiche { position: sticky; top: var(--marge); display: flex; flex-direction: column; gap: 4px; }
+.fiche h2 { font-size: 20px; line-height: 1.2; margin-top: 10px; }
+.fiche h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-3); margin: 22px 0 4px; }
+.fiche p { color: var(--encre-2); font-size: 14px; }
+.avant-apres { display: grid; gap: 8px; margin-top: 8px; }
+.avant-apres div { padding: 12px 14px; border-radius: calc(var(--rayon) * .55); background: var(--creux); font-size: 14px; }
+.avant-apres div + div { background: var(--ecume); }
+.avant-apres small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-3); margin-bottom: 2px; }
+.jauge { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--creux); margin: 10px 0 4px; }
+.fiche .boutons { display: flex; gap: 8px; margin-top: 24px; }
+.fiche .boutons .btn { flex: 1; }
+.lien { color: var(--ardoise); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; text-align: left; }
+.message { margin-top: 12px; padding: 12px 14px; border-radius: calc(var(--rayon) * .55); font-size: 14px; background: var(--attente-fond); color: var(--attente); }
+.message.ko { background: var(--bloque-fond); color: var(--bloque); }
+/* B : chaque dossier est une tuile */
+body[data-variant="B"] .liste { background: none; border: 0; box-shadow: none; backdrop-filter: none; padding: 0; }
+body[data-variant="B"] .liste ul { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+body[data-variant="B"] .dossier { grid-template-columns: minmax(0,1fr) auto; grid-template-areas: "fin fin" "obj obj" "rail cout"; gap: 14px 12px; margin: 0; padding: 22px 24px; background: var(--feuille); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); backdrop-filter: blur(18px); }
+body[data-variant="B"] .dossier[aria-selected="true"] { background: rgba(255,255,255,.92); outline: 2px solid var(--nuit); outline-offset: -2px; }
+body[data-variant="B"] .dossier .obj { grid-area: obj; } body[data-variant="B"] .dossier :is(b, .quoi) { white-space: normal; } body[data-variant="B"] .dossier b { font-size: 17px; }
+body[data-variant="B"] .dossier .rail { grid-area: rail; } body[data-variant="B"] .dossier .cout { grid-area: cout; }
+body[data-variant="B"] .dossier .fin { grid-area: fin; flex-direction: row; align-items: center; justify-content: space-between; }
+/* C : tableau serré avec en-têtes, fiche accolée */
+.entetes { display: none; }
+body[data-variant="C"] .entetes { display: grid; grid-template-columns: minmax(0,1fr) 92px 84px 186px; gap: 16px; padding: 8px 0; font-size: 11px; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--encre-3); border-bottom: 1px solid var(--trait); }
+body[data-variant="C"] .entetes span:nth-child(3) { text-align: right; }
+body[data-variant="C"] .dossier { border-radius: 0; }
+body[data-variant="C"] .fiche h2 { font-size: 17px; }
+body[data-variant="C"] .actions { gap: 0; grid-template-columns: minmax(0,1fr) 380px; }
+body[data-variant="C"] .liste { border-radius: var(--rayon) 0 0 var(--rayon); }
+body[data-variant="C"] .fiche { border-radius: 0 var(--rayon) var(--rayon) 0; border-left: 0; background: #FFFFFF; }
+
+section[hidden] { display: none; }
+@media (max-width: 1180px) {
+  .app { grid-template-columns: 1fr; } .nav { display: none; }
+  .ventes, body[data-variant="B"] .ventes { grid-template-columns: 1fr; grid-template-areas: "hero" "jours" "collecte" "usd"; }
+  .hero, body[data-variant="B"] .hero { grid-template-columns: 1fr; } .chiffres { border: 0; padding: 0; }
+  .actions, body[data-variant="C"] .actions { grid-template-columns: 1fr; }
+}
+
+/* ── Barre du prototype : hors design ── */
+.proto { position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 99; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: #111; color: #fff; font: 600 13px/1 ui-monospace, Menlo, monospace; box-shadow: 0 10px 30px rgba(0,0,0,.35); }
+.proto button { height: 32px; min-width: 32px; padding: 0 10px; border-radius: 999px; color: #fff; }
+.proto button:hover, .proto button[aria-pressed="true"] { background: #333; }
+.proto output { padding: 0 10px; min-width: 190px; text-align: center; }
+.proto hr { width: 1px; height: 20px; border: 0; background: #444; margin: 0 4px; }
+</style>
+</head>
+<body data-variant="A">
+<div class="app">
+  <aside class="nav" aria-label="Navigation">
+    <div class="marque"><i></i>Atelier Nord</div>
+    <a data-ico="accueil">Vue d'ensemble</a>
+    <h2>Commerce</h2>
+    <a data-ico="commande">Commandes</a>
+    <a data-ico="produit">Produits</a>
+    <a data-ico="paiement">Paiements</a>
+    <h2>Boutique</h2>
+    <a data-ico="page">Pages</a>
+    <a data-ico="publier">Publication</a>
+    <h2>Activité</h2>
+    <a data-ico="action" data-page="actions">Actions <span class="compte">2</span></a>
+    <h2>Analyses</h2>
+    <a data-ico="ventes" data-page="ventes">Ventes</a>
+    <a data-ico="tunnel">Tunnel</a>
+    <div class="nav-pied">
+      <div class="rappel">
+        <b>2 actions attendent votre validation</b>
+        <p>Rien n'est appliqué à la boutique sans votre accord.</p>
+        <button class="btn plein large" data-page="actions">Examiner</button>
+      </div>
+    </div>
+  </aside>
+
+  <main class="contenu">
+    <header class="haut">
+      <label class="recherche"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Rechercher une commande, un produit…</label>
+      <span class="demo pousse">Données de démonstration</span>
+      <button class="puce">Belgique · EUR <svg viewBox="0 0 24 24" style="width:14px;height:14px"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button class="rond" aria-label="Notifications"><svg viewBox="0 0 24 24"><path d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+      <div class="membre"><i>CR</i><span>Camille Renard<small>Propriétaire</small></span></div>
+    </header>
+
+    <!-- ═══ Ventes ═══ -->
+    <section id="ventes">
+      <div class="titre" style="margin-bottom: calc(var(--marge) - 4px)">
+        <div><h1>Ventes</h1><p>Commandes et encaissements bruts du marché, confirmés par Vendure. EUR et USD ne sont jamais additionnés.</p></div>
+        <div class="filtres">
+          <button class="puce" aria-pressed="true">7 jours</button><button class="puce">30 jours</button><button class="puce">Période…</button>
+        </div>
+      </div>
+      <div class="ventes">
+        <article class="carte hero">
+          <div class="hero-g">
+            <div class="hero-tete">
+              <div class="tete-chiffre"><div class="grand num">4 286,40 €</div><div class="etiquette">Encaissé en EUR · du 5 au 11 décembre</div></div>
+              <div class="legende"><span><i class="plein-ardoise"></i>Encaissé</span><span><i class="hachure"></i>Autorisé, en attente</span></div>
+            </div>
+            <ol class="graph" id="graph" aria-label="Encaissements par jour"></ol>
+            <div class="graph-pied"></div>
+          </div>
+          <div class="chiffres">
+            <div class="tete-chiffre"><div class="grand num">4 286,40 €</div><div class="etiquette">Encaissé en EUR · du 5 au 11 décembre</div></div>
+            <div><div class="etiquette">Commandes passées</div><div class="moyen num">38</div><small>4 798,40 € de commandes</small></div>
+            <div><div class="etiquette">Entièrement réglées</div><div class="moyen num">33</div><small>5 restent à encaisser</small></div>
+            <div><div class="etiquette">Autorisé, en attente</div><div class="moyen num">512,00 €</div><small>Pas encore encaissé</small></div>
+          </div>
+        </article>
+
+        <article class="carte jours">
+          <h2>Détail par jour</h2><div class="sous-titre">Fuseau Europe/Bruxelles</div>
+          <ol id="jours"></ol>
+        </article>
+
+        <article class="carte collecte">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>Collecte</h2><span class="etat ok">À jour</span></div>
+          <div class="paire" style="margin-top:14px"><span>Dernière commande reçue</span><b class="num">il y a 4 min</b></div>
+          <div class="paire"><span>Données complètes jusqu'à</span><b class="num">11 déc. 23:40</b></div>
+          <div class="paire"><span>Commandes de test incluses</span><b class="num">0</b></div>
+        </article>
+
+        <article class="carte usd">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h2>USD</h2><span class="etat att">Collecte en retard</span></div>
+          <div class="moyen num" style="margin-top:14px">612,00 $</div><div class="etiquette">Encaissé · 5 commandes réglées sur 5</div>
+          <div class="paire" style="margin-top:14px"><span>Données complètes jusqu'à</span><b class="num">10 déc. 18:05</b></div>
+        </article>
+
+        <p class="hors">Marge, revenu net, remboursements, ROAS et attribution ne sont pas mesurés ici.</p>
+      </div>
+    </section>
+
+    <!-- ═══ Actions ═══ -->
+    <section id="actions" hidden>
+      <div class="titre" style="margin-bottom: calc(var(--marge) - 4px)">
+        <div><h1>Actions</h1><p>Retrouvez la décision, le budget engagé et la preuve de chaque action.</p></div>
+        <div class="filtres" id="filtres"></div>
+      </div>
+      <div class="actions">
+        <div class="carte liste">
+          <div class="entetes"><span>Objet et proposition</span><span>Avancement</span><span>Coût</span><span>État</span></div>
+          <ul id="dossiers"></ul>
+        </div>
+        <aside class="carte fiche" id="fiche" aria-live="polite"></aside>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="proto" role="toolbar" aria-label="Prototype">
+  <button id="prec" aria-label="Variante précédente">←</button><output id="nom"></output><button id="suiv" aria-label="Variante suivante">→</button>
+  <hr><button data-page="ventes">Ventes</button><button data-page="actions">Actions</button>
+</div>
+
+<script>
+const VARIANTES = { A: 'Papier', B: 'Brume', C: 'Ardoise claire' };
+const ICO = {
+  accueil: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+  commande: '<path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
+  produit: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>',
+  paiement: '<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10.5h18M7 15h3"/>',
+  page: '<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>',
+  publier: '<path d="M12 16V4m0 0-4 4m4-4 4 4"/><path d="M5 14v5h14v-5"/>',
+  action: '<path d="m4 7 2 2 3-4M4 16l2 2 3-4"/><path d="M13 7h7M13 16h7"/>',
+  ventes: '<path d="M5 20v-7M12 20V5M19 20v-10"/>',
+  tunnel: '<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+};
+document.querySelectorAll('[data-ico]').forEach(a => a.insertAdjacentHTML('afterbegin', `<svg viewBox="0 0 24 24">${ICO[a.dataset.ico]}</svg>`));
+
+// Ventes : une ligne par jour, comme les `rows` de la lecture réelle (encaissé, autorisé en attente, commandes).
+const JOURS = [['Sam', '5 déc.', 512.4, 0, 5, 5], ['Dim', '6 déc.', 688, 0, 6, 6], ['Lun', '7 déc.', 431.2, 0, 4, 4], ['Mar', '8 déc.', 742.8, 0, 6, 6],
+  ['Mer', '9 déc.', 598, 48, 5, 4], ['Jeu', '10 déc.', 803.6, 126, 7, 5], ['Ven', '11 déc.', 510.4, 338, 5, 3]];
+const eur = n => n.toLocaleString('fr-BE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €';
+graph.innerHTML = JOURS.map(([j, , s, p], i) => `<li class="${i === 6 ? 'auj' : ''}" title="${eur(s)} encaissé${p ? ', ' + eur(p) + ' en attente' : ''}" style="--s:${s / 10};--p:${p / 10}"><span class="s"></span>${p ? '<span class="p hachure"></span>' : ''}<b>${j}</b></li>`).join('');
+jours.innerHTML = [...JOURS].reverse().map(([j, d, s, p, c, r]) => `<li><b>${j} ${d}</b><b class="num">${eur(s)}</b><small>${c} commandes, ${r} réglées</small><small class="num ${p ? 'att' : ''}">${p ? eur(p) + ' en attente' : 'Tout est encaissé'}</small></li>`).join('');
+
+// Actions : dossiers fictifs. rail = état des quatre étapes (proposition, décision, exécution, preuve).
+const D = [
+  { id: 1, obj: 'Page « Accueil »', quoi: 'Remplacer le texte de présentation', m: 'BE · fr', rail: ['fait', 'ici', '', ''], etat: 'À valider', ton: '', quand: '11 déc. 09:12', res: 0.12, connu: null,
+    avant: 'Bougies coulées à la main à Liège.', apres: 'Bougies coulées à la main à Liège, expédiées sous 48 h en Belgique.', version: 'Version 12 de la page', note: 'Cette proposition attend une approbation.' },
+  { id: 2, obj: 'Page « À propos »', quoi: 'Ajouter une section sur l’atelier', m: 'BE · fr', rail: ['fait', 'ici', '', ''], etat: 'À valider', ton: '', quand: '11 déc. 08:40', res: 0.2, connu: null,
+    avant: 'Aucune section à cet endroit.', apres: 'Nouvelle section « L’atelier » avec trois paragraphes et une image du catalogue.', version: 'Version 4 de la page', note: 'Cette proposition attend une approbation.' },
+  { id: 3, obj: 'Email de confirmation', quoi: 'Envoyer pour la commande 1042', m: 'BE · fr', rail: ['fait', 'fait', 'ici', ''], etat: 'En attente du fournisseur', ton: 'att', quand: '11 déc. 14:02', res: 0.01, connu: null,
+    avant: '', apres: '', version: 'Commande 1042', note: 'Le fournisseur n’a pas confirmé le résultat. La réservation est conservée pendant le rapprochement.' },
+  { id: 4, obj: 'Page « Livraison et retours »', quoi: 'Mettre à jour les délais', m: 'US · en', rail: ['fait', 'fait', 'doute', ''], etat: 'À rapprocher', ton: 'att', quand: '10 déc. 17:26', res: 0.09, connu: null,
+    avant: 'Ships in 5 to 7 days.', apres: 'Ships in 3 to 5 days.', version: 'Version 7 de la page', note: 'Cette connexion ne permet pas de retrouver le message. Vérifiez son résultat avant toute nouvelle action.' },
+  { id: 5, obj: 'Page « Accueil »', quoi: 'Traduire en anglais', m: 'US · en', rail: ['fait', 'fait', 'fait', 'fait'], etat: 'Réussie', ton: 'ok', quand: '10 déc. 11:48', res: 0.1, connu: 0.08,
+    avant: 'Bougies coulées à la main à Liège.', apres: 'Candles hand-poured in Liège.', version: 'Version 11 de la page', preuve: 'Version 11 enregistrée le 10 déc. à 11:49, relue par Camille Renard.' },
+  { id: 6, obj: 'Page « Collection hiver »', quoi: 'Réécrire le titre', m: 'BE · fr', rail: ['fait', 'fait', 'echec', ''], etat: 'Échec confirmé', ton: 'ko', quand: '9 déc. 16:15', res: 0.05, connu: 0,
+    avant: 'Collection hiver', apres: 'Les bougies de l’hiver', version: 'Version 3 de la page', note: 'La cible a changé depuis la proposition. Préparez une nouvelle proposition sur sa version actuelle.' },
+];
+const FILTRES = [['Toutes', () => true], ['À valider', d => d.etat === 'À valider'], ['À suivre', d => d.ton === 'att' || d.ton === 'ko'], ['Réussies', d => d.ton === 'ok']];
+let filtre = 0, choisi = 1;
+const rail = (r, long) => `<span class="rail ${long ? 'long' : ''}" style="--f:${Math.min(3, r.filter(c => c === 'fait').length)}" title="Proposition, décision, exécution, preuve">${r.map(c => `<i class="${c}"></i>`).join('')}</span>`;
+function dessinerActions() {
+  filtres.innerHTML = FILTRES.map(([n, f], i) => `<button class="puce" aria-pressed="${i === filtre}" data-f="${i}">${n} <em>${D.filter(f).length}</em></button>`).join('');
+  const vus = D.filter(FILTRES[filtre][1]);
+  if (!vus.some(d => d.id === choisi)) choisi = vus[0]?.id;
+  dossiers.innerHTML = vus.map(d => `<li class="dossier" data-id="${d.id}" aria-selected="${d.id === choisi}" tabindex="0">
+    <div class="obj"><b>${d.obj}</b><span class="quoi">${d.quoi}</span></div>${rail(d.rail)}
+    <div class="cout num">${eur(d.connu ?? d.res)}<small>${d.connu === null ? 'réservé' : 'coût connu'}</small></div>
+    <div class="fin"><span class="etat ${d.ton}">${d.etat}</span><time>${d.quand} · ${d.m}</time></div></li>`).join('');
+  const d = D.find(x => x.id === choisi);
+  fiche.innerHTML = !d ? '<p>Aucun dossier dans ce filtre.</p>' : `
+    <span class="etat ${d.ton}" style="align-self:flex-start">${d.etat}</span>
+    <h2>${d.quoi}</h2><p>${d.obj} · ${d.m} · ${d.version}</p>
+    ${rail(d.rail, true)}<div class="rail-noms"><span>Proposition</span><span>Décision</span><span>Exécution</span><span>Preuve</span></div>
+    ${d.note ? `<div class="message ${d.ton === 'ko' ? 'ko' : ''}">${d.note}</div>` : ''}
+    ${d.apres ? `<h3>Objet et proposition</h3><div class="avant-apres"><div><small>Actuel</small>${d.avant}</div><div><small>Proposé</small>${d.apres}</div></div>` : ''}
+    <h3>Décision et coût</h3>
+    <div class="jauge"><span class="plein-ardoise" style="width:${d.connu ? d.connu / d.res * 100 : 0}%"></span><span class="hachure" style="width:${d.connu === null ? 100 : 0}%"></span></div>
+    <div class="paire" style="border:0;padding:4px 0"><span>Montant réservé</span><b class="num">${eur(d.res)}</b></div>
+    <div class="paire" style="border:0;padding:4px 0"><span>Coût connu</span><b class="num">${d.connu === null ? 'Pas encore' : eur(d.connu)}</b></div>
+    <h3>Résultat et preuves</h3><p>${d.preuve ?? 'Aucune preuve de réussite enregistrée.'}</p>
+    ${d.etat === 'À valider' ? '<div class="boutons"><button class="btn plein">Approuver</button><button class="btn clair">Refuser</button></div>' : ''}
+    ${d.ton === 'att' ? '<div class="boutons"><button class="btn plein">Vérifier le résultat</button></div>' : ''}
+    <button class="lien">Ouvrir la page et son historique</button>`;
+}
+filtres.onclick = e => { const b = e.target.closest('[data-f]'); if (b) { filtre = +b.dataset.f; dessinerActions(); } };
+dossiers.onclick = e => { const li = e.target.closest('.dossier'); if (li) { choisi = +li.dataset.id; dessinerActions(); } };
+
+// Variante et écran dans l'adresse : partageable et stable au rechargement.
+const url = new URL(location.href), cles = Object.keys(VARIANTES);
+function appliquer() {
+  const v = cles.includes(url.searchParams.get('variant')) ? url.searchParams.get('variant') : 'A';
+  const p = url.searchParams.get('page') === 'actions' ? 'actions' : 'ventes';
+  document.body.dataset.variant = v; nom.textContent = `${v} · ${VARIANTES[v]}`;
+  ventes.hidden = p !== 'ventes'; actions.hidden = p !== 'actions';
+  document.querySelectorAll('.nav a').forEach(a => a.dataset.page === p ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.querySelectorAll('.proto [data-page]').forEach(b => b.setAttribute('aria-pressed', b.dataset.page === p));
+  history.replaceState(null, '', url);
+}
+const tourner = pas => { const i = cles.indexOf(document.body.dataset.variant); url.searchParams.set('variant', cles[(i + pas + cles.length) % cles.length]); appliquer(); };
+prec.onclick = () => tourner(-1); suiv.onclick = () => tourner(1);
+document.addEventListener('click', e => { const el = e.target.closest('[data-page]'); if (el) { url.searchParams.set('page', el.dataset.page); appliquer(); scrollTo(0, 0); } });
+document.addEventListener('keydown', e => { if (e.target.closest('input, textarea, [contenteditable]')) return; if (e.key === 'ArrowLeft') tourner(-1); if (e.key === 'ArrowRight') tourner(1); });
+dessinerActions(); appliquer();
+</script>
+</body>
+</html>
