@@ -41,3 +41,17 @@
 - Ne pas déclarer une fonctionnalité terminée sur la seule base d'un build, d'un mock ou d'un HTTP 200.
 - Relire le diff, les effets sur les données, appelants, erreurs et permissions.
 - Garder les preuves locales et appliquer `unslop` aux textes rédigés.
+
+## Agent skills
+
+### Issue tracker
+
+Les tickets et les specs sont des issues GitHub de `Lavic69/E-com-system-AI`, gérées avec `gh`. Voir `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Les cinq libellés par défaut (`needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`). Voir `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Une seule configuration pour tout le dépôt : glossaire dans `docs/produit/GLOSSARY.md`, ADR dans `docs/adr/`. Voir `docs/agents/domain.md`.
