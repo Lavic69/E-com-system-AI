@@ -12,3 +12,6 @@ test-results/
 .DS_Store
 .local-coordination/
 *.log
+
+# Références de design : captures de produits tiers, jamais publiées
+DESIGN/
