@@ -16,6 +16,10 @@ _Éviter_ : client lorsque l'on parle de l'exploitant.
 Personne disposant d'un accès à l'administration, avec des responsabilités et des autorisations définies.
 _Éviter_ : client, administrateur pour tous les niveaux d'accès.
 
+**Administration** :
+Interface privée dans laquelle les membres gèrent la boutique.
+_Éviter_ : dashboard, back-office.
+
 **Client** :
 Personne ou entreprise qui achète auprès de la boutique.
 _Éviter_ : utilisateur pour désigner indistinctement un acheteur et un membre.
