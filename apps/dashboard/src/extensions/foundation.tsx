@@ -56,6 +56,9 @@ function FoundationPage() {
   );
 }
 
+// PROTOTYPE JETABLE : l'essai Papier se greffe ici pour être découvert avec le socle.
+import './prototype-papier/index';
+
 // Point d'entrée de l'extension S00 ; le registre serveur la découvre.
 defineDashboardExtension({
   navSections: [{ id: 'platform-foundation', title: 'Environnement local', order: 100 }],

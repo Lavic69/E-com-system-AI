@@ -1,0 +1,56 @@
+msgid ""
+msgstr ""
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: fr\n"
+
+# PROTOTYPE JETABLE. Essai : corriger les mots de Vendure dans les pages restées natives,
+# pour qu'elles disent la même chose que le menu (docs/produit/GLOSSARY.md).
+# Chaque mot existe sous deux formes dans le catalogue de Vendure : identifiant explicite (menu, fil d'Ariane)
+# et identifiant calculé (titres de page).
+
+#. js-lingui-explicit-id
+msgid "Channels"
+msgstr "Marchés"
+
+msgid "Channels"
+msgstr "Marchés"
+
+msgid "Channel"
+msgstr "Marché"
+
+msgid "Default channel"
+msgstr "Marché par défaut"
+
+#. js-lingui-explicit-id
+msgid "Administrators"
+msgstr "Membres"
+
+msgid "Administrators"
+msgstr "Membres"
+
+#. js-lingui-explicit-id
+msgid "Insights"
+msgstr "Vue d'ensemble"
+
+msgid "Insights"
+msgstr "Vue d'ensemble"
+
+#. js-lingui-explicit-id
+msgid "Settings"
+msgstr "Réglages"
+
+#. js-lingui-explicit-id
+msgid "Shipping Methods"
+msgstr "Modes de livraison"
+
+msgid "Shipping Methods"
+msgstr "Modes de livraison"
+
+#. js-lingui-explicit-id
+msgid "Assets"
+msgstr "Médias des produits"
+
+msgid "Assets"
+msgstr "Médias des produits"

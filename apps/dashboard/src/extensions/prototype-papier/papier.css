@@ -1,0 +1,46 @@
+/* PROTOTYPE JETABLE. Feuille additionnelle (option theme.additionalStylesheets) de l'essai Papier dans la vraie coque.
+   Le niveau courant est porté par <html data-papier="1|2|3"> (barre du prototype). Le niveau 1 n'active que la police. */
+
+@font-face { font-family: Urbanist; src: url('./fonts/Urbanist.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+
+/* ── Niveau 2 : feuille additionnelle, par les jetons et classes que Vendure expose ─────────────── */
+
+/* Arrondis : l'échelle de Tailwind redéfinie une fois, puis réglée par niveau. */
+@theme {
+  --radius-md: var(--papier-r-ctrl, 0.25rem);
+  --radius-lg: var(--papier-r-ctrl, 0.375rem);
+  --radius-xl: var(--papier-r-carte, 0.5rem);
+}
+html:is([data-papier="2"], [data-papier="3"]) {
+  --papier-r-ctrl: 12px;
+  --papier-r-carte: 20px;
+  --papier-ombre: 0 1px 2px rgba(22, 49, 68, .05), 0 8px 24px -16px rgba(22, 49, 68, .18);
+}
+
+/* Titres : les classes text-style-* portent Public Sans en valeur fixe. */
+html:is([data-papier="2"], [data-papier="3"]) :is(.text-style-page-title, .text-style-section-title, .text-style-card-title, .text-style-body, h1, h2, h3, h4) {
+  font-family: var(--font-heading);
+}
+html:is([data-papier="2"], [data-papier="3"]) body { font-size: 15px; font-weight: 500; letter-spacing: .005em; }
+
+/* Cartes : blanches, sans bordure, ombre très légère. */
+html:is([data-papier="2"], [data-papier="3"]) [data-slot="card"] { border-color: transparent; box-shadow: var(--papier-ombre); }
+
+/* ── Niveau 3 : règles sur la structure interne de la coque (fragiles à une montée de version) ──── */
+
+/* Entrée courante du menu en bleu nuit. */
+html[data-papier="3"] [data-sidebar="sidebar"] a[aria-current="page"] { background: #163144; color: #fff; }
+html[data-papier="3"] [data-sidebar="sidebar"] a[aria-current="page"]::before { display: none; }
+html[data-papier="3"] [data-sidebar="sidebar"] a[aria-current="page"] svg { color: #fff; }
+
+/* Libellé « Administration » du groupe du bas, écrit en dur. */
+html[data-papier="3"] [data-sidebar="group-label"] { display: none; }
+
+/* ── Barre du prototype : hors design ─────────────────────────────────────────────────────────── */
+.papier-proto { position: fixed; left: 50%; bottom: 14px; transform: translateX(-50%); z-index: 9999; display: flex; align-items: center; gap: 4px; padding: 6px; border-radius: 999px; background: #111; color: #fff; font: 500 13px/1 system-ui, sans-serif; box-shadow: 0 8px 30px rgba(0, 0, 0, .3); white-space: nowrap; }
+.papier-proto > * { flex: none; }
+.papier-proto :is(button, a) { height: 30px; min-width: 30px; padding: 0 10px; border-radius: 999px; color: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.papier-proto :is(button, a):hover { background: #333; }
+.papier-proto output { padding: 0 8px; min-width: 170px; text-align: center; }
+.papier-proto hr { width: 1px; height: 18px; border: 0; background: #444; margin: 0 4px; }
+@media (max-width: 700px) { .papier-proto { left: 8px; right: 8px; transform: none; overflow-x: auto; justify-content: flex-start; } }

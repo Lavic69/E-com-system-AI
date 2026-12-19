@@ -1,0 +1,158 @@
+/* GÉNÉRÉ par gen.mjs, ne pas modifier à la main. */
+
+/* ── Tokens communs : le comptoir (fond), la feuille (carte), l'encre (texte), le trait (bordure) ── */
+.pp {
+  --nuit: #163144; --ardoise: #1B405B; --ecume: #DFF3EB;
+  --encre: #163144; --encre-2: #45606F; --encre-3: #627A87; --encre-4: #9DADB5;
+  --reussi: #1D6A50; --reussi-fond: #DFF3EB;
+  --attente: #875810; --attente-fond: #FAEFD8;
+  --bloque: #A0403A; --bloque-fond: #FAE8E5;
+  --neutre-fond: #E9EEF0;
+  --u: 4px;
+}
+/* A · Papier : la capture de référence, opaque et nette */
+.pp {
+  --comptoir: #E7ECED; --cadre: #F3F5F6; --menu: #FBFCFC; --feuille: #FFFFFF; --creux: #F0F3F4;
+  --trait: rgba(22,49,68,.09); --trait-doux: rgba(22,49,68,.06);
+  --ombre: 0 1px 2px rgba(22,49,68,.05), 0 8px 24px -16px rgba(22,49,68,.18);
+  --rayon: 20px; --rayon-ctrl: 12px; --action: var(--nuit); --chiffre: 600; --chiffre-taille: 46px;
+  --corps: 15px; --ligne: 60px; --marge: 28px;
+}
+/* B · Brume : la version claire de la troisième capture, surfaces translucides et pilules */
+/* C · Ardoise claire : plus grise, plus dense, tenue par des bordures */
+
+.pp * { box-sizing: border-box; margin: 0; }
+.pp { font: 500 var(--corps)/1.45 Urbanist, system-ui, sans-serif; color: var(--encre); background: var(--comptoir) fixed; min-height: 100vh; letter-spacing: .005em; -webkit-font-smoothing: antialiased; }
+.pp button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+.pp ul, .pp ol { list-style: none; padding: 0; }
+.pp h1, .pp h2, .pp h3 { font-weight: 600; letter-spacing: -.01em; }
+.pp :focus-visible { outline: 2px solid var(--ardoise); outline-offset: 2px; }
+.pp .num { font-variant-numeric: tabular-nums; }
+.pp svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+/* ── Coque ── */
+
+.pp .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 40px; padding: 0 18px; border-radius: var(--rayon-ctrl); font-weight: 600; font-size: 14px; white-space: nowrap; transition: background .12s; }
+.pp .btn.plein { background: var(--action); color: #fff; }
+.pp .btn.plein:hover { background: #0F2433; }
+.pp .btn.clair { background: var(--feuille); border: 1px solid var(--trait); }
+.pp .btn.clair { border-color: rgba(22,49,68,.16); }
+.pp .btn.clair:hover { background: var(--creux); }
+.pp .btn.large { width: 100%; }
+
+.pp .contenu { padding: var(--marge); display: flex; flex-direction: column; gap: calc(var(--marge) - 4px); min-width: 0; }
+
+.pp .titre { display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap; }
+.pp .titre h1 { font-size: 30px; line-height: 1.1; }
+.pp .titre p { color: var(--encre-3); max-width: 62ch; margin-top: 6px; }
+.pp .titre .filtres { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.pp .puce { height: 36px; padding: 0 14px; border-radius: var(--rayon-ctrl); border: 1px solid var(--trait); background: var(--feuille); display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--encre-2); }
+.pp .puce { border-color: rgba(22,49,68,.14); }
+.pp .puce[aria-pressed="true"] { background: var(--nuit); border-color: var(--nuit); color: #fff; }
+.pp .puce em { font-style: normal; opacity: .6; }
+.pp .demo { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--attente); background: var(--attente-fond); padding: 4px 10px; border-radius: 999px; }
+
+.pp .carte { background: var(--feuille); border: 1px solid var(--trait); border-radius: var(--rayon); box-shadow: var(--ombre); padding: calc(var(--marge) - 4px); min-width: 0; }
+.pp .carte { border-color: transparent; }
+.pp .carte h2 { font-size: 17px; }
+.pp .carte .sous-titre { color: var(--encre-3); font-size: 13px; }
+.pp .etiquette { color: var(--encre-3); font-size: 13px; }
+.pp .grand { font-size: var(--chiffre-taille); font-weight: var(--chiffre); line-height: 1.05; letter-spacing: -.02em; }
+.pp .moyen { font-size: calc(var(--chiffre-taille) * .58); font-weight: var(--chiffre); line-height: 1.1; letter-spacing: -.01em; }
+
+/* ── Hachure : ce qui n'est pas encore confirmé (autorisé non encaissé, montant réservé) ── */
+.pp .hachure { background: repeating-linear-gradient(135deg, var(--ardoise) 0 1.5px, transparent 1.5px 6px), rgba(27,64,91,.10); }
+.pp .plein-ardoise { background: var(--ardoise); }
+.pp .legende { display: flex; gap: 16px; font-size: 13px; color: var(--encre-2); }
+.pp .legende i { display: inline-block; width: 12px; height: 12px; border-radius: 4px; margin-right: 6px; vertical-align: -1px; }
+
+/* ── Ventes ── */
+.pp .ventes { display: grid; gap: calc(var(--marge) - 8px); grid-template-columns: minmax(0,1fr) minmax(0,1fr) 340px; grid-template-areas: "hero hero jours" "collecte usd jours"; align-items: start; }
+.pp .hero { grid-area: hero; display: grid; grid-template-columns: minmax(0,1fr) 210px; gap: 32px; }
+.pp .hero-tete { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; }
+.pp .graph { display: grid; grid-template-columns: repeat(7, 1fr); gap: 14px; height: 230px; margin-top: 24px; align-items: end; border-bottom: 1px solid var(--trait-doux); position: relative; }
+.pp .graph li { display: flex; flex-direction: column-reverse; height: 100%; gap: 3px; position: relative; }
+.pp .graph li span { border-radius: 8px; display: block; min-height: 0; }
+.pp .graph li span.s { height: calc(var(--s) * 1%); background: rgba(27,64,91,.22); }
+.pp .graph li.auj span.s, .pp .graph li:hover span.s { background: var(--ardoise); }
+.pp .graph li span.p { height: calc(var(--p) * 1%); }
+.pp .graph li b { position: absolute; bottom: -26px; left: 0; right: 0; text-align: center; font-size: 12px; font-weight: 500; color: var(--encre-3); }
+.pp .graph li.auj b { color: var(--encre); font-weight: 700; }
+.pp .graph-pied { height: 30px; }
+.pp .chiffres { display: flex; flex-direction: column; justify-content: space-between; gap: 20px; padding-left: 28px; border-left: 1px solid var(--trait-doux); }
+.pp .chiffres small { display: block; color: var(--encre-3); font-size: 12px; margin-top: 2px; }
+.pp .jours { grid-area: jours; }
+.pp .jours ol { margin-top: 12px; }
+.pp .jours li { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 12px 0; border-top: 1px solid var(--trait-doux); }
+.pp .jours li small { color: var(--encre-3); font-size: 12px; }
+.pp .jours li .att { color: var(--attente); }
+.pp .collecte { grid-area: collecte; } .pp .usd { grid-area: usd; }
+.pp .etat { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; white-space: nowrap; background: var(--neutre-fond); color: var(--encre-2); }
+.pp .etat::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.pp .etat.ok { background: var(--reussi-fond); color: var(--reussi); }
+.pp .etat.att { background: var(--attente-fond); color: var(--attente); }
+.pp .etat.ko { background: var(--bloque-fond); color: var(--bloque); }
+.pp .paire { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--trait-doux); font-size: 14px; }
+.pp .paire span { color: var(--encre-3); }
+.pp .hors { color: var(--encre-3); font-size: 13px; grid-column: 1 / -1; }
+/* B : le chiffre et ses compléments à gauche, le graphique large à droite */
+.pp .chiffres .tete-chiffre { display: none; }
+/* C : bandeau de chiffres en tête, graphique dessous */
+
+/* ── Actions ── */
+.pp .actions { display: grid; gap: calc(var(--marge) - 8px); grid-template-columns: minmax(0,1fr) 380px; align-items: start; }
+.pp .liste { padding: 8px calc(var(--marge) - 4px); }
+.pp .dossier { display: grid; grid-template-columns: minmax(0,1fr) 92px 84px 186px; align-items: center; gap: 16px; min-height: var(--ligne); padding: 8px 12px; margin: 0 -12px; border-top: 1px solid var(--trait-doux); border-radius: var(--rayon-ctrl); cursor: pointer; }
+.pp .dossier:first-child { border-top-color: transparent; }
+.pp .dossier:hover { background: var(--creux); }
+.pp .dossier[aria-selected="true"] { background: var(--ecume); border-top-color: transparent; }
+.pp .dossier[aria-selected="true"] + .dossier { border-top-color: transparent; }
+.pp .dossier b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pp .dossier .quoi { color: var(--encre-3); font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: block; }
+.pp .dossier .cout { text-align: right; font-size: 14px; }
+.pp .dossier .cout small { display: block; color: var(--encre-3); font-size: 12px; }
+.pp .dossier .fin { display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.pp .dossier time { color: var(--encre-3); font-size: 12px; padding-left: 4px; }
+/* Le rail du dossier : proposition, décision, exécution, preuve */
+.pp .rail { display: flex; align-items: center; }
+.pp .rail i { width: 11px; height: 11px; border-radius: 50%; border: 1.5px solid var(--encre-4); background: transparent; flex: none; }
+.pp .rail i + i { margin-left: 14px; position: relative; }
+.pp .rail i + i::before { content: ""; position: absolute; right: 100%; top: 50%; width: 14px; height: 1.5px; margin-right: 1.5px; background: var(--encre-4); }
+.pp .rail i.fait { background: var(--nuit); border-color: var(--nuit); } .pp .rail i.fait + i::before { background: var(--nuit); }
+.pp .rail i.ici { border-color: var(--nuit); box-shadow: 0 0 0 3px rgba(22,49,68,.12); }
+.pp .rail i.doute { border-color: var(--attente); background: repeating-linear-gradient(135deg, var(--attente) 0 1.5px, transparent 1.5px 4px); }
+.pp .rail i.echec { border-color: var(--bloque); background: var(--bloque); }
+.pp .rail.long { margin: 16px 0 6px; justify-content: space-between; background: linear-gradient(90deg, var(--nuit) calc(var(--f) / 3 * 100%), var(--encre-4) 0) center / 100% 1.5px no-repeat; } .pp .rail.long i { width: 14px; height: 14px; margin: 0; background-color: #fff; } .pp .rail.long i.fait { background: var(--nuit); } .pp .rail.long i.echec { background: var(--bloque); } .pp .rail.long i::before { display: none; }
+.pp .rail-noms { display: flex; justify-content: space-between; font-size: 12px; color: var(--encre-3); }
+.pp .fiche { position: sticky; top: var(--marge); display: flex; flex-direction: column; gap: 4px; }
+.pp .fiche h2 { font-size: 20px; line-height: 1.2; margin-top: 10px; }
+.pp .fiche h3 { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-3); margin: 22px 0 4px; }
+.pp .fiche p { color: var(--encre-2); font-size: 14px; }
+.pp .avant-apres { display: grid; gap: 8px; margin-top: 8px; }
+.pp .avant-apres div { padding: 12px 14px; border-radius: calc(var(--rayon) * .55); background: var(--creux); font-size: 14px; }
+.pp .avant-apres div + div { background: var(--ecume); }
+.pp .avant-apres small { display: block; font-size: 11px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: var(--encre-3); margin-bottom: 2px; }
+.pp .jauge { display: flex; height: 10px; border-radius: 999px; overflow: hidden; background: var(--creux); margin: 10px 0 4px; }
+.pp .fiche .boutons { display: flex; gap: 8px; margin-top: 24px; }
+.pp .fiche .boutons .btn { flex: 1; }
+.pp .lien { color: var(--ardoise); font-weight: 600; font-size: 14px; text-decoration: underline; text-underline-offset: 3px; margin-top: 14px; text-align: left; }
+.pp .message { margin-top: 12px; padding: 12px 14px; border-radius: calc(var(--rayon) * .55); font-size: 14px; background: var(--attente-fond); color: var(--attente); }
+.pp .message.ko { background: var(--bloque-fond); color: var(--bloque); }
+/* B : chaque dossier est une tuile */
+/* C : tableau serré avec en-têtes, fiche accolée */
+.pp .entetes { display: none; }
+
+.pp section[hidden] { display: none; }
+@container pp (max-width: 900px) {
+  .pp .ventes { grid-template-columns: 1fr; grid-template-areas: "hero" "jours" "collecte" "usd"; }
+  .pp .hero { grid-template-columns: 1fr; } .pp .chiffres { border: 0; padding: 0; }
+  .pp .actions { grid-template-columns: 1fr; }
+}
+
+/* ── Barre du prototype : hors design ── */
+
+
+/* Ajouts du portage : la coque fournit le fond ; la page se mesure à sa propre largeur. */
+.pp-wrap { container: pp / inline-size; }
+.pp { min-height: 0; background: none; padding: var(--marge); }
+.pp .titre h1 { display: inline-block; margin-right: 12px; }
