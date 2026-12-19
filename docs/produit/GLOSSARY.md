@@ -5,8 +5,8 @@ Ce vocabulaire s'applique au cahier produit, à l'architecture et aux interfaces
 ## Commerce
 
 **Boutique** :
-Activité commerciale administrée avec son catalogue, ses clients, ses commandes et ses réglages. Une boutique peut desservir plusieurs marchés.
-_Éviter_ : site, thème ou marché pour désigner la boutique.
+Activité commerciale administrée avec son catalogue, ses clients, ses commandes et ses réglages. Une boutique peut desservir plusieurs marchés. Elle reste une seule boutique, qu'elle existe en atelier, en ligne ou les deux.
+_Éviter_ : site, thème ou marché pour désigner la boutique ; deux boutiques pour désigner l'atelier et la boutique en ligne.
 
 **Marchand** :
 Personne ou entreprise qui exploite la boutique et décide de ses règles commerciales.
@@ -55,6 +55,28 @@ _Éviter_ : stock physique lorsque des réservations réduisent la quantité ven
 **Réservation de stock** :
 Engagement temporaire d'une quantité pour une commande. Son échéance ne prouve pas qu'un paiement en cours ne peut plus aboutir.
 _Éviter_ : achat confirmé.
+
+## Application et mise en ligne
+
+**Application** :
+Programme installé sur l'ordinateur du marchand, dans lequel s'ouvre l'administration.
+_Éviter_ : administration pour désigner le programme.
+
+**Atelier** :
+Exemplaire de la boutique sur l'ordinateur du marchand, où il construit et essaie sans clients ni commandes réelles.
+_Éviter_ : boutique locale, brouillon, aperçu.
+
+**Boutique en ligne** :
+Exemplaire hébergé de la boutique, qui reçoit les clients, les commandes et les paiements réels.
+_Éviter_ : site de vente, qui n'en est que l'interface publique.
+
+**Mise en ligne** :
+Passage de ce qui a été construit dans l'atelier vers la boutique en ligne.
+_Éviter_ : publication du site, qui ne met à disposition qu'une version du site.
+
+**Ligne de commande** :
+Moyen de réaliser les opérations de l'application par des commandes écrites, pour un agent ou pour le marchand.
+_Éviter_ : terminal, API.
 
 ## Site et communication
 
